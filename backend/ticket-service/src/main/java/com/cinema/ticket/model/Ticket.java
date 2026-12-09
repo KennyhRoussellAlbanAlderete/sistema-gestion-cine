@@ -8,7 +8,10 @@ import java.time.LocalDateTime;
 
 @Data
 @Entity
-@Table(name = "tickets")
+@Table(name = "tickets", uniqueConstraints =
+        // Un asiento vigente por función. seatLock vale null en boletos cancelados, y MySQL
+        // permite varios NULL en un índice único, así el asiento cancelado puede volver a venderse.
+        @UniqueConstraint(name = "uk_ticket_funcion_asiento", columnNames = {"showing_id", "seat_lock"}))
 public class Ticket {
 
     @Id
@@ -17,7 +20,7 @@ public class Ticket {
 
     // Referencia al showing-service por ID
     @NotNull(message = "El ID de la función es obligatorio")
-    @Column(nullable = false)
+    @Column(name = "showing_id", nullable = false)
     private Integer showingId;
 
     // Datos de la función guardados localmente (no FK entre microservicios)
@@ -49,9 +52,14 @@ public class Ticket {
     @Column(nullable = false)
     private BigDecimal price;
 
-    // ACTIVE, USED, CANCELLED
+    // RESERVED (sin pagar) -> ACTIVE (pagado) -> USED; o CANCELLED
     @Column(nullable = false)
-    private String status = "ACTIVE";
+    private String status = "RESERVED";
+
+    /** Igual a seat mientras el boleto está vigente; null cuando se cancela. */
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    @Column(name = "seat_lock", length = 10)
+    private String seatLock;
 
     @Column(nullable = false)
     private LocalDateTime createdAt;

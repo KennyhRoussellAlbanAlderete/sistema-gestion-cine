@@ -1,41 +1,51 @@
 package com.cinema.snack.service;
 
+import com.cinema.common.security.SecurityUtils;
+import com.cinema.common.security.UsuarioToken;
+import com.cinema.common.web.Errores;
 import com.cinema.snack.kafka.AuditEventPublisher;
-import com.cinema.snack.model.*;
-import com.cinema.snack.repository.*;
-import lombok.Data;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.context.SecurityContextHolder;
+import com.cinema.snack.model.SnackOrder;
+import com.cinema.snack.model.SnackOrderItem;
+import com.cinema.snack.model.SnackProduct;
+import com.cinema.snack.repository.SnackOrderRepository;
+import com.cinema.snack.repository.SnackProductRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
+/**
+ * Dulcería. Estados del pedido: PENDING (stock apartado, sin pagar) → CONFIRMED (pagado,
+ * lo confirma sale-service) o CANCELLED (devuelve el stock). Los pedidos PENDING que no
+ * se pagan a tiempo se cancelan automáticamente.
+ */
 @Service
 public class SnackService {
 
-    @Autowired
-    private SnackProductRepository productRepository;
+    public static final String PENDING = "PENDING";
+    public static final String CONFIRMED = "CONFIRMED";
+    public static final String CANCELLED = "CANCELLED";
+    static final int MAX_UNIDADES_POR_ITEM = 20;
 
-    @Autowired
-    private SnackOrderRepository orderRepository;
-
-    @Autowired
-    private AuditEventPublisher auditEventPublisher;
-
-    private String currentUsername() {
-        try {
-            Object principal = SecurityContextHolder.getContext()
-                    .getAuthentication().getPrincipal();
-            return principal != null ? principal.toString() : "sistema";
-        } catch (Exception e) {
-            return "sistema";
-        }
+    /** Línea del pedido tal como llega del frontend: {productId, quantity}. */
+    public record ItemPedido(Integer productId, Integer quantity) {
     }
 
-    // ─── PRODUCTOS ───────────────────────────────────────────
+    private final SnackProductRepository productRepository;
+    private final SnackOrderRepository orderRepository;
+    private final AuditEventPublisher auditEventPublisher;
+
+    public SnackService(SnackProductRepository productRepository, SnackOrderRepository orderRepository,
+                        AuditEventPublisher auditEventPublisher) {
+        this.productRepository = productRepository;
+        this.orderRepository = orderRepository;
+        this.auditEventPublisher = auditEventPublisher;
+    }
+
+    // ─── Productos ──────────────────────────────────────────
 
     public List<SnackProduct> getAllProducts() {
         return productRepository.findAll();
@@ -43,7 +53,7 @@ public class SnackService {
 
     public SnackProduct getProductById(Integer id) {
         return productRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Producto no encontrado: " + id));
+                .orElseThrow(() -> new Errores.NoEncontrado("Producto no encontrado: " + id));
     }
 
     public List<SnackProduct> getActiveProducts() {
@@ -55,9 +65,10 @@ public class SnackService {
     }
 
     public SnackProduct createProduct(SnackProduct product) {
+        product.setId(null);
         SnackProduct saved = productRepository.save(product);
         auditEventPublisher.publicar("SnackProduct", String.valueOf(saved.getId()),
-                "CREATE", currentUsername(), "Producto creado: " + saved.getName());
+                "CREATE", SecurityUtils.nombreActual(), "Producto creado: " + saved.getName());
         return saved;
     }
 
@@ -72,7 +83,7 @@ public class SnackService {
         product.setImageUrl(data.getImageUrl());
         SnackProduct saved = productRepository.save(product);
         auditEventPublisher.publicar("SnackProduct", String.valueOf(saved.getId()),
-                "UPDATE", currentUsername(), "Producto actualizado: " + saved.getName());
+                "UPDATE", SecurityUtils.nombreActual(), "Producto actualizado: " + saved.getName());
         return saved;
     }
 
@@ -80,97 +91,151 @@ public class SnackService {
         SnackProduct product = getProductById(id);
         productRepository.delete(product);
         auditEventPublisher.publicar("SnackProduct", String.valueOf(id),
-                "DELETE", currentUsername(), "Producto eliminado: " + product.getName());
+                "DELETE", SecurityUtils.nombreActual(), "Producto eliminado: " + product.getName());
     }
 
-    // ─── ÓRDENES ─────────────────────────────────────────────
+    // ─── Pedidos ────────────────────────────────────────────
 
     public List<SnackOrder> getAllOrders() {
         return orderRepository.findAll();
     }
 
     public SnackOrder getOrderById(Integer id) {
-        return orderRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Orden no encontrada: " + id));
+        SnackOrder order = buscarPedido(id);
+        SecurityUtils.verificarPropietario(order.getUserId());
+        return order;
     }
 
     public List<SnackOrder> getOrdersByUser(Integer userId) {
+        SecurityUtils.verificarPropietario(userId);
         return orderRepository.findByUserId(userId);
     }
 
-    public SnackOrder createOrder(Integer userId, String username,
-                                  List<Map<String, Object>> itemsData) {
+    /**
+     * Crea el pedido apartando el stock. Es transaccional: si un producto no tiene stock,
+     * no queda descontado ningún otro producto del mismo pedido.
+     */
+    @Transactional
+    public SnackOrder createOrder(Integer userIdSolicitado, String usernameSolicitado, List<ItemPedido> itemsData) {
+        UsuarioToken actual = SecurityUtils.usuarioActual();
+        Integer userId;
+        String username;
+        if (SecurityUtils.esPersonal()) {
+            if (userIdSolicitado == null || usernameSolicitado == null || usernameSolicitado.isBlank()) {
+                throw new Errores.ReglaNegocio("Indique el cliente del pedido");
+            }
+            userId = userIdSolicitado;
+            username = usernameSolicitado;
+        } else {
+            if (actual.id() == null) {
+                throw new Errores.ReglaNegocio("Sesión desactualizada: vuelva a iniciar sesión");
+            }
+            userId = actual.id();
+            username = actual.username();
+        }
+        if (itemsData == null || itemsData.isEmpty()) {
+            throw new Errores.ReglaNegocio("El pedido debe tener al menos un producto");
+        }
+
         SnackOrder order = new SnackOrder();
         order.setUserId(userId);
         order.setUsername(username);
-        order.setStatus("PENDING");
+        order.setStatus(PENDING);
 
         List<SnackOrderItem> items = new ArrayList<>();
         BigDecimal total = BigDecimal.ZERO;
-
-        for (Map<String, Object> itemData : itemsData) {
-            Integer productId = (Integer) itemData.get("productId");
-            Integer quantity  = (Integer) itemData.get("quantity");
-
-            SnackProduct product = getProductById(productId);
-
-            if (product.getStock() < quantity) {
-                throw new RuntimeException("Stock insuficiente para: " + product.getName());
+        for (ItemPedido itemData : itemsData) {
+            if (itemData == null || itemData.productId() == null || itemData.quantity() == null) {
+                throw new Errores.ReglaNegocio("Cada producto debe indicar productId y quantity");
+            }
+            int cantidad = itemData.quantity();
+            if (cantidad < 1 || cantidad > MAX_UNIDADES_POR_ITEM) {
+                throw new Errores.ReglaNegocio("La cantidad debe estar entre 1 y " + MAX_UNIDADES_POR_ITEM);
+            }
+            SnackProduct product = getProductById(itemData.productId());
+            if (!"ACTIVE".equals(product.getStatus())) {
+                throw new Errores.ReglaNegocio("El producto " + product.getName() + " no está disponible");
+            }
+            if (productRepository.descontarStock(product.getId(), cantidad) == 0) {
+                throw new Errores.Conflicto("Stock insuficiente para: " + product.getName());
             }
 
-            // Descontar stock
-            product.setStock(product.getStock() - quantity);
-            productRepository.save(product);
-
-            BigDecimal subtotal = product.getPrice()
-                    .multiply(BigDecimal.valueOf(quantity));
-
+            BigDecimal subtotal = product.getPrice().multiply(BigDecimal.valueOf(cantidad));
             SnackOrderItem item = new SnackOrderItem();
             item.setSnackOrder(order);
-            item.setSnackProductId(productId);
+            item.setSnackProductId(product.getId());
             item.setProductName(product.getName());
-            item.setQuantity(quantity);
+            item.setQuantity(cantidad);
             item.setUnitPrice(product.getPrice());
             item.setSubtotal(subtotal);
-
             items.add(item);
             total = total.add(subtotal);
         }
-
         order.setItems(items);
         order.setTotal(total);
-
         SnackOrder saved = orderRepository.save(order);
 
-        auditEventPublisher.publicar("SnackOrder", String.valueOf(saved.getId()),
-                "CREATE", username, "Orden creada - total S/" + saved.getTotal());
-
+        auditEventPublisher.publicar("SnackOrder", String.valueOf(saved.getId()), "CREATE", actual.username(),
+                "Orden creada para " + username + " - total S/" + saved.getTotal());
         return saved;
     }
 
+    /** PENDING → CONFIRMED. Lo invoca sale-service al registrar la venta. */
+    @Transactional
     public SnackOrder confirmOrder(Integer id) {
-        SnackOrder order = getOrderById(id);
-        order.setStatus("CONFIRMED");
+        SnackOrder order = buscarPedido(id);
+        if (CONFIRMED.equals(order.getStatus())) {
+            return order;
+        }
+        if (!PENDING.equals(order.getStatus())) {
+            throw new Errores.Conflicto("La orden " + id + " no está pendiente (estado " + order.getStatus() + ")");
+        }
+        order.setStatus(CONFIRMED);
         SnackOrder saved = orderRepository.save(order);
-        auditEventPublisher.publicar("SnackOrder", String.valueOf(saved.getId()),
-                "UPDATE", order.getUsername(), "Orden confirmada (consolidada como venta)");
+        auditEventPublisher.publicar("SnackOrder", String.valueOf(saved.getId()), "UPDATE",
+                SecurityUtils.nombreActual(), "Orden confirmada (consolidada como venta)");
         return saved;
     }
 
+    /**
+     * Cancela el pedido y devuelve el stock, tanto si estaba pendiente como confirmado.
+     * Un cliente solo puede cancelar sus pedidos pendientes; los pagados se anulan en caja.
+     */
+    @Transactional
     public SnackOrder cancelOrder(Integer id) {
-        SnackOrder order = getOrderById(id);
-        if ("CONFIRMED".equals(order.getStatus())) {
-            // Devolver stock
-            for (SnackOrderItem item : order.getItems()) {
-                SnackProduct product = getProductById(item.getSnackProductId());
-                product.setStock(product.getStock() + item.getQuantity());
-                productRepository.save(product);
-            }
+        SnackOrder order = buscarPedido(id);
+        SecurityUtils.verificarPropietario(order.getUserId());
+        if (CANCELLED.equals(order.getStatus())) {
+            throw new Errores.Conflicto("La orden ya está cancelada");
         }
-        order.setStatus("CANCELLED");
+        if (CONFIRMED.equals(order.getStatus()) && !SecurityUtils.esPersonal() && !SecurityUtils.esInterno()) {
+            throw new Errores.Conflicto("Los pedidos pagados solo se anulan en caja");
+        }
+        return cancelar(order, SecurityUtils.nombreActual());
+    }
+
+    /** Cancela los pedidos pendientes que no se pagaron dentro del plazo. */
+    @Transactional
+    public int expirarPendientes(int minutos) {
+        List<SnackOrder> vencidos = orderRepository.findByStatusAndCreatedAtBefore(PENDING,
+                LocalDateTime.now().minusMinutes(minutos));
+        vencidos.forEach(o -> cancelar(o, "sistema"));
+        return vencidos.size();
+    }
+
+    private SnackOrder cancelar(SnackOrder order, String usuario) {
+        for (SnackOrderItem item : order.getItems()) {
+            productRepository.devolverStock(item.getSnackProductId(), item.getQuantity());
+        }
+        order.setStatus(CANCELLED);
         SnackOrder saved = orderRepository.save(order);
-        auditEventPublisher.publicar("SnackOrder", String.valueOf(saved.getId()),
-                "UPDATE", order.getUsername(), "Orden cancelada, stock devuelto");
+        auditEventPublisher.publicar("SnackOrder", String.valueOf(saved.getId()), "UPDATE", usuario,
+                "Orden cancelada, stock devuelto");
         return saved;
+    }
+
+    private SnackOrder buscarPedido(Integer id) {
+        return orderRepository.findById(id)
+                .orElseThrow(() -> new Errores.NoEncontrado("Orden no encontrada: " + id));
     }
 }

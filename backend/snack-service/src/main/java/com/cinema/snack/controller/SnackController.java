@@ -13,7 +13,6 @@ import java.util.List;
 import java.util.Map;
 
 @RestController
-@CrossOrigin(origins = "*")
 public class SnackController {
 
     @Autowired
@@ -104,6 +103,6 @@ public class SnackController {
     static class CreateOrderRequest {
         private Integer userId;
         private String username;
-        private List<Map<String, Object>> items;
+        private List<SnackService.ItemPedido> items;
     }
 }

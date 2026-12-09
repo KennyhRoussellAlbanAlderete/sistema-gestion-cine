@@ -15,4 +15,7 @@ public interface SnackClient {
 
     @PutMapping("/api/snack-orders/{id}/confirm")
     Map<String, Object> confirmSnackOrder(@PathVariable("id") Integer id);
+
+    @PutMapping("/api/snack-orders/{id}/cancel")
+    Map<String, Object> cancelSnackOrder(@PathVariable("id") Integer id);
 }

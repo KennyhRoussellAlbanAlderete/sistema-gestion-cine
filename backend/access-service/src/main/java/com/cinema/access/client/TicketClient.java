@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import java.util.Map;
 
 // name debe coincidir exactamente con spring.application.name del ticket-service
-@FeignClient(name = "ticket-service", configuration = FeignConfig.class)
+@FeignClient(name = "ticket-service")
 public interface TicketClient {
 
     // Obtener datos de un boleto para validar su estado

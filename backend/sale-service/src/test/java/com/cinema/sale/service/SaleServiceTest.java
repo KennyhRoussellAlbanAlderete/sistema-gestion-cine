@@ -1,0 +1,132 @@
+package com.cinema.sale.service;
+
+import com.cinema.common.security.SesionDePrueba;
+import com.cinema.common.web.Errores;
+import com.cinema.sale.client.SnackClient;
+import com.cinema.sale.client.TicketClient;
+import com.cinema.sale.kafka.AuditEventPublisher;
+import com.cinema.sale.kafka.SaleEventProducer;
+import com.cinema.sale.model.Sale;
+import com.cinema.sale.repository.SaleRepository;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.Mockito.*;
+
+@ExtendWith(MockitoExtension.class)
+class SaleServiceTest {
+
+    @Mock SaleRepository ventas;
+    @Mock TicketClient tickets;
+    @Mock SnackClient snacks;
+    @Mock SaleEventProducer eventos;
+    @Mock AuditEventPublisher audit;
+    SaleService service;
+
+    @BeforeEach
+    void setUp() {
+        service = new SaleService(ventas, tickets, snacks, eventos, audit);
+        SesionDePrueba.como(7, "cliente1", "CLIENT");
+    }
+
+    @AfterEach
+    void tearDown() {
+        SesionDePrueba.limpiar();
+    }
+
+    private static Map<String, Object> boleto(String estado, int userId, String precio) {
+        return Map.of("status", estado, "userId", userId, "price", precio);
+    }
+
+    @Test
+    void ventaActivaLosBoletosConfirmaDulceriaYCalculaElTotal() {
+        when(tickets.getTicket(1)).thenReturn(boleto("RESERVED", 7, "18.50"));
+        when(tickets.getTicket(2)).thenReturn(boleto("RESERVED", 7, "18.50"));
+        when(snacks.getSnackOrder(9)).thenReturn(Map.of("status", "PENDING", "userId", 7, "total", "20.00"));
+        when(ventas.save(any())).thenAnswer(i -> i.getArgument(0));
+
+        Sale venta = service.createSale(99, "otro", List.of(1, 2), 9);
+
+        assertEquals(new BigDecimal("57.00"), venta.getTotal());
+        assertEquals(7, venta.getUserId());
+        assertEquals("cliente1", venta.getCashierName());
+        verify(tickets).activate(1);
+        verify(tickets).activate(2);
+        verify(snacks).confirmSnackOrder(9);
+    }
+
+    @Test
+    void unBoletoYaPagadoNoSePuedeCobrarDeNuevo() {
+        when(tickets.getTicket(1)).thenReturn(boleto("ACTIVE", 7, "18.50"));
+
+        assertThrows(Errores.Conflicto.class, () -> service.createSale(null, null, List.of(1), null));
+        verify(tickets, never()).activate(anyInt());
+        verify(ventas, never()).save(any());
+    }
+
+    @Test
+    void noSePuedeCobrarElBoletoDeOtroCliente() {
+        when(tickets.getTicket(1)).thenReturn(boleto("RESERVED", 8, "18.50"));
+        assertThrows(Errores.ReglaNegocio.class, () -> service.createSale(null, null, List.of(1), null));
+    }
+
+    @Test
+    void rechazaBoletosRepetidos() {
+        assertThrows(Errores.ReglaNegocio.class, () -> service.createSale(null, null, List.of(1, 1), null));
+    }
+
+    @Test
+    void siFallaLaActivacionSeRevierteLoYaActivado() {
+        when(tickets.getTicket(1)).thenReturn(boleto("RESERVED", 7, "10"));
+        when(tickets.getTicket(2)).thenReturn(boleto("RESERVED", 7, "10"));
+        when(tickets.activate(2)).thenThrow(new IllegalStateException("ticket-service caído"));
+
+        assertThrows(IllegalStateException.class, () -> service.createSale(null, null, List.of(1, 2), null));
+        verify(tickets).cancel(1);
+        verify(ventas, never()).save(any());
+    }
+
+    @Test
+    void anularUnaVentaCancelaBoletosYDulceria() {
+        SesionDePrueba.como(2, "cajero1", "CASHIER");
+        Sale venta = new Sale();
+        venta.setId(4);
+        venta.setStatus("COMPLETED");
+        venta.setTicketIds(List.of(1));
+        venta.setSnackOrderId(9);
+        venta.setTotal(BigDecimal.TEN);
+        when(ventas.findById(4)).thenReturn(Optional.of(venta));
+        when(tickets.getTicket(1)).thenReturn(boleto("ACTIVE", 7, "10"));
+        when(snacks.getSnackOrder(9)).thenReturn(Map.of("status", "CONFIRMED"));
+        when(ventas.save(any())).thenAnswer(i -> i.getArgument(0));
+
+        assertEquals("CANCELLED", service.cancelSale(4).getStatus());
+        verify(tickets).cancel(1);
+        verify(snacks).cancelSnackOrder(9);
+    }
+
+    @Test
+    void noSeAnulaUnaVentaConBoletosYaUsados() {
+        Sale venta = new Sale();
+        venta.setId(4);
+        venta.setStatus("COMPLETED");
+        venta.setTicketIds(List.of(1));
+        when(ventas.findById(4)).thenReturn(Optional.of(venta));
+        when(tickets.getTicket(1)).thenReturn(boleto("USED", 7, "10"));
+
+        assertThrows(Errores.Conflicto.class, () -> service.cancelSale(4));
+        verify(tickets, never()).cancel(anyInt());
+    }
+}

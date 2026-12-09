@@ -2,83 +2,85 @@ package com.cinema.ticket.controller;
 
 import com.cinema.ticket.model.Ticket;
 import com.cinema.ticket.service.TicketService;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/tickets")
-@CrossOrigin(origins = "*")
 public class TicketController {
 
-    @Autowired
-    private TicketService ticketService;
+    private final TicketService ticketService;
 
-    // GET - Todos los tickets
+    public TicketController(TicketService ticketService) {
+        this.ticketService = ticketService;
+    }
+
     @GetMapping
-    public ResponseEntity<List<Ticket>> getAllTickets() {
-        return ResponseEntity.ok(ticketService.getAllTickets());
+    public List<Ticket> getAllTickets() {
+        return ticketService.getAllTickets();
     }
 
-    // GET - Ticket por ID
     @GetMapping("/{id}")
-    public ResponseEntity<Ticket> getTicketById(@PathVariable Integer id) {
-        return ResponseEntity.ok(ticketService.getTicketById(id));
+    public Ticket getTicketById(@PathVariable Integer id) {
+        return ticketService.getTicketById(id);
     }
 
-    // GET - Tickets por usuario
     @GetMapping("/user/{userId}")
-    public ResponseEntity<List<Ticket>> getTicketsByUser(@PathVariable Integer userId) {
-        return ResponseEntity.ok(ticketService.getTicketsByUser(userId));
+    public List<Ticket> getTicketsByUser(@PathVariable Integer userId) {
+        return ticketService.getTicketsByUser(userId);
     }
 
-    // GET - Tickets por función
+    /** Uso interno de boletería y administración (incluye datos del cliente). */
     @GetMapping("/showing/{showingId}")
-    public ResponseEntity<List<Ticket>> getTicketsByShowing(
-            @PathVariable Integer showingId) {
-        return ResponseEntity.ok(ticketService.getTicketsByShowing(showingId));
+    public List<Ticket> getTicketsByShowing(@PathVariable Integer showingId) {
+        return ticketService.getTicketsByShowing(showingId);
     }
 
-    // POST - Crear ticket (reserva asiento en showing-service)
+    /** Público: asientos ocupados de una función, sin datos personales. */
+    @GetMapping("/showing/{showingId}/seats")
+    public List<String> getOccupiedSeats(@PathVariable Integer showingId) {
+        return ticketService.getAsientosOcupados(showingId);
+    }
+
+    /** Aparta el asiento (estado RESERVED) hasta que se registre la venta. */
     @PostMapping
-    public ResponseEntity<Ticket> createTicket(@RequestBody CreateTicketRequest req) {
-        return ResponseEntity.ok(ticketService.createTicket(
-                req.getShowingId(),
-                req.getUserId(),
-                req.getUsername(),
-                req.getSeat()
-        ));
+    public Ticket createTicket(@Valid @RequestBody CreateTicketRequest req) {
+        return ticketService.createTicket(req.getShowingId(), req.getUserId(), req.getUsername(), req.getSeat());
     }
 
-    // PUT - Cancelar ticket (libera asiento en showing-service)
+    @PutMapping("/{id}/activate")
+    public Ticket activate(@PathVariable Integer id) {
+        return ticketService.activate(id);
+    }
+
     @PutMapping("/{id}/cancel")
-    public ResponseEntity<Ticket> cancelTicket(@PathVariable Integer id) {
-        return ResponseEntity.ok(ticketService.cancelTicket(id));
+    public Ticket cancelTicket(@PathVariable Integer id) {
+        return ticketService.cancelTicket(id);
     }
 
-    // PUT - Marcar como usado (portero valida entrada)
     @PutMapping("/{id}/use")
-    public ResponseEntity<Ticket> markAsUsed(@PathVariable Integer id) {
-        return ResponseEntity.ok(ticketService.markAsUsed(id));
+    public Ticket markAsUsed(@PathVariable Integer id) {
+        return ticketService.markAsUsed(id);
     }
 
-    // DELETE - Eliminar ticket
     @DeleteMapping("/{id}")
     public ResponseEntity<String> deleteTicket(@PathVariable Integer id) {
         ticketService.deleteTicket(id);
         return ResponseEntity.ok("Ticket eliminado correctamente");
     }
 
-    // ─── DTO interno ─────────────────────────────────────────
+    /** userId y username solo se usan cuando vende el personal; para clientes salen del token. */
     @Data
     static class CreateTicketRequest {
         @NotNull private Integer showingId;
-        @NotNull private Integer userId;
-        @NotBlank private String username;
+        private Integer userId;
+        private String username;
         @NotBlank private String seat;
     }
 }

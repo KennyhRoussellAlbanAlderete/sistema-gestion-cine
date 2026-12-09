@@ -1,6 +1,5 @@
 package com.cinema.access.dto;
 
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
@@ -10,8 +9,7 @@ public class AccessRequestDTO {
     @NotNull(message = "El ID del boleto es obligatorio")
     private Integer ticketId;
 
-    // Username del validador (portero). Puede enviarse explícitamente
-    // o el servicio lo extrae del JWT si se omite.
-    @NotBlank(message = "El validador es obligatorio")
+    // Se ignora al validar: el validador es siempre el usuario autenticado (JWT).
+    // Se mantiene por compatibilidad con el frontend.
     private String validatedBy;
 }

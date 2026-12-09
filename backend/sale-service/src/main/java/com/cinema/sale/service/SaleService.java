@@ -7,31 +7,41 @@ import com.cinema.sale.kafka.AuditEventPublisher;
 import com.cinema.sale.kafka.SaleEventProducer;
 import com.cinema.sale.model.Sale;
 import com.cinema.sale.repository.SaleRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.cinema.common.security.SecurityUtils;
+import com.cinema.common.security.UsuarioToken;
+import com.cinema.common.web.Errores;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Objects;
 import java.util.List;
 import java.util.Map;
 
 @Service
 public class SaleService {
 
-    @Autowired
-    private SaleRepository saleRepository;
+    public static final String COMPLETED = "COMPLETED";
+    public static final String CANCELLED = "CANCELLED";
+    private static final Logger log = LoggerFactory.getLogger(SaleService.class);
 
-    @Autowired
-    private TicketClient ticketClient;  // ✅ Feign
+    private final SaleRepository saleRepository;
+    private final TicketClient ticketClient;
+    private final SnackClient snackClient;
+    private final SaleEventProducer saleEventProducer;
+    private final AuditEventPublisher auditEventPublisher;
 
-    @Autowired
-    private SnackClient snackClient;    // ✅ Feign
-
-    @Autowired
-    private SaleEventProducer saleEventProducer;
-
-    @Autowired
-    private AuditEventPublisher auditEventPublisher;
+    public SaleService(SaleRepository saleRepository, TicketClient ticketClient, SnackClient snackClient,
+                       SaleEventProducer saleEventProducer, AuditEventPublisher auditEventPublisher) {
+        this.saleRepository = saleRepository;
+        this.ticketClient = ticketClient;
+        this.snackClient = snackClient;
+        this.saleEventProducer = saleEventProducer;
+        this.auditEventPublisher = auditEventPublisher;
+    }
 
     // ─── Lecturas enriquecidas (lo que consume el frontend) ───
     public List<SaleResponseDTO> getAllSales() {
@@ -40,10 +50,13 @@ public class SaleService {
     }
 
     public SaleResponseDTO getSaleResponseById(Integer id) {
-        return mapToDTO(getSaleById(id));
+        Sale sale = getSaleById(id);
+        SecurityUtils.verificarPropietario(sale.getUserId());
+        return mapToDTO(sale);
     }
 
     public List<SaleResponseDTO> getSalesByUserDTO(Integer userId) {
+        SecurityUtils.verificarPropietario(userId);
         return saleRepository.findByUserId(userId)
                 .stream().map(this::mapToDTO).toList();
     }
@@ -66,8 +79,7 @@ public class SaleService {
     // ─── Acceso interno a la entidad cruda ─────────────────────
     public Sale getSaleById(Integer id) {
         return saleRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException(
-                        "Venta no encontrada: " + id));
+                .orElseThrow(() -> new Errores.NoEncontrado("Venta no encontrada: " + id));
     }
 
     public List<Sale> getSalesByUser(Integer userId) {
@@ -78,89 +90,156 @@ public class SaleService {
         return saleRepository.findByCashierId(cashierId);
     }
 
-    public Sale createSale(Integer userId, String username,
-                           Integer cashierId, String cashierName,
+    /**
+     * Registra la venta. Valida que cada boleto esté reservado (sin pagar) y sea del mismo
+     * cliente, y que la orden de dulcería esté pendiente; recién entonces activa los boletos
+     * y confirma la orden. Si algo falla a mitad de camino, deshace lo ya hecho.
+     */
+    public Sale createSale(Integer userIdSolicitado, String usernameSolicitado,
                            List<Integer> ticketIds, Integer snackOrderId) {
-
-        boolean hasTickets = ticketIds != null && !ticketIds.isEmpty();
-        boolean hasSnacks = snackOrderId != null;
-
-        if (!hasTickets && !hasSnacks) {
-            throw new RuntimeException(
-                    "La venta debe incluir al menos un boleto o una orden de dulcería");
+        UsuarioToken actual = SecurityUtils.usuarioActual();
+        Integer userId;
+        String username;
+        if (SecurityUtils.esPersonal()) {
+            if (userIdSolicitado == null || usernameSolicitado == null || usernameSolicitado.isBlank()) {
+                throw new Errores.ReglaNegocio("Indique el cliente de la venta");
+            }
+            userId = userIdSolicitado;
+            username = usernameSolicitado;
+        } else {
+            if (actual.id() == null) {
+                throw new Errores.ReglaNegocio("Sesión desactualizada: vuelva a iniciar sesión");
+            }
+            userId = actual.id();
+            username = actual.username();
         }
 
-        // ✅ Feign llama al ticket-service para obtener precio de cada ticket
+        List<Integer> boletos = ticketIds == null ? List.of() : ticketIds;
+        if (boletos.isEmpty() && snackOrderId == null) {
+            throw new Errores.ReglaNegocio("La venta debe incluir al menos un boleto o una orden de dulcería");
+        }
+        if (new HashSet<>(boletos).size() != boletos.size()) {
+            throw new Errores.ReglaNegocio("Hay boletos repetidos en la venta");
+        }
+
         BigDecimal ticketsTotal = BigDecimal.ZERO;
-        if (hasTickets) {
-            for (Integer ticketId : ticketIds) {
-                Map<String, Object> ticket = ticketClient.getTicket(ticketId);
-                if (ticket == null) {
-                    throw new RuntimeException("Ticket no encontrado: " + ticketId);
-                }
-                ticketsTotal = ticketsTotal.add(
-                        new BigDecimal(ticket.get("price").toString()));
+        for (Integer ticketId : boletos) {
+            Map<String, Object> ticket = ticketClient.getTicket(ticketId);
+            if (!"RESERVED".equals(ticket.get("status"))) {
+                throw new Errores.Conflicto("El boleto " + ticketId + " ya fue pagado o no está disponible");
             }
+            if (!Objects.equals(toInteger(ticket.get("userId")), userId)) {
+                throw new Errores.ReglaNegocio("El boleto " + ticketId + " no pertenece al cliente de la venta");
+            }
+            ticketsTotal = ticketsTotal.add(new BigDecimal(String.valueOf(ticket.get("price"))));
         }
 
-        // ✅ Feign llama al snack-service si hay orden de snacks
         BigDecimal snacksTotal = BigDecimal.ZERO;
-        if (hasSnacks) {
+        if (snackOrderId != null) {
             Map<String, Object> snackOrder = snackClient.getSnackOrder(snackOrderId);
-            if (snackOrder != null) {
-                snacksTotal = new BigDecimal(snackOrder.get("total").toString());
-                snackClient.confirmSnackOrder(snackOrderId);
+            if (!"PENDING".equals(snackOrder.get("status"))) {
+                throw new Errores.Conflicto("La orden de dulcería " + snackOrderId + " ya fue pagada o cancelada");
             }
+            if (!Objects.equals(toInteger(snackOrder.get("userId")), userId)) {
+                throw new Errores.ReglaNegocio("La orden de dulcería no pertenece al cliente de la venta");
+            }
+            snacksTotal = new BigDecimal(String.valueOf(snackOrder.get("total")));
         }
 
-        Sale sale = new Sale();
-        sale.setUserId(userId);
-        sale.setUsername(username);
-        sale.setCashierId(cashierId);
-        sale.setCashierName(cashierName);
-        sale.setTicketIds(ticketIds);
-        sale.setSnackOrderId(snackOrderId);
-        sale.setTicketsTotal(ticketsTotal);
-        sale.setSnacksTotal(snacksTotal);
-        sale.setTotal(ticketsTotal.add(snacksTotal));
-        sale.setStatus("COMPLETED");
+        List<Integer> activados = new ArrayList<>();
+        boolean snackConfirmado = false;
+        Sale savedSale;
+        try {
+            for (Integer ticketId : boletos) {
+                ticketClient.activate(ticketId);
+                activados.add(ticketId);
+            }
+            if (snackOrderId != null) {
+                snackClient.confirmSnackOrder(snackOrderId);
+                snackConfirmado = true;
+            }
 
-        Sale savedSale = saleRepository.save(sale);
+            Sale sale = new Sale();
+            sale.setUserId(userId);
+            sale.setUsername(username);
+            sale.setCashierId(actual.id());
+            sale.setCashierName(actual.username());
+            sale.setTicketIds(new ArrayList<>(boletos));
+            sale.setSnackOrderId(snackOrderId);
+            sale.setTicketsTotal(ticketsTotal);
+            sale.setSnacksTotal(snacksTotal);
+            sale.setTotal(ticketsTotal.add(snacksTotal));
+            sale.setStatus(COMPLETED);
+            savedSale = saleRepository.save(sale);
+        } catch (RuntimeException e) {
+            log.error("Venta fallida; se revierten {} boletos activados y la dulcería={}", activados.size(),
+                    snackConfirmado, e);
+            revertir(activados, snackConfirmado ? snackOrderId : null);
+            throw e;
+        }
 
-        // Publicar evento Kafka (lógica de negocio existente)
-        saleEventProducer.publicarVentaCompletada(savedSale.getId(), ticketIds);
-
-        // Publicar evento de auditoría
-        auditEventPublisher.publicar("Sale", String.valueOf(savedSale.getId()),
-                "CREATE", username,
-                "Venta registrada por " + cashierName + " - total S/"
-                        + savedSale.getTotal());
-
+        saleEventProducer.publicarVentaCompletada(savedSale.getId(), boletos);
+        auditEventPublisher.publicar("Sale", String.valueOf(savedSale.getId()), "CREATE", actual.username(),
+                "Venta registrada por " + actual.username() + " para " + username
+                        + " - total S/" + savedSale.getTotal());
         return savedSale;
     }
 
+    /**
+     * Anula la venta y deshace sus efectos: cancela los boletos (libera los asientos) y la
+     * orden de dulcería (devuelve el stock). No procede si algún boleto ya se usó.
+     */
     public Sale cancelSale(Integer id) {
         Sale sale = getSaleById(id);
-        if ("CANCELLED".equals(sale.getStatus())) {
-            throw new RuntimeException("La venta ya está cancelada");
+        if (!COMPLETED.equals(sale.getStatus())) {
+            throw new Errores.Conflicto("La venta no se puede anular (estado " + sale.getStatus() + ")");
         }
-        sale.setStatus("CANCELLED");
+        List<Integer> boletos = sale.getTicketIds() == null ? List.of() : sale.getTicketIds();
+        List<Integer> porCancelar = new ArrayList<>();
+        for (Integer ticketId : boletos) {
+            Object estado = ticketClient.getTicket(ticketId).get("status");
+            if ("USED".equals(estado)) {
+                throw new Errores.Conflicto("No se puede anular: el boleto " + ticketId + " ya fue usado");
+            }
+            if (!"CANCELLED".equals(estado)) {
+                porCancelar.add(ticketId);
+            }
+        }
+        porCancelar.forEach(ticketClient::cancel);
+        if (sale.getSnackOrderId() != null
+                && !"CANCELLED".equals(snackClient.getSnackOrder(sale.getSnackOrderId()).get("status"))) {
+            snackClient.cancelSnackOrder(sale.getSnackOrderId());
+        }
+
+        sale.setStatus(CANCELLED);
         Sale saved = saleRepository.save(sale);
-
-        auditEventPublisher.publicar("Sale", String.valueOf(saved.getId()),
-                "UPDATE", sale.getCashierName(),
-                "Venta cancelada - total S/" + saved.getTotal());
-
+        auditEventPublisher.publicar("Sale", String.valueOf(saved.getId()), "UPDATE",
+                SecurityUtils.nombreActual(), "Venta anulada - total S/" + saved.getTotal());
         return saved;
     }
 
     public void deleteSale(Integer id) {
         Sale sale = getSaleById(id);
         saleRepository.delete(sale);
-
-        auditEventPublisher.publicar("Sale", String.valueOf(id),
-                "DELETE", sale.getCashierName(),
+        auditEventPublisher.publicar("Sale", String.valueOf(id), "DELETE", SecurityUtils.nombreActual(),
                 "Venta eliminada - total S/" + sale.getTotal());
+    }
+
+    private void revertir(List<Integer> ticketIds, Integer snackOrderId) {
+        for (Integer id : ticketIds) {
+            try {
+                ticketClient.cancel(id);
+            } catch (RuntimeException ex) {
+                log.error("No se pudo revertir el boleto {}", id, ex);
+            }
+        }
+        if (snackOrderId != null) {
+            try {
+                snackClient.cancelSnackOrder(snackOrderId);
+            } catch (RuntimeException ex) {
+                log.error("No se pudo revertir la orden de dulcería {}", snackOrderId, ex);
+            }
+        }
     }
 
     // ─── Mapper: entidad Sale → DTO enriquecido vía Feign ──────

@@ -4,7 +4,6 @@ import com.cinema.sale.dto.SaleResponseDTO;
 import com.cinema.sale.model.Sale;
 import com.cinema.sale.repository.SaleReportRepository;
 import com.cinema.sale.service.SaleService;
-import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -17,7 +16,6 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/sales")
-@CrossOrigin(origins = "*")
 public class SaleController {
 
     @Autowired
@@ -96,13 +94,7 @@ public class SaleController {
     @PostMapping
     public ResponseEntity<Sale> createSale(@RequestBody CreateSaleRequest req) {
         return ResponseEntity.ok(saleService.createSale(
-                req.getUserId(),
-                req.getUsername(),
-                req.getCashierId(),
-                req.getCashierName(),
-                req.getTicketIds(),
-                req.getSnackOrderId()
-        ));
+                req.getUserId(), req.getUsername(), req.getTicketIds(), req.getSnackOrderId()));
     }
 
     // PUT - Cancelar venta
@@ -119,13 +111,17 @@ public class SaleController {
     }
 
     // ─── DTO interno ─────────────────────────────────────────
+    /**
+     * userId/username: cliente de la venta (solo los usa el personal; un cliente compra para sí mismo).
+     * El cajero siempre es el usuario autenticado; cashierId/cashierName del body se ignoran.
+     */
     @Data
     static class CreateSaleRequest {
-        @NotNull private Integer userId;
-        @NotNull private String username;
-        @NotNull private Integer cashierId;
-        @NotNull private String cashierName;
-        @NotNull private List<Integer> ticketIds;
-        private Integer snackOrderId; // opcional
+        private Integer userId;
+        private String username;
+        private Integer cashierId;
+        private String cashierName;
+        private List<Integer> ticketIds;
+        private Integer snackOrderId;
     }
 }

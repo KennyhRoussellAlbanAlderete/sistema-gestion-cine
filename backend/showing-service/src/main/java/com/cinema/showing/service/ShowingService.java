@@ -6,7 +6,10 @@ import com.cinema.showing.repository.ShowingRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import com.cinema.common.web.Errores;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -34,7 +37,7 @@ public class ShowingService {
 
     public Showing getShowingById(Integer id) {
         return showingRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Función no encontrada con ID: " + id));
+                .orElseThrow(() -> new Errores.NoEncontrado("Función no encontrada con ID: " + id));
     }
 
     public List<Showing> getScheduledShowings() {
@@ -50,7 +53,16 @@ public class ShowingService {
         return showingRepository.findByShowDate(date);
     }
 
+    @Transactional
     public Showing createShowing(Showing showing) {
+        validarHorario(showing);
+        if (showingRepository.existsByRoomAndShowDateAndShowTimeAndStatusNot(
+                showing.getRoom(), showing.getShowDate(), showing.getShowTime(), "CANCELLED")) {
+            throw new Errores.Conflicto("Ya existe una función en la sala " + showing.getRoom()
+                    + " el " + showing.getShowDate() + " a las " + showing.getShowTime());
+        }
+        showing.setId(null);
+        showing.setAvailableSeats(showing.getCapacity()); // una función nueva empieza con la sala libre
         Showing saved = showingRepository.save(showing);
         auditEventPublisher.publicar("Showing", String.valueOf(saved.getId()),
                 "CREATE", currentUsername(),
@@ -58,15 +70,26 @@ public class ShowingService {
         return saved;
     }
 
+    @Transactional
     public Showing updateShowing(Integer id, Showing data) {
         Showing showing = getShowingById(id);
+        validarHorario(data);
+        if (showingRepository.existsByRoomAndShowDateAndShowTimeAndStatusNotAndIdNot(
+                data.getRoom(), data.getShowDate(), data.getShowTime(), "CANCELLED", id)) {
+            throw new Errores.Conflicto("Ya existe otra función en esa sala, fecha y hora");
+        }
+        int vendidos = showing.getCapacity() - showing.getAvailableSeats();
+        if (data.getCapacity() < vendidos) {
+            throw new Errores.ReglaNegocio("La capacidad no puede ser menor a los " + vendidos + " asientos ya vendidos");
+        }
         showing.setMovieId(data.getMovieId());
         showing.setMovieTitle(data.getMovieTitle());
         showing.setRoom(data.getRoom());
         showing.setShowDate(data.getShowDate());
         showing.setShowTime(data.getShowTime());
         showing.setCapacity(data.getCapacity());
-        showing.setAvailableSeats(data.getAvailableSeats());
+        // Los asientos disponibles se recalculan: no se aceptan desde el formulario.
+        showing.setAvailableSeats(data.getCapacity() - vendidos);
         showing.setPrice(data.getPrice());
         showing.setStatus(data.getStatus());
         Showing saved = showingRepository.save(showing);
@@ -74,6 +97,13 @@ public class ShowingService {
                 "UPDATE", currentUsername(),
                 "Función actualizada: " + saved.getMovieTitle());
         return saved;
+    }
+
+    private static void validarHorario(Showing s) {
+        if ("SCHEDULED".equals(s.getStatus()) && s.getShowDate() != null && s.getShowTime() != null
+                && LocalDateTime.of(s.getShowDate(), s.getShowTime()).isBefore(LocalDateTime.now())) {
+            throw new Errores.ReglaNegocio("No se puede programar una función en una fecha u hora pasada");
+        }
     }
 
     public void deleteShowing(Integer id) {
@@ -87,19 +117,29 @@ public class ShowingService {
     // Llamado por ticket-service al reservar un asiento
     // (no se audita individualmente para evitar saturar el log
     // de auditoría con un evento por cada asiento vendido)
+    /**
+     * Reserva un asiento. Solo para funciones programadas que aún no empiezan;
+     * el descuento es atómico en la base de datos.
+     */
+    @Transactional
     public Showing reserveSeat(Integer id) {
         Showing showing = getShowingById(id);
-        if (showing.getAvailableSeats() <= 0) {
-            throw new RuntimeException("No hay asientos disponibles para esta función");
+        if (!"SCHEDULED".equals(showing.getStatus())) {
+            throw new Errores.Conflicto("La función no está disponible para la venta");
         }
-        showing.setAvailableSeats(showing.getAvailableSeats() - 1);
-        return showingRepository.save(showing);
+        if (!LocalDateTime.of(showing.getShowDate(), showing.getShowTime()).isAfter(LocalDateTime.now())) {
+            throw new Errores.Conflicto("La función ya comenzó");
+        }
+        if (showingRepository.reservarAsiento(id) == 0) {
+            throw new Errores.Conflicto("No hay asientos disponibles para esta función");
+        }
+        return getShowingById(id);
     }
 
-    // Llamado si se cancela un ticket
+    @Transactional
     public Showing releaseSeat(Integer id) {
-        Showing showing = getShowingById(id);
-        showing.setAvailableSeats(showing.getAvailableSeats() + 1);
-        return showingRepository.save(showing);
+        getShowingById(id);
+        showingRepository.liberarAsiento(id);
+        return getShowingById(id);
     }
 }

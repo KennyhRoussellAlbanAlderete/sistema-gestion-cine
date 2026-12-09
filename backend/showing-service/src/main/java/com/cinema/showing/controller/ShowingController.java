@@ -12,7 +12,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/showings")
-@CrossOrigin(origins = "*")
 public class ShowingController {
 
     @Autowired

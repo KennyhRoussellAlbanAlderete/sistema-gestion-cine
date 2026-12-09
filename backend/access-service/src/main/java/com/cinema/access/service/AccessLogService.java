@@ -9,6 +9,8 @@ import com.cinema.access.repository.AccessLogRepository;
 import feign.FeignException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import com.cinema.common.security.SecurityUtils;
+import java.time.LocalDate;
 
 import java.util.List;
 import java.util.Map;
@@ -74,46 +76,52 @@ public class AccessLogService {
         }
 
         // 2. Construir el registro con los datos del boleto (desnormalización)
+        String validador = SecurityUtils.nombreActual(); // el portero autenticado, no el body
         AccessLog log = new AccessLog();
         log.setTicketId(request.getTicketId());
         log.setMovieTitle((String) ticket.get("movieTitle"));
         log.setRoom((String) ticket.get("room"));
         log.setSeat((String) ticket.get("seat"));
         log.setUsername((String) ticket.get("username"));
-        log.setValidatedBy(request.getValidatedBy());
+        log.setValidatedBy(validador);
 
-        // 3. Verificar estado del boleto
         String ticketStatus = (String) ticket.get("status");
+        String fechaFuncion = String.valueOf(ticket.get("showDate"));
+        String hoy = LocalDate.now().toString();
 
-        if ("ACTIVE".equals(ticketStatus)) {
-            // Acceso concedido: marcar boleto como USED en ticket-service
-            log.setStatus("GRANTED");
-            log.setDenialReason(null);
+        String motivo = null;
+        if ("USED".equals(ticketStatus)) {
+            motivo = "El boleto ya fue utilizado anteriormente";
+        } else if ("CANCELLED".equals(ticketStatus)) {
+            motivo = "El boleto está cancelado";
+        } else if ("RESERVED".equals(ticketStatus)) {
+            motivo = "El boleto no ha sido pagado";
+        } else if (!"ACTIVE".equals(ticketStatus)) {
+            motivo = "Estado del boleto inválido: " + ticketStatus;
+        } else if (!hoy.equals(fechaFuncion)) {
+            motivo = "El boleto es para la función del " + fechaFuncion;
+        }
 
+        if (motivo == null) {
+            // markAsUsed solo procede si el boleto sigue ACTIVE: dos validaciones simultáneas
+            // del mismo boleto no pueden conceder dos accesos.
             try {
                 ticketClient.markAsUsed(request.getTicketId());
-            } catch (Exception e) {
-                throw new RuntimeException(
-                        "Error al marcar el boleto como usado: " + e.getMessage());
+                log.setStatus("GRANTED");
+                log.setDenialReason(null);
+            } catch (FeignException.Conflict e) {
+                log.setStatus("DENIED");
+                log.setDenialReason("El boleto ya fue utilizado anteriormente");
             }
-
-        } else if ("USED".equals(ticketStatus)) {
-            log.setStatus("DENIED");
-            log.setDenialReason("El boleto ya fue utilizado anteriormente");
-
-        } else if ("CANCELLED".equals(ticketStatus)) {
-            log.setStatus("DENIED");
-            log.setDenialReason("El boleto está cancelado");
-
         } else {
             log.setStatus("DENIED");
-            log.setDenialReason("Estado del boleto inválido: " + ticketStatus);
+            log.setDenialReason(motivo);
         }
 
         AccessLog saved = accessLogRepository.save(log);
 
         auditEventPublisher.publicar("AccessLog", String.valueOf(saved.getId()),
-                "CREATE", request.getValidatedBy(),
+                "CREATE", validador,
                 "Validación de boleto " + request.getTicketId()
                         + " -> " + saved.getStatus());
 

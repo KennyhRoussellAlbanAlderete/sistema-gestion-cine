@@ -12,7 +12,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/access")
-@CrossOrigin(origins = "*")
 public class AccessLogController {
 
     @Autowired
