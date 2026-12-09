@@ -1,0 +1,458 @@
+<div class="app-layout">
+  <app-sidebar></app-sidebar>
+
+  <main class="main-content">
+    <div class="page-header">
+      <div>
+        <h1><i class="ti ti-chart-bar"></i> Reportes</h1>
+        <p>Estadísticas y análisis del sistema</p>
+      </div>
+      <button class="btn btn-primary"
+              (click)="generatePdf()"
+              [disabled]="loading || generatingPdf">
+        <i class="ti ti-file-type-pdf"></i>
+        {{ generatingPdf ? 'Generando PDF...' : 'Exportar PDF' }}
+      </button>
+    </div>
+
+    <!-- LOADING -->
+    <div *ngIf="loading"
+         class="loading-state">
+      <i class="ti ti-loader"
+         class="loading-icon"></i>
+      Cargando reportes...
+    </div>
+
+    <!-- CONTENIDO DEL REPORTE -->
+    <div id="reportContent" *ngIf="!loading">
+
+      <!-- ENCABEZADO DEL REPORTE -->
+      <div class="report-header">
+        <div>
+          <h2 class="report-brand">
+            <span class="text-primary">CINE</span>
+            <span class="text-silver">SYSTEM</span>
+            — Reporte General
+          </h2>
+          <p class="report-date">
+            Generado el {{ reportDate }}
+          </p>
+        </div>
+        <div class="report-revenue">
+          <div class="revenue-amount">
+            S/ {{ totalRevenue | number:'1.2-2' }}
+          </div>
+          <div class="revenue-label">
+            Ingresos Totales
+          </div>
+        </div>
+      </div>
+
+      <!-- STATS PRINCIPALES -->
+      <div class="stats-grid" class="stats-grid stats-mb">
+        <div class="stat-card">
+          <div class="stat-icon"><i class="ti ti-receipt"></i></div>
+          <div class="stat-info">
+            <h3>{{ totalSales }}</h3>
+            <p>Total Ventas</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon"><i class="ti ti-ticket"></i></div>
+          <div class="stat-info">
+            <h3>{{ totalTicketsSold }}</h3>
+            <p>Boletos Vendidos</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">
+            <i class="ti ti-shopping-cart"></i>
+          </div>
+          <div class="stat-info">
+            <h3>{{ totalSnackOrders }}</h3>
+            <p>Órdenes Dulcería</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon"><i class="ti ti-users"></i></div>
+          <div class="stat-info">
+            <h3>{{ totalUsers }}</h3>
+            <p>Usuarios</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon"><i class="ti ti-movie"></i></div>
+          <div class="stat-info">
+            <h3>{{ totalMovies }}</h3>
+            <p>Películas</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon"><i class="ti ti-cash"></i></div>
+          <div class="stat-info">
+            <h3>S/ {{ totalRevenue | number:'1.2-2' }}</h3>
+            <p>Ingresos</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2col grid-mb">
+
+        <!-- VENTAS POR TIPO -->
+        <div class="card">
+          <div class="card-header">
+            <h3><i class="ti ti-chart-donut"></i> Ventas por Tipo</h3>
+          </div>
+          <div class="chart-body">
+            <div class="bar-item">
+              <div class="bar-label-row">
+                <span>
+                  <i class="ti ti-ticket" class="icon-info"></i>
+                  Solo Boletos
+                </span>
+                <strong>{{ ticketSales }}</strong>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill bar-fill-info"
+                     [style.width]="getBarWidth(ticketSales,
+                       ticketSales + snackSales + mixedSales)">
+                </div>
+              </div>
+            </div>
+            <div class="bar-item">
+              <div class="bar-label-row">
+                <span>
+                  <i class="ti ti-shopping-cart"
+                     class="icon-warning"></i>
+                  Solo Dulcería
+                </span>
+                <strong>{{ snackSales }}</strong>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill bar-fill-warning"
+                     [style.width]="getBarWidth(snackSales,
+                       ticketSales + snackSales + mixedSales)">
+                </div>
+              </div>
+            </div>
+            <div>
+              <div class="bar-label-row">
+                <span>
+                  <i class="ti ti-receipt"
+                     class="desglose-amount desglose-primary"></i>
+                  Mixtas
+                </span>
+                <strong>{{ mixedSales }}</strong>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill bar-fill-primary"
+                     [style.width]="getBarWidth(mixedSales,
+                       ticketSales + snackSales + mixedSales)">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PELÍCULAS MÁS VENDIDAS -->
+        <div class="card">
+          <div class="card-header">
+            <h3>
+              <i class="ti ti-movie"></i> Películas más Vendidas
+            </h3>
+          </div>
+          <div class="chart-body">
+            <div *ngFor="let movie of topMovies; let i = index"
+                 class="bar-item">
+              <div class="bar-label-row">
+                <span>
+                  <strong class="text-primary">
+                    #{{ i + 1 }}
+                  </strong>
+                  {{ movie.title }}
+                </span>
+                <span class="bar-movie-count">
+                  {{ movie.count }} boleto(s)
+                </span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill bar-fill-primary"
+                     [style.width]="getBarWidth(movie.count,
+                       topMovies[0]?.count || 1)">
+                </div>
+              </div>
+              <div class="movie-revenue-label">
+                S/ {{ movie.revenue | number:'1.2-2' }}
+              </div>
+            </div>
+            <div *ngIf="topMovies.length === 0"
+                 class="no-data">
+              Sin datos disponibles
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2col">
+
+        <!-- PRODUCTOS MÁS SOLICITADOS -->
+        <div class="card">
+          <div class="card-header">
+            <h3>
+              <i class="ti ti-shopping-cart"></i>
+              Productos más Solicitados
+            </h3>
+          </div>
+          <div class="chart-body">
+            <div *ngFor="let snack of topSnacks; let i = index"
+                 class="bar-item">
+              <div class="bar-label-row">
+                <span>
+                  <strong class="text-silver">
+                    #{{ i + 1 }}
+                  </strong>
+                  {{ snack.name }}
+                </span>
+                <span class="period-thead">
+                  {{ snack.quantity }} unidad(es)
+                </span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill bar-fill-silver"
+                     [style.width]="getBarWidth(snack.quantity,
+                       topSnacks[0]?.quantity || 1)">
+                </div>
+              </div>
+            </div>
+            <div *ngIf="topSnacks.length === 0"
+                 class="no-data">
+              Sin datos disponibles
+            </div>
+          </div>
+        </div>
+
+        <!-- ÚLTIMAS VENTAS -->
+        <div class="card">
+          <div class="card-header">
+            <h3><i class="ti ti-receipt"></i> Últimas Ventas</h3>
+          </div>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Cliente</th>
+                  <th>Tipo</th>
+                  <th>Total</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let sale of recentSales">
+                  <td>#{{ sale.id }}</td>
+                  <td>{{ sale.username }}</td>
+                  <td>
+                    <span class="badge"
+                          [ngClass]="getSaleTypeBadge(sale.saleType)">
+                      {{ sale.saleType }}
+                    </span>
+                  </td>
+                  <td>
+                    <strong class="text-primary">
+                      S/ {{ sale.total }}
+                    </strong>
+                  </td>
+                  <td>
+                    <span class="badge"
+                          [ngClass]="sale.status === 'COMPLETED'
+                            ? 'badge-success' : 'badge-danger'">
+                      {{ sale.status }}
+                    </span>
+                  </td>
+                </tr>
+                <tr *ngIf="recentSales.length === 0">
+                  <td colspan="5"
+                      class="td-empty">
+                    Sin ventas registradas
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════
+         REPORTE POR PERÍODO — usa procedimientos almacenados
+         ═══════════════════════════════════════════════════════ -->
+    <div class="card" class="card period-card">
+      <div class="card-header">
+        <h3>
+          <i class="ti ti-database"></i>
+          Reporte por Período
+          <span class="sp-note">
+            Ejecuta procedimientos almacenados en MySQL
+          </span>
+        </h3>
+      </div>
+      <div class="period-body">
+
+        <!-- Selector de fechas -->
+        <div class="period-filters">
+          <div class="form-group" class="form-group form-inline">
+            <label>Desde</label>
+            <input type="date" [(ngModel)]="periodoDesde"/>
+          </div>
+          <div class="form-group form-inline">
+            <label>Hasta</label>
+            <input type="date" [(ngModel)]="periodoHasta"/>
+          </div>
+          <button class="btn btn-primary"
+                  (click)="loadReportePeriodo()"
+                  [disabled]="periodoLoading">
+            <i class="ti ti-database"></i>
+            {{ periodoLoading ? 'Consultando...' : 'Generar reporte' }}
+          </button>
+          <button *ngIf="periodoResumen"
+                  class="btn btn-danger"
+                  (click)="generatePeriodPdf()"
+                  [disabled]="generatingPdf">
+            <i class="ti ti-file-type-pdf"></i>
+            {{ generatingPdf ? 'Generando...' : 'Exportar Período PDF' }}
+          </button>
+        </div>
+
+        <div *ngIf="periodoError"
+             class="alert alert-danger">{{ periodoError }}</div>
+
+        <!-- Resumen del período -->
+        <div *ngIf="periodoResumen"
+             class="grid-3col grid-mb">
+          <div class="stat-card">
+            <div class="stat-icon"><i class="ti ti-receipt"></i></div>
+            <div class="stat-info">
+              <h3>{{ periodoResumen.total_ventas || 0 }}</h3>
+              <p>Ventas completadas</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon"><i class="ti ti-currency-dollar"></i></div>
+            <div class="stat-info">
+              <h3>S/ {{ (+periodoResumen.ingresos_totales || 0).toFixed(2) }}</h3>
+              <p>Ingresos totales</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon"><i class="ti ti-chart-bar"></i></div>
+            <div class="stat-info">
+              <h3>S/ {{ (+periodoResumen.ticket_promedio || 0).toFixed(2) }}</h3>
+              <p>Ticket promedio</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Desglose boletos vs dulcería -->
+        <div *ngIf="periodoResumen"
+             class="grid-2col grid-mb">
+          <div class="desglose-card">
+            <p class="desglose-label">
+              <i class="ti ti-ticket"></i> Ingresos por Boletos
+            </p>
+            <h3 class="text-primary">
+              S/ {{ (+periodoResumen.ingresos_boletos || 0).toFixed(2) }}
+            </h3>
+          </div>
+          <div class="desglose-card">
+            <p class="desglose-label">
+              <i class="ti ti-shopping-cart"></i> Ingresos por Dulcería
+            </p>
+            <h3 class="desglose-amount desglose-amber">
+              S/ {{ (+periodoResumen.ingresos_dulceria || 0).toFixed(2) }}
+            </h3>
+          </div>
+        </div>
+
+        <div *ngIf="periodoResumen"
+             class="grid-2col">
+
+          <!-- Ingresos diarios -->
+          <div>
+            <h4 class="period-section-title">
+              <i class="ti ti-calendar-stats"></i> Ingresos por Día
+            </h4>
+            <div *ngIf="periodoDiarios.length === 0"
+                 class="no-period-data">
+              Sin datos para el período
+            </div>
+            <table *ngIf="periodoDiarios.length > 0"
+                   class="period-table">
+              <thead>
+                <tr class="period-thead">
+                  <th class="th-left">Fecha</th>
+                  <th class="th-right">Ventas</th>
+                  <th class="th-right">Ingreso</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let dia of periodoDiarios"
+                    class="period-tr">
+                  <td class="td-pad">{{ dia.fecha }}</td>
+                  <td class="td-right-muted">
+                    {{ dia.cantidad_ventas }}
+                  </td>
+                  <td class="td-right-primary">
+                    S/ {{ (+dia.ingreso_dia || 0).toFixed(2) }}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Ranking de cajeros -->
+          <div>
+            <h4 class="period-section-title">
+              <i class="ti ti-award"></i> Ranking de Cajeros
+            </h4>
+            <div *ngIf="periodoCajeros.length === 0"
+                 class="no-period-data">
+              Sin datos para el período
+            </div>
+            <table *ngIf="periodoCajeros.length > 0"
+                   class="period-table">
+              <thead>
+                <tr class="period-thead">
+                  <th class="th-left">Cajero</th>
+                  <th class="th-right">Ventas</th>
+                  <th class="th-right">Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let cajero of periodoCajeros; let i = index"
+                    class="period-tr">
+                  <td class="td-pad">
+                    <span *ngIf="i === 0"
+                          class="medal-gold">🥇</span>
+                    <span *ngIf="i === 1"
+                          class="medal-silver">🥈</span>
+                    <span *ngIf="i === 2"
+                          class="medal-bronze">🥉</span>
+                    {{ cajero.cashier_name }}
+                  </td>
+                  <td class="td-right-muted">
+                    {{ cajero.ventas_realizadas }}
+                  </td>
+                  <td class="td-right-primary">
+                    S/ {{ (+cajero.monto_total_vendido || 0).toFixed(2) }}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+</div>

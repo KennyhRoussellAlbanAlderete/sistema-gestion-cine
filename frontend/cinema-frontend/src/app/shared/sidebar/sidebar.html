@@ -1,0 +1,106 @@
+<aside class="sidebar">
+  <div class="sidebar-header">
+    <h2>
+      <span class="red">CINE</span><span class="silver">SYSTEM</span>
+    </h2>
+    <p>Panel Administrativo</p>
+  </div>
+
+  <nav class="sidebar-nav">
+
+    <!-- ── ADMIN ── -->
+    <ng-container *ngIf="isAdmin">
+      <div class="nav-section">Principal</div>
+      <a class="nav-item" routerLink="/dashboard" routerLinkActive="active">
+        <i class="ti ti-layout-dashboard"></i> Dashboard
+      </a>
+
+      <div class="nav-section">Gestión</div>
+      <a class="nav-item" routerLink="/movies"   routerLinkActive="active">
+        <i class="ti ti-movie"></i> Películas
+      </a>
+      <a class="nav-item" routerLink="/showings" routerLinkActive="active">
+        <i class="ti ti-calendar-event"></i> Funciones
+      </a>
+      <a class="nav-item" routerLink="/tickets"  routerLinkActive="active">
+        <i class="ti ti-ticket"></i> Boletos
+      </a>
+      <a class="nav-item" routerLink="/snacks"   routerLinkActive="active">
+        <i class="ti ti-shopping-cart"></i> Dulcería
+      </a>
+      <a class="nav-item" routerLink="/access"   routerLinkActive="active">
+        <i class="ti ti-door-enter"></i> Accesos
+      </a>
+      <a class="nav-item" routerLink="/users"    routerLinkActive="active">
+        <i class="ti ti-users"></i> Usuarios
+      </a>
+
+      <div class="nav-section">Reportes</div>
+      <a class="nav-item" routerLink="/sales"    routerLinkActive="active">
+        <i class="ti ti-receipt"></i> Ventas
+      </a>
+      <a class="nav-item" routerLink="/reports"  routerLinkActive="active">
+        <i class="ti ti-chart-bar"></i> Reportes
+      </a>
+      <a class="nav-item" routerLink="/audit"    routerLinkActive="active">
+        <i class="ti ti-history"></i> Auditoría
+      </a>
+    </ng-container>
+
+    <!-- ── CAJERO ── -->
+    <ng-container *ngIf="isCashier">
+      <div class="nav-section">Caja</div>
+      <a class="nav-item" routerLink="/tickets"  routerLinkActive="active">
+        <i class="ti ti-ticket"></i> Vender Boletos
+      </a>
+      <a class="nav-item" routerLink="/snacks"   routerLinkActive="active">
+        <i class="ti ti-shopping-cart"></i> Dulcería
+      </a>
+      <a class="nav-item" routerLink="/sales"    routerLinkActive="active">
+        <i class="ti ti-receipt"></i> Mis Ventas
+      </a>
+    </ng-container>
+
+    <!-- ── PORTERO ── -->
+    <ng-container *ngIf="isDoorman">
+      <div class="nav-section">Control</div>
+      <a class="nav-item" routerLink="/access"   routerLinkActive="active">
+        <i class="ti ti-door-enter"></i> Control de Acceso
+      </a>
+    </ng-container>
+
+  </nav>
+
+  <!-- Contador de sesión -->
+  <div class="token-timer" [ngClass]="{'token-warning': tokenWarning}">
+    <i class="ti ti-shield-lock"></i>
+    <span>Sesión: {{ tokenTimeFormatted }}</span>
+  </div>
+
+  <div class="sidebar-footer">
+    <div class="user-info">
+      <div class="user-avatar">{{ avatar }}</div>
+      <div class="user-details">
+        <p>{{ username }}</p>
+        <small>{{ role }}</small>
+      </div>
+    </div>
+    <button class="btn btn-danger btn-sm btn-logout-full"
+            (click)="openLogoutConfirm()">
+      <i class="ti ti-logout"></i> Cerrar Sesión
+    </button>
+  </div>
+</aside>
+
+<!-- ── Confirm Logout Modal ── -->
+<div class="confirm-overlay" [ngClass]="{active: showLogoutConfirm}">
+  <div class="confirm-modal">
+    <i class="ti ti-logout confirm-icon danger"></i>
+    <p class="confirm-title">¿Cerrar sesión?</p>
+    <p class="confirm-message">Tu sesión se cerrará y serás redirigido al login.</p>
+    <div class="confirm-actions">
+      <button class="btn btn-outline" (click)="closeLogoutConfirm()">Cancelar</button>
+      <button class="btn btn-danger"  (click)="confirmLogout()">Cerrar sesión</button>
+    </div>
+  </div>
+</div>

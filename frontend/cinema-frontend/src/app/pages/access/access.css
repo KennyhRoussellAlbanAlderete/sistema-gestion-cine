@@ -1,0 +1,141 @@
+.stats-3col { grid-template-columns: repeat(3, 1fr); }
+
+.td-empty { text-align:center; color:var(--text-muted); }
+
+.td-reason { color:#aaa; font-size:0.8rem; }
+.input-disabled { background:#1a1a2e; color:#aaa; cursor:not-allowed; }
+
+/* ── Access modal ── */
+.access-instruction {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: var(--gray3);
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 20px;
+  border-left: 3px solid var(--primary);
+}
+.access-instruction i {
+  font-size: 1.6rem;
+  color: var(--primary);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.access-instruction p {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--white);
+  margin: 0 0 3px;
+}
+.access-instruction span {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.ticket-id-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.ticket-id-icon {
+  position: absolute;
+  left: 14px;
+  color: var(--text-muted);
+  font-size: 1.1rem;
+  pointer-events: none;
+}
+.ticket-id-input {
+  width: 100%;
+  padding: 14px 16px 14px 42px;
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-align: center;
+  background: var(--gray3);
+  border: 2px solid var(--gray4);
+  border-radius: 10px;
+  color: var(--white);
+  transition: border-color 0.2s;
+}
+.ticket-id-input:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+.ticket-id-input::placeholder {
+  color: var(--gray4);
+  font-weight: 400;
+  font-size: 1rem;
+  letter-spacing: 0;
+}
+
+.input-hint {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-top: 6px;
+}
+
+.access-preview {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(40, 167, 69, 0.1);
+  border: 1px solid rgba(40, 167, 69, 0.3);
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin-bottom: 16px;
+  font-size: 0.9rem;
+  color: #66cc88;
+}
+.access-preview i { font-size: 1.1rem; }
+
+
+.modal-validating {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: var(--gray3);
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  color: var(--silver);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.modal-validating .loading-icon {
+  font-size: 1.4rem;
+  display: inline-block;
+  margin-bottom: 0;
+}
+.modal-result-ok {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(40,167,69,0.12);
+  border: 1px solid rgba(40,167,69,0.4);
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  color: #66cc88;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.modal-result-ok i { font-size: 1.3rem; }
+.modal-result-error {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(227,0,27,0.12);
+  border: 1px solid rgba(227,0,27,0.4);
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  color: #ff6677;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.modal-result-error i { font-size: 1.3rem; }

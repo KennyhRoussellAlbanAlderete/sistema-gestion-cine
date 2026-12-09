@@ -1,0 +1,216 @@
+<app-navbar></app-navbar>
+
+<div class="page-wrapper">
+  <div class="section">
+
+    <div class="section-header">
+      <div class="section-title">
+        <i class="ti ti-ticket"></i> Mis Boletos
+      </div>
+      <a routerLink="/home" class="btn btn-outline">
+        <i class="ti ti-plus"></i> Comprar más
+      </a>
+    </div>
+
+    <div *ngIf="alertMessage" class="alert" [ngClass]="'alert-' + alertType">
+      {{ alertMessage }}
+    </div>
+
+    <div *ngIf="loading" class="empty-state">
+      <i class="ti ti-loader loading-icon"></i>
+      <p>Cargando boletos...</p>
+    </div>
+
+    <div *ngIf="!loading">
+
+      <!-- ACTIVOS -->
+      <h3 class="section-subtitle">
+        <i class="ti ti-circle-check icon-success"></i>
+        Boletos Activos ({{ activeTickets.length }})
+      </h3>
+
+      <div class="tickets-list tickets-mb">
+        <div class="ticket-card" *ngFor="let ticket of activeTickets">
+          <div class="ticket-accent"></div>
+          <div class="ticket-body">
+            <div class="ticket-info">
+              <div class="ticket-movie">{{ ticket.movieTitle }}</div>
+              <div class="ticket-detail">
+                <span><i class="ti ti-building"></i> {{ ticket.room }}</span>
+                <span><i class="ti ti-calendar"></i> {{ ticket.showDate }}</span>
+                <span><i class="ti ti-clock"></i> {{ ticket.showTime }}</span>
+              </div>
+              <!-- Indicación QR -->
+              <div class="ticket-qr-hint">
+                <i class="ti ti-qrcode"></i>
+                Muestra tu QR al portero para ingresar a la sala
+              </div>
+            </div>
+            <div class="ticket-right">
+              <div class="ticket-seat">{{ ticket.seat }}</div>
+              <div class="ticket-price">S/ {{ ticket.price }}</div>
+              <button class="btn btn-primary btn-sm ticket-qr-btn"
+                      (click)="openQr(ticket)">
+                <i class="ti ti-qrcode"></i> Ver QR
+              </button>
+              <button class="btn btn-danger btn-sm btn-mt"
+                      (click)="cancelTicket(ticket.id)">
+                <i class="ti ti-ban"></i> Cancelar
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div *ngIf="activeTickets.length === 0" class="empty-state">
+          <i class="ti ti-ticket-off"></i>
+          <p>No tienes boletos activos</p>
+          <a routerLink="/home" class="btn btn-primary">
+            <i class="ti ti-ticket"></i> Comprar boletos
+          </a>
+        </div>
+      </div>
+
+      <!-- CANCELADOS -->
+      <ng-container *ngIf="cancelledTickets.length > 0">
+        <h3 class="section-meta-title">
+          <i class="ti ti-circle-x icon-primary"></i>
+          Boletos Cancelados ({{ cancelledTickets.length }})
+        </h3>
+        <div class="tickets-list">
+          <div class="ticket-card" *ngFor="let ticket of cancelledTickets">
+            <div class="ticket-accent cancelled"></div>
+            <div class="ticket-body ticket-cancelled-body">
+              <div>
+                <div class="ticket-movie">{{ ticket.movieTitle }}</div>
+                <div class="ticket-detail">
+                  <span><i class="ti ti-building"></i> {{ ticket.room }}</span>
+                  <span><i class="ti ti-calendar"></i> {{ ticket.showDate }}</span>
+                  <span><i class="ti ti-clock"></i> {{ ticket.showTime }}</span>
+                </div>
+              </div>
+              <div class="ticket-right">
+                <div class="ticket-seat ticket-seat-cancelled">{{ ticket.seat }}</div>
+                <div class="ticket-price">S/ {{ ticket.price }}</div>
+                <span class="badge badge-danger badge-mt">CANCELADO</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </ng-container>
+
+
+      <!-- ÓRDENES DULCERÍA -->
+      <ng-container *ngIf="snackOrders.length > 0">
+        <h3 class="section-subtitle" style="margin-top:28px">
+          <i class="ti ti-shopping-cart"></i>
+          Órdenes de Dulcería ({{ snackOrders.length }})
+        </h3>
+        <div class="tickets-list">
+          <div class="ticket-card" *ngFor="let order of activeOrders">
+            <div class="ticket-accent" [style.background]="order.status === 'CANCELLED' ? '#666' : '#ffc107'"></div>
+            <div class="ticket-body">
+              <div class="ticket-info">
+                <div class="ticket-movie">
+                  <i class="ti ti-shopping-cart" style="color:#ffc107"></i>
+                  Orden de Dulcería #{{ order.id }}
+                </div>
+                <div class="ticket-detail">
+                  <span *ngFor="let item of order.items">
+                    {{ item.quantity }}× {{ item.productName }}
+                  </span>
+                </div>
+                <div class="ticket-qr-hint">
+                  <i class="ti ti-qrcode"></i>
+                  Muestra tu QR en el mostrador para recoger tu pedido
+                </div>
+              </div>
+              <div class="ticket-right">
+                <div class="ticket-price">S/ {{ order.total }}</div>
+                <span class="badge" [ngClass]="order.status === 'CANCELLED' ? 'badge-danger' : 'badge-warning'">
+                  {{ order.status }}
+                </span>
+                <button class="btn btn-primary btn-sm ticket-qr-btn"
+                        (click)="openOrderQr(order)">
+                  <i class="ti ti-qrcode"></i> Ver QR
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </ng-container>
+
+    </div>
+  </div>
+</div>
+
+<!-- ── MODAL QR ── -->
+<div class="confirm-overlay" [ngClass]="{active: showQrModal}" (click)="closeQr()">
+  <div class="qr-modal" (click)="$event.stopPropagation()">
+
+    <button class="qr-modal-close" (click)="closeQr()">
+      <i class="ti ti-x"></i>
+    </button>
+
+    <!-- Ticket de cine -->
+    <ng-container *ngIf="qrTicket">
+      <div class="qr-modal-header">
+        <i class="ti ti-ticket"></i>
+        <h3>Tu boleto de entrada</h3>
+      </div>
+      <div class="qr-modal-movie">{{ qrTicket.movieTitle }}</div>
+      <div class="qr-modal-details">
+        <span><i class="ti ti-building"></i> {{ qrTicket.room }}</span>
+        <span><i class="ti ti-calendar"></i> {{ qrTicket.showDate }}</span>
+        <span><i class="ti ti-clock"></i> {{ qrTicket.showTime }}</span>
+        <span><i class="ti ti-armchair"></i> Asiento {{ qrTicket.seat }}</span>
+      </div>
+    </ng-container>
+
+    <!-- Orden dulcería -->
+    <ng-container *ngIf="!qrTicket && qrOrderId > 0">
+      <div class="qr-modal-header">
+        <i class="ti ti-shopping-cart" style="color:#ffc107"></i>
+        <h3>Tu orden de dulcería</h3>
+      </div>
+      <div class="qr-modal-movie" style="color:#ffc107">
+        Orden #{{ qrOrderId }}
+      </div>
+      <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:16px">
+        Presenta este código en el mostrador de dulcería
+      </p>
+    </ng-container>
+
+    <!-- QR Code -->
+    <div class="qr-code-wrap">
+      <img *ngIf="qrCodeData" [src]="qrCodeData" class="qr-code-img" alt="QR de acceso"/>
+      <div *ngIf="!qrCodeData" class="qr-loading">
+        <i class="ti ti-loader loading-icon"></i>
+      </div>
+    </div>
+
+    <!-- ID visible para entrada manual -->
+    <div class="qr-ticket-id">
+      <span class="qr-id-label">{{ qrTicket ? "ID de boleto" : "ID de orden" }}</span>
+      <span class="qr-id-value"># {{ qrTicket ? qrTicket.id : qrOrderId }}</span>
+    </div>
+
+    <p class="qr-instruction">
+      <i class="ti ti-scan"></i>
+      {{ qrTicket ? "Muestra este código al portero al ingresar a la sala" : "Muestra este código en el mostrador de dulcería" }}
+    </p>
+
+  </div>
+</div>
+
+<!-- ── CONFIRM MODAL ── -->
+<div class="confirm-overlay" [ngClass]="{active: showConfirm}">
+  <div class="confirm-modal">
+    <i class="ti {{ confirmIcon }} confirm-icon danger"></i>
+    <p class="confirm-title">{{ confirmTitle }}</p>
+    <p class="confirm-message">{{ confirmMsg }}</p>
+    <div class="confirm-actions">
+      <button class="btn btn-outline" (click)="closeConfirm()">Cancelar</button>
+      <button class="btn btn-danger"  (click)="runConfirm()">Confirmar</button>
+    </div>
+  </div>
+</div>

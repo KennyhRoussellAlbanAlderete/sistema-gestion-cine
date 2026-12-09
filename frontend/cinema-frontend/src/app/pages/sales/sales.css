@@ -1,0 +1,101 @@
+.header-actions { display:flex; gap:10px; align-items:center; }
+
+.header-info { color:var(--text-muted); font-size:0.82rem; }
+
+.td-empty { text-align:center; color:var(--text-muted); }
+
+.modal-md { max-width:600px; }
+
+.ticket-list-scroll { max-height:160px; overflow-y:auto; background:var(--gray3); border-radius:7px; border:1px solid var(--gray4); }
+
+.ticket-row { padding:10px 14px; cursor:pointer; border-bottom:1px solid var(--gray4); display:flex; justify-content:space-between; align-items:center; transition:background 0.2s; }
+
+.ticket-row-title { font-size:0.88rem; font-weight:600; }
+
+.ticket-row-sub { font-size:0.75rem; color:var(--text-muted); }
+
+.ticket-row-right { display:flex; align-items:center; gap:10px; }
+
+.price-highlight { color:var(--primary); font-weight:700; }
+
+.ticket-row-empty { padding:16px; text-align:center; color:var(--text-muted); font-size:0.85rem; }
+
+.modal-detail { max-width:550px; }
+
+.detail-meta { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:16px; }
+
+.detail-label { color:var(--text-muted); font-size:0.78rem; }
+
+.detail-value { font-weight:600; }
+
+.detail-total { font-size:1.2rem; font-weight:700; color:var(--primary); }
+
+.section-title-row { font-weight:600; margin-bottom:8px; display:flex; align-items:center; gap:8px; }
+
+.icon-primary { color:var(--primary); }
+
+.detail-item-row { background:var(--gray3); border-radius:7px; padding:10px 14px; margin-bottom:8px; display:flex; justify-content:space-between; }
+
+.detail-item-title { font-size:0.88rem; font-weight:600; }
+
+.detail-item-sub { font-size:0.75rem; color:var(--text-muted); }
+
+.subtotal-row { display:flex; justify-content:flex-end; padding:4px 14px; font-size:0.82rem; color:var(--text-muted); margin-bottom:12px; }
+
+.subtotal-value { margin-left:6px; color:var(--white); }
+
+.snacks-section { margin-top:12px; }
+
+.detail-item-center { align-items:center; }
+
+.subtotal-row-last { margin-bottom:0; }
+
+.snack-order-label { font-size:0.88rem; }
+
+.receipt-wrapper { font-family:"Segoe UI",sans-serif; max-width:400px; margin:0 auto; padding:20px; color:#000; }
+
+.receipt-header { text-align:center; margin-bottom:20px; }
+
+.receipt-brand { font-size:1.5rem; font-weight:900; letter-spacing:2px; margin:0; }
+
+.receipt-subtitle { color:#666; font-size:0.82rem; margin:4px 0; }
+
+.receipt-divider { border:1px dashed #ccc; margin:12px 0; }
+
+.receipt-meta { margin-bottom:16px; }
+
+.receipt-row { display:flex; justify-content:space-between; margin-bottom:6px; }
+
+.receipt-key { color:#666; font-size:0.85rem; }
+
+.receipt-val { font-weight:600; }
+
+.receipt-section { margin-bottom:12px; }
+
+.receipt-section-title { font-weight:700; margin-bottom:8px; }
+
+.receipt-ticket-item { margin-bottom:8px; padding:8px; background:#f5f5f5; border-radius:4px; }
+
+.receipt-ticket-sub { font-size:0.8rem; color:#666; }
+
+.receipt-ticket-price-row { display:flex; justify-content:space-between; margin-top:4px; }
+
+.receipt-seat-label { font-size:0.85rem; }
+
+.receipt-amount { font-weight:700; }
+
+.receipt-subtotal-row { display:flex; justify-content:space-between; font-size:0.85rem; color:#555; padding:4px 8px; }
+
+.receipt-snack-row { display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px solid #eee; }
+
+.receipt-snack-name { font-size:0.85rem; font-weight:600; }
+
+.receipt-snack-qty { font-size:0.78rem; color:#666; margin-left:8px; }
+
+.receipt-subtotal-snack { padding:4px 0; }
+
+.receipt-snack-fallback { display:flex; justify-content:space-between; padding:5px 0; }
+
+.receipt-total { display:flex; justify-content:space-between; font-size:1.1rem; font-weight:700; }
+
+.receipt-footer { text-align:center; margin-top:20px; color:#666; font-size:0.78rem; }

@@ -1,0 +1,26 @@
+package com.cinema.gateway;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import reactor.core.publisher.Mono;
+
+import java.util.Map;
+
+@RestController
+public class FallbackController {
+
+    // Este endpoint se llama automáticamente cuando un microservicio cae
+    @RequestMapping("/fallback")
+    public Mono<ResponseEntity<Map<String, String>>> fallback() {
+        return Mono.just(
+            ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                .body(Map.of(
+                    "status", "503",
+                    "error", "Servicio no disponible",
+                    "mensaje", "El servicio está caído o no responde. Intente más tarde."
+                ))
+        );
+    }
+}

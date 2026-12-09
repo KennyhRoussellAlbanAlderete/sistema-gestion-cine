@@ -1,0 +1,120 @@
+<app-navbar></app-navbar>
+
+<div class="page-wrapper">
+  <div class="section">
+
+    <div class="section-header">
+      <div class="section-title">
+        <i class="ti ti-shopping-cart"></i> Dulcería
+      </div>
+    </div>
+
+    <!-- ALERTA -->
+    <div *ngIf="alertMessage"
+         class="alert"
+         [ngClass]="'alert-' + alertType">
+      {{ alertMessage }}
+    </div>
+
+    <!-- FILTROS -->
+    <div class="genre-filters">
+      <button *ngFor="let cat of categories"
+              class="btn"
+              [ngClass]="selectedCategory === cat
+                ? 'btn-primary' : 'btn-outline'"
+              (click)="setCategory(cat)">
+        {{ cat }}
+      </button>
+    </div>
+
+    <div class="snacks-layout">
+
+      <!-- PRODUCTOS -->
+      <div>
+        <div *ngIf="loading" class="empty-state">
+          <i class="ti ti-loader"></i>
+          <p>Cargando productos...</p>
+        </div>
+
+        <div class="snacks-grid" *ngIf="!loading">
+          <div class="snack-card"
+               *ngFor="let product of filteredProducts">
+
+            <div class="snack-icon">
+              {{ getSnackIcon(product.category) }}
+            </div>
+
+            <div class="snack-name">{{ product.name }}</div>
+            <div class="snack-desc">{{ product.description }}</div>
+
+            <div class="snack-footer">
+              <div class="snack-price">S/ {{ product.price }}</div>
+              <div class="snack-qty">
+                <button class="qty-btn"
+                        (click)="removeFromCart(product)"
+                        [disabled]="getQuantityInCart(product.id) === 0">
+                  −
+                </button>
+                <span class="qty-num">
+                  {{ getQuantityInCart(product.id) }}
+                </span>
+                <button class="qty-btn"
+                        (click)="addToCart(product)">
+                  +
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CARRITO -->
+      <div>
+        <div class="cart-panel">
+          <div class="cart-title">
+            <i class="ti ti-shopping-cart"></i>
+            Mi Pedido
+            <span *ngIf="cartCount > 0"
+                  class="badge badge-danger"
+                  class="cart-price-right">
+              {{ cartCount }}
+            </span>
+          </div>
+
+          <div *ngIf="cart.length === 0"
+               class="cart-empty-msg">
+            <i class="ti ti-shopping-cart-off"
+               class="empty-icon"></i>
+            Tu carrito está vacío
+          </div>
+
+          <div *ngFor="let item of cart" class="cart-item">
+            <div>
+              <div class="cart-item-name">{{ item.product.name }}</div>
+              <div class="td-muted">
+                x{{ item.quantity }}
+              </div>
+            </div>
+            <span class="cart-item-price">
+              S/ {{ (item.product.price * item.quantity).toFixed(2) }}
+            </span>
+          </div>
+
+          <div class="cart-total" *ngIf="cart.length > 0">
+            <span>Total</span>
+            <span class="cart-total-price">
+              S/ {{ cartTotal.toFixed(2) }}
+            </span>
+          </div>
+
+          <button class="btn btn-primary btn-block btn-mt"
+                  (click)="placeOrder()"
+                  [disabled]="cart.length === 0 || ordering">
+            <i class="ti ti-check"></i>
+            {{ ordering ? 'Procesando...' : 'Realizar Pedido' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

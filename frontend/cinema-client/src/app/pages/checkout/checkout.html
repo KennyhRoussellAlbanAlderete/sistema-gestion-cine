@@ -1,0 +1,348 @@
+<app-navbar></app-navbar>
+
+<div class="page-wrapper">
+  <div class="section" *ngIf="showing">
+
+    <!-- HEADER -->
+    <div class="section-header">
+      <div class="section-title">
+        <i class="ti ti-ticket"></i> Comprar Boletos
+      </div>
+      <a routerLink="/home" class="btn btn-outline">
+        <i class="ti ti-arrow-left"></i> Volver
+      </a>
+    </div>
+
+    <!-- STEPS -->
+    <div class="steps-bar">
+      <div *ngFor="let s of [
+             {n:1, label:'Asientos', icon:'ti-armchair'},
+             {n:2, label:'Dulcería', icon:'ti-shopping-cart'},
+             {n:3, label:'Confirmar', icon:'ti-check'}
+           ]"
+           class="step-item"
+           [style.background]="step === s.n
+             ? 'rgba(227,0,27,0.15)' :
+             step > s.n ? 'rgba(40,167,69,0.1)' : 'transparent'"
+           [style.color]="step === s.n ? 'var(--primary)' :
+             step > s.n ? '#4caf7d' : 'var(--text-muted)'">
+        <i class="ti" [ngClass]="step > s.n
+          ? 'ti-circle-check' : s.icon"></i>
+        {{ s.n }}. {{ s.label }}
+      </div>
+    </div>
+
+    <!-- ALERTA -->
+    <div *ngIf="alertMessage"
+         class="alert"
+         [ngClass]="'alert-' + alertType">
+      {{ alertMessage }}
+    </div>
+
+    <!-- CONTADOR -->
+    <div *ngIf="timerStarted && step < 3"
+         class="timer-card">
+      <i class="ti ti-clock timer-clock-icon"
+         [style.color]="timerColor"></i>
+      <span class="timer-label">
+        Tiempo restante:
+      </span>
+      <span class="timer-value"
+            [style.color]="timerColor">
+        {{ timerMinutes }}:{{ timerSeconds }}
+      </span>
+    </div>
+
+    <!-- ===== PASO 1: ASIENTOS ===== -->
+    <div *ngIf="step === 1">
+      <div class="checkout-grid">
+        <div>
+          <div class="seat-panel">
+            <div class="seat-panel-header">
+              <h3 class="showing-title">
+                {{ showing.movieTitle }}
+              </h3>
+              <div class="showing-meta">
+                <span>
+                  <i class="ti ti-building"></i> {{ showing.room }}
+                </span>
+                <span>
+                  <i class="ti ti-calendar"></i> {{ showing.showDate }}
+                </span>
+                <span>
+                  <i class="ti ti-clock"></i> {{ showing.showTime }}
+                </span>
+              </div>
+            </div>
+
+            <div class="seat-map-wrap">
+              <div class="screen-label">
+                PANTALLA
+              </div>
+
+              <div class="seat-grid">
+                <div class="seat-row" *ngFor="let row of rows">
+                  <div class="seat-row-label">{{ row }}</div>
+                  <div *ngFor="let col of cols"
+                       class="seat"
+                       [ngClass]="getSeatClass(getSeatId(row, col))"
+                       [title]="isOccupied(getSeatId(row, col))
+                         ? 'Ocupado' : getSeatId(row, col)"
+                       (click)="toggleSeat(getSeatId(row, col))">
+                    {{ col }}
+                  </div>
+                </div>
+              </div>
+
+              <div class="seat-legend">
+                <div class="legend-item">
+                  <div class="legend-box"
+                       class="legend-box legend-avail"></div>
+                  Disponible
+                </div>
+                <div class="legend-item">
+                  <div class="legend-box"
+                       class="timer-bar-fill"></div>
+                  Seleccionado
+                </div>
+                <div class="legend-item">
+                  <div class="legend-box"
+                       class="legend-box-occ"></div>
+                  Ocupado
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RESUMEN PASO 1 -->
+        <div>
+          <div class="cart-panel">
+            <div class="cart-title">
+              <i class="ti ti-armchair"></i> Asientos
+            </div>
+
+            <div *ngFor="let seat of selectedSeats"
+                 class="cart-item">
+              <span class="cart-item-name">Asiento {{ seat }}</span>
+              <span class="cart-item-price">
+                S/ {{ showing.price }}
+              </span>
+            </div>
+
+            <div *ngIf="selectedSeats.length === 0"
+                 class="empty-hint">
+              Selecciona tus asientos
+            </div>
+
+            <div class="cart-total" *ngIf="selectedSeats.length > 0">
+              <span>Subtotal</span>
+              <span class="cart-total-price">
+                S/ {{ totalTicketsPrice.toFixed(2) }}
+              </span>
+            </div>
+
+            <button class="btn btn-primary btn-block"
+                    class="btn btn-primary btn-block btn-mt"
+                    (click)="goToStep2()"
+                    [disabled]="selectedSeats.length === 0">
+              <i class="ti ti-arrow-right"></i>
+              Continuar
+            </button>
+
+            <button class="btn btn-outline btn-block"
+                    class="btn btn-outline btn-block btn-mt-sm"
+                    *ngIf="selectedSeats.length > 0"
+                    (click)="selectedSeats = []; clearTimer()">
+              <i class="ti ti-x"></i> Limpiar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== PASO 2: DULCERÍA ===== -->
+    <div *ngIf="step === 2">
+      <div class="step2-header">
+        <h2 class="step2-title">
+          🍿 ¿Deseas agregar algo de dulcería?
+        </h2>
+        <p class="text-muted-p">
+          Agrega productos al carrito o continúa sin dulcería
+        </p>
+      </div>
+
+      <div class="checkout-grid">
+        <!-- PRODUCTOS -->
+        <div class="snacks-grid">
+          <div class="snack-card" *ngFor="let product of snackProducts">
+            <div class="snack-icon">
+              {{ getSnackIcon(product.category) }}
+            </div>
+            <div class="snack-name">{{ product.name }}</div>
+            <div class="snack-desc">{{ product.description }}</div>
+            <div class="snack-footer">
+              <div class="snack-price">S/ {{ product.price }}</div>
+              <div class="snack-qty">
+                <button class="qty-btn"
+                        (click)="removeSnack(product)"
+                        [disabled]="getQuantity(product.id) === 0">
+                  −
+                </button>
+                <span class="qty-num">
+                  {{ getQuantity(product.id) }}
+                </span>
+                <button class="qty-btn" (click)="addSnack(product)">
+                  +
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CARRITO DULCERÍA -->
+        <div>
+          <div class="cart-panel">
+            <div class="cart-title">
+              <i class="ti ti-shopping-cart"></i> Mi Pedido
+            </div>
+
+            <div *ngFor="let item of snackCart" class="cart-item">
+              <div>
+                <div class="cart-item-name">
+                  {{ item.product.name }}
+                </div>
+                <div class="td-muted">
+                  x{{ item.quantity }}
+                </div>
+              </div>
+              <span class="cart-item-price">
+                S/ {{ (item.product.price * item.quantity).toFixed(2) }}
+              </span>
+            </div>
+
+            <div *ngIf="snackCart.length === 0"
+                 class="empty-hint">
+              <i class="ti ti-shopping-cart-off"
+                 class="loading-icon"></i>
+              Sin productos
+            </div>
+
+            <div class="cart-total" *ngIf="snackCart.length > 0">
+              <span>Subtotal</span>
+              <span class="cart-total-price">
+                S/ {{ snackTotal.toFixed(2) }}
+              </span>
+            </div>
+
+            <button class="btn btn-primary btn-block"
+                    class="btn btn-primary btn-block btn-mt"
+                    (click)="goToStep3()"
+                    [disabled]="snackCart.length === 0">
+              <i class="ti ti-arrow-right"></i>
+              Agregar y Continuar
+            </button>
+
+            <button class="btn btn-outline btn-block"
+                    class="btn btn-outline btn-block btn-mt-sm"
+                    (click)="skipSnacks()">
+              <i class="ti ti-arrow-right"></i>
+              Continuar sin dulcería
+            </button>
+
+            <button class="btn btn-outline btn-block"
+                    class="btn btn-outline btn-block btn-mt-sm"
+                    (click)="goBack()">
+              <i class="ti ti-arrow-left"></i>
+              Volver a asientos
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== PASO 3: CONFIRMACIÓN ===== -->
+    <div *ngIf="step === 3">
+      <div class="confirm-wrap">
+        <div class="cart-panel">
+          <div class="cart-title">
+            <i class="ti ti-receipt"></i> Resumen de Compra
+          </div>
+
+          <!-- BOLETOS -->
+          <div class="summary-section">
+            <div class="summary-label">
+              <i class="ti ti-ticket"></i> Boletos
+            </div>
+            <div *ngFor="let seat of selectedSeats"
+                 class="cart-item">
+              <span class="cart-item-name">
+                {{ showing.movieTitle }} — Asiento {{ seat }}
+              </span>
+              <span class="cart-item-price">
+                S/ {{ showing.price }}
+              </span>
+            </div>
+          </div>
+
+          <!-- DULCERÍA -->
+          <div *ngIf="snackCart.length > 0"
+               class="summary-section summary-divider">
+            <div class="summary-label">
+              <i class="ti ti-shopping-cart"></i> Dulcería
+            </div>
+            <div *ngFor="let item of snackCart" class="cart-item">
+              <span class="cart-item-name">
+                {{ item.product.name }} x{{ item.quantity }}
+              </span>
+              <span class="cart-item-price">
+                S/ {{ (item.product.price * item.quantity).toFixed(2) }}
+              </span>
+            </div>
+          </div>
+
+          <!-- TOTAL -->
+          <div class="totals-section">
+            <div class="cart-item" *ngIf="snackCart.length > 0">
+              <span class="text-muted-inline">
+                Subtotal boletos
+              </span>
+              <span>S/ {{ totalTicketsPrice.toFixed(2) }}</span>
+            </div>
+            <div class="cart-item" *ngIf="snackCart.length > 0">
+              <span class="text-muted-inline">
+                Subtotal dulcería
+              </span>
+              <span>S/ {{ snackTotal.toFixed(2) }}</span>
+            </div>
+            <div class="cart-total">
+              <span>TOTAL</span>
+              <span class="cart-total-price">
+                S/ {{ grandTotal.toFixed(2) }}
+              </span>
+            </div>
+          </div>
+
+          <button class="btn btn-primary btn-block btn-mt"
+                  (click)="confirmPurchase()"
+                  [disabled]="processing">
+            <i class="ti ti-credit-card"></i>
+            {{ processing ? 'Procesando...' : 'Confirmar Compra' }}
+          </button>
+
+          <button class="btn btn-outline btn-block"
+                  class="btn btn-outline btn-block btn-mt-sm"
+                  (click)="goBack()"
+                  [disabled]="processing">
+            <i class="ti ti-arrow-left"></i> Volver
+          </button>
+
+          <p class="secure-note">
+            <i class="ti ti-lock"></i> Pago seguro garantizado
+          </p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>

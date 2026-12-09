@@ -1,0 +1,420 @@
+<div class="app-layout">
+  <app-sidebar></app-sidebar>
+
+  <main class="main-content">
+    <div class="page-header">
+      <div>
+        <h1><i class="ti ti-receipt"></i> Ventas</h1>
+        <p>Registro automático de ventas del sistema</p>
+      </div>
+      <div class="header-actions">
+        <span class="header-info">
+          <i class="ti ti-info-circle"></i>
+          Las ventas se registran automáticamente
+        </span>
+        <button class="btn btn-outline btn-sm" (click)="loadSales()">
+          <i class="ti ti-refresh"></i> Actualizar
+        </button>
+      </div>
+    </div>
+
+    <div *ngIf="alertMessage" class="alert" [ngClass]="'alert-' + alertType">
+      {{ alertMessage }}
+    </div>
+
+    
+    <!-- Loading state -->
+    <div *ngIf="isLoading" class="loading-state">
+      <i class="ti ti-loader loading-icon"></i>
+      <p>Cargando ventas...</p>
+    </div>
+
+    <!-- Content -->
+    <div *ngIf="!isLoading">
+<div class="card">
+      <div class="card-header">
+        <h3><i class="ti ti-receipt"></i> Lista de Ventas</h3>
+      </div>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Cliente</th>
+              <th>Cajero</th>
+              <th>Tipo</th>
+              <th>Total</th>
+              <th>Estado</th>
+              <th>Fecha</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let sale of sales">
+              <td>#{{ sale.id }}</td>
+              <td><strong>{{ sale.username }}</strong></td>
+              <td>{{ sale.cashierName }}</td>
+              <td>
+                <span class="badge" [ngClass]="getSaleTypeBadge(sale.saleType)">
+                  {{ sale.saleType }}
+                </span>
+              </td>
+              <td><strong>S/ {{ sale.total }}</strong></td>
+              <td>
+                <span class="badge" [ngClass]="getBadgeClass(sale.status)">
+                  {{ sale.status }}
+                </span>
+              </td>
+              <td>{{ sale.createdAt | date:'dd/MM/yyyy HH:mm' }}</td>
+              <td>
+                <button class="btn btn-info btn-sm" (click)="viewDetail(sale)" title="Ver Detalle">
+                  <i class="ti ti-eye"></i>
+                </button>
+                <button class="btn btn-outline btn-sm" (click)="printSale(sale)" title="Imprimir / Generar PDF">
+                  <i class="ti ti-printer"></i>
+                </button>
+                <button *ngIf="sale.status === 'COMPLETED'" class="btn btn-warning btn-sm" (click)="cancelSale(sale.id)">
+                  <i class="ti ti-ban"></i>
+                </button>
+                <button class="btn btn-danger btn-sm" (click)="deleteSale(sale.id)">
+                  <i class="ti ti-trash"></i>
+                </button>
+              </td>
+            </tr>
+            <tr *ngFor="let sale of sales"></tr>
+            <tr *ngIf="sales.length === 0">
+              <td colspan="8" class="td-empty">
+                No hay ventas registradas
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    </div><!-- /ngIf !isLoading -->
+  </main>
+</div>
+
+<div class="modal-overlay" [ngClass]="{active: showModal}">
+  <div class="modal" class="modal modal-md">
+    <div class="modal-header">
+      <h3><i class="ti ti-receipt"></i> Nueva Venta</h3>
+      <button class="modal-close" (click)="closeModal()">✕</button>
+    </div>
+
+    <div class="form-group">
+      <label>Cliente</label>
+      <select [(ngModel)]="saleRequest.userId">
+        <option *ngFor="let user of users" [value]="user.id">
+          {{ user.username }} ({{ user.role }})
+        </option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>Cajero</label>
+      <select [(ngModel)]="saleRequest.cashierId">
+        <option *ngFor="let user of users" [value]="user.id">
+          {{ user.username }} ({{ user.role }})
+        </option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>Boletos (selecciona uno o más)</label>
+      <div class="ticket-list-scroll">
+        <div *ngFor="let ticket of tickets" (click)="toggleTicket(ticket.id)"
+             class="ticket-row"
+             [style.background]="isTicketSelected(ticket.id) ? 'rgba(227,0,27,0.15)' : 'transparent'">
+          <div>
+            <div class="ticket-row-title">
+              {{ ticket.movieTitle }} — Asiento {{ ticket.seat }}
+            </div>
+            <div class="ticket-row-sub">
+              {{ ticket.room }} | {{ ticket.showDate }} {{ ticket.showTime }}
+            </div>
+          </div>
+          <div class="ticket-row-right">
+            <span class="price-highlight">
+              S/ {{ ticket.price }}
+            </span>
+            <i class="ti" [ngClass]="isTicketSelected(ticket.id) ? 'ti-circle-check' : 'ti-circle'"
+               [style.color]="isTicketSelected(ticket.id) ? 'var(--primary)' : 'var(--text-muted)'"></i>
+          </div>
+        </div>
+        <div *ngIf="tickets.length === 0" class="ticket-row-empty">
+          No hay boletos activos disponibles
+        </div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Orden de Dulcería (opcional)</label>
+      <select [(ngModel)]="saleRequest.snackOrderId">
+        <option [value]="null">— Ninguna —</option>
+        <option *ngFor="let order of snackOrders" [value]="order.id">
+          Orden #{{ order.id }} — {{ order.username }} — S/ {{ order.total }}
+        </option>
+      </select>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-danger" (click)="closeModal()">
+        <i class="ti ti-x"></i> Cancelar
+      </button>
+      <button class="btn btn-success" (click)="saveSale()">
+        <i class="ti ti-device-floppy"></i> Registrar Venta
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" [ngClass]="{active: showDetailModal}">
+  <div class="modal" class="modal modal-detail" *ngIf="selectedSale">
+    <div class="modal-header">
+      <h3><i class="ti ti-receipt"></i> Venta #{{ selectedSale.id }}</h3>
+      <button class="modal-close" (click)="closeDetailModal()">✕</button>
+    </div>
+
+    <div class="detail-meta">
+      <div>
+        <div class="detail-label">Cliente</div>
+        <div class="detail-value">{{ selectedSale.username }}</div>
+      </div>
+      <div>
+        <div class="detail-label">Cajero</div>
+        <div class="receipt-val">{{ selectedSale.cashierName }}</div>
+      </div>
+      <div>
+        <div class="detail-label">Tipo</div>
+        <span class="badge" [ngClass]="getSaleTypeBadge(selectedSale.saleType)">
+          {{ selectedSale.saleType }}
+        </span>
+      </div>
+      <div>
+        <div class="detail-label">Estado</div>
+        <span class="badge" [ngClass]="getBadgeClass(selectedSale.status)">
+          {{ selectedSale.status }}
+        </span>
+      </div>
+      <div>
+        <div class="detail-label">Fecha</div>
+        <div>{{ selectedSale.createdAt | date:'dd/MM/yyyy HH:mm' }}</div>
+      </div>
+      <div>
+        <div class="detail-label">Total General</div>
+        <div class="detail-total">
+          S/ {{ selectedSale.total }}
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="hasTickets()">
+      <div class="section-title-row">
+        <i class="ti ti-ticket" class="icon-primary"></i>
+        Boletos
+      </div>
+      <div *ngFor="let t of selectedSale.tickets"
+           class="detail-item-row">
+        <div>
+          <div class="detail-item-title">{{ t.movieTitle }}</div>
+          <div class="detail-item-sub">
+            {{ t.room }} | {{ t.showDate }} {{ t.showTime }} | Asiento {{ t.seat }}
+          </div>
+        </div>
+        <div class="price-highlight">
+          S/ {{ t.price }}
+        </div>
+      </div>
+      
+      <div class="subtotal-row">
+        Subtotal boletos: 
+        <strong class="subtotal-value">
+          S/ {{ getTicketsSubtotal(selectedSale.tickets) }}
+        </strong>
+      </div>
+    </div>
+
+    <div *ngIf="hasSnacks()" class="snacks-section">
+      <div class="section-title-row">
+        <i class="ti ti-shopping-cart icon-primary"></i>
+        Dulcería
+      </div>
+      <div *ngFor="let snack of selectedSale.snacks">
+        <div *ngIf="snack.items && snack.items.length > 0">
+          <div *ngFor="let item of snack.items"
+               class="detail-item-row detail-item-center">
+            <div>
+              <div class="detail-item-title">{{ item.productName }}</div>
+              <div class="detail-item-sub">
+                {{ item.quantity }} x S/ {{ item.unitPrice }}
+              </div>
+            </div>
+            <div class="price-highlight">
+              S/ {{ item.subtotal }}
+            </div>
+          </div>
+          <div class="subtotal-row subtotal-row-last">
+            Subtotal orden: <strong class="subtotal-value">S/ {{ snack.total }}</strong>
+          </div>
+        </div>
+
+        <div *ngIf="!snack.items || snack.items.length === 0"
+             class="detail-item-row">
+          <span class="snack-order-label">Orden #{{ snack.snackOrderId }}</span>
+          <span class="price-highlight">S/ {{ snack.total }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="showPrintModal && selectedSale" class="print-only">
+  <div class="receipt-wrapper">
+
+    <!-- CABECERA -->
+    <div class="receipt-header">
+      <div class="receipt-logo-row">
+        <svg class="receipt-icon-svg" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4m0 2a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z"/><path d="M8 4l0 16"/><path d="M16 4l0 16"/><path d="M4 8l4 0"/><path d="M4 16l4 0"/><path d="M4 12l16 0"/><path d="M16 8l4 0"/><path d="M16 16l4 0"/></svg>
+        <div class="receipt-logo-box">
+          <span class="receipt-logo-cine">CINE</span><span class="receipt-logo-system">SYSTEM</span>
+        </div>
+      </div>
+      <p class="receipt-subtitle">Comprobante de Venta</p>
+      <p class="receipt-address">Lima, Perú · cinesystem.com.pe</p>
+      <div class="receipt-divider-dashed"></div>
+    </div>
+
+    <!-- NÚMERO DE VENTA destacado -->
+    <div class="receipt-sale-num">
+      <span class="receipt-sale-label">N° DE VENTA</span>
+      <span class="receipt-sale-id">#{{ selectedSale.id }}</span>
+    </div>
+
+    <!-- META -->
+    <div class="receipt-meta-grid">
+      <div class="receipt-meta-item">
+        <span class="receipt-meta-key">Cliente</span>
+        <span class="receipt-meta-val">{{ selectedSale.username }}</span>
+      </div>
+      <div class="receipt-meta-item">
+        <span class="receipt-meta-key">Cajero</span>
+        <span class="receipt-meta-val">{{ selectedSale.cashierName }}</span>
+      </div>
+      <div class="receipt-meta-item">
+        <span class="receipt-meta-key">Fecha</span>
+        <span class="receipt-meta-val">{{ selectedSale.createdAt | date:"dd/MM/yyyy" }}</span>
+      </div>
+      <div class="receipt-meta-item">
+        <span class="receipt-meta-key">Hora</span>
+        <span class="receipt-meta-val">{{ selectedSale.createdAt | date:"HH:mm" }}</span>
+      </div>
+    </div>
+
+    <div class="receipt-divider-dashed"></div>
+
+    <!-- BOLETOS -->
+    <div *ngIf="hasTickets()" class="receipt-section">
+      <div class="receipt-section-header">
+        <svg class="receipt-icon-svg" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l0 2"/><path d="M15 11l0 2"/><path d="M15 17l0 2"/><path d="M5 5h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-3a2 2 0 0 0 0 -4v-3a2 2 0 0 1 2 -2"/></svg>
+        <span class="receipt-section-title">BOLETOS DE CINE</span>
+      </div>
+      <div *ngFor="let t of selectedSale.tickets; let i = index" class="receipt-ticket-card">
+        <div class="receipt-ticket-top">
+          <span class="receipt-ticket-num">{{ i + 1 }}</span>
+          <span class="receipt-ticket-movie">{{ t.movieTitle }}</span>
+          <span class="receipt-ticket-price">S/ {{ t.price | number:"1.2-2" }}</span>
+        </div>
+        <div class="receipt-ticket-detail">
+          <span>📅 {{ t.showDate }}</span>
+          <span>🕐 {{ t.showTime }}</span>
+          <span>🏛 {{ t.room }}</span>
+          <span class="receipt-seat-pill">{{ t.seat }}</span>
+        </div>
+      </div>
+      <div class="receipt-subtotal">
+        <span>Subtotal boletos</span>
+        <span>S/ {{ getTicketsSubtotal(selectedSale.tickets) | number:"1.2-2" }}</span>
+      </div>
+    </div>
+
+    <!-- DULCERÍA -->
+    <div *ngIf="hasSnacks()" class="receipt-section">
+      <div class="receipt-section-header">
+        <svg class="receipt-icon-svg" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 19m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M17 19m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2 -1.61l1.6 -8.39h-16.32"/></svg>
+        <span class="receipt-section-title">DULCERÍA</span>
+      </div>
+      <div *ngFor="let snack of selectedSale.snacks">
+        <div *ngIf="snack.items && snack.items.length > 0">
+          <div *ngFor="let item of snack.items" class="receipt-snack-row">
+            <span class="receipt-snack-qty-badge">x{{ item.quantity }}</span>
+            <span class="receipt-snack-name">{{ item.productName }}</span>
+            <span class="receipt-snack-price">S/ {{ item.subtotal | number:"1.2-2" }}</span>
+          </div>
+          <div class="receipt-subtotal">
+            <span>Subtotal dulcería</span>
+            <span>S/ {{ snack.total | number:"1.2-2" }}</span>
+          </div>
+        </div>
+        <div *ngIf="!snack.items || snack.items.length === 0" class="receipt-snack-row">
+          <span class="receipt-snack-qty-badge">✓</span>
+          <span class="receipt-snack-name">Orden dulcería #{{ snack.snackOrderId }}</span>
+          <span class="receipt-snack-price">S/ {{ snack.total | number:"1.2-2" }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOTAL -->
+    <div class="receipt-divider-solid"></div>
+    <div class="receipt-total-row">
+      <span class="receipt-total-label">TOTAL A PAGAR</span>
+      <span class="receipt-total-amount">S/ {{ selectedSale.total | number:"1.2-2" }}</span>
+    </div>
+    <div class="receipt-divider-solid"></div>
+
+    <!-- FOOTER -->
+    <div class="receipt-footer">
+      <!-- QR + barcode lado a lado -->
+      <div class="receipt-qr-row">
+        <div class="receipt-qr-wrap">
+          <img *ngIf="qrCodeData" [src]="qrCodeData" class="receipt-qr-img" alt="QR"/>
+          <p class="receipt-qr-label">Escanear para verificar</p>
+        </div>
+        <div class="receipt-barcode-wrap">
+          <div class="receipt-barcode">|||&nbsp;||&nbsp;|||&nbsp;||&nbsp;|||&nbsp;||&nbsp;|||&nbsp;||&nbsp;|||</div>
+          <p class="receipt-footer-id">{{ selectedSale.id }}-{{ selectedSale.createdAt | date:"yyyyMMdd" }}</p>
+        </div>
+      </div>
+      <div class="receipt-divider-dashed"></div>
+      <div class="receipt-thanks-row">
+        <ng-container *ngIf="isTicketSale && isSnackSale">
+          <svg class="receipt-footer-icon" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l0 2"/><path d="M15 11l0 2"/><path d="M15 17l0 2"/><path d="M5 5h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-3a2 2 0 0 0 0 -4v-3a2 2 0 0 1 2 -2"/></svg><svg class="receipt-footer-icon" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 19m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M17 19m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2 -1.61l1.6 -8.39h-16.32"/></svg>
+          <span class="receipt-thanks">¡Que disfrute la función y los snacks!</span>
+        </ng-container>
+        <ng-container *ngIf="isTicketSale && !isSnackSale">
+          <svg class="receipt-footer-icon" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l0 2"/><path d="M15 11l0 2"/><path d="M15 17l0 2"/><path d="M5 5h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-3a2 2 0 0 0 0 -4v-3a2 2 0 0 1 2 -2"/></svg>
+          <span class="receipt-thanks">¡Que disfrute la función!</span>
+        </ng-container>
+        <ng-container *ngIf="!isTicketSale && isSnackSale">
+          <svg class="receipt-footer-icon" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 19m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M17 19m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2 -1.61l1.6 -8.39h-16.32"/></svg>
+          <span class="receipt-thanks">¡Que disfrute su pedido de dulcería!</span>
+        </ng-container>
+      </div>
+      <p class="receipt-policy">Comprobante válido como constancia de compra.<br>Consérvelo durante su visita al cine.</p>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── Confirm Modal ── -->
+<div class="confirm-overlay" [ngClass]="{active: showConfirm}">
+  <div class="confirm-modal">
+    <i class="ti {{ confirmIcon }} confirm-icon danger"></i>
+    <p class="confirm-title">{{ confirmTitle }}</p>
+    <p class="confirm-message">{{ confirmMsg }}</p>
+    <div class="confirm-actions">
+      <button class="btn btn-outline" (click)="closeConfirm()">Cancelar</button>
+      <button class="btn btn-danger"  (click)="runConfirm()">Confirmar</button>
+    </div>
+  </div>
+</div>

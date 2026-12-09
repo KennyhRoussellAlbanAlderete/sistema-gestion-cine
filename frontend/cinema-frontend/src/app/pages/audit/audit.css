@@ -1,0 +1,30 @@
+/* Sin estilos propios: reutiliza los estilos globales del admin */
+.stats-4col { grid-template-columns: repeat(4, 1fr); }
+
+.filter-card { padding:16px; margin-bottom:16px; }
+
+.filter-row { display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end; }
+
+.form-inline { margin:0; flex:1; min-width:160px; }
+
+.form-inline-sm { min-width:140px; }
+
+.form-inline-lg { flex:2; }
+
+.count-badge { color:var(--text-muted); font-size:0.8rem; margin-left:8px; }
+
+.loading-state { text-align:center; padding:40px; color:var(--text-muted); }
+
+.loading-icon { font-size:2rem; }
+
+.service-badge { display:inline-block; padding:2px 8px; border-radius:12px; font-size:0.72rem; font-weight:600; color:white; }
+
+.td-muted { color:var(--text-muted); }
+
+.td-detail { color:var(--text-muted); font-size:0.8rem; max-width:260px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+.td-date { font-size:0.82rem; }
+
+.td-empty { text-align:center; color:var(--text-muted); padding:40px; }
+
+.empty-icon { font-size:2rem; display:block; margin-bottom:8px; }

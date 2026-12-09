@@ -1,0 +1,131 @@
+<app-navbar></app-navbar>
+
+<div class="page-wrapper">
+
+  <!-- HERO -->
+  <div class="hero">
+    <h1>Bienvenido a <span>CINESYSTEM</span></h1>
+    <p>Compra tus boletos en línea y disfruta la mejor experiencia de cine</p>
+  </div>
+
+  <!-- CARTELERA -->
+  <div class="section">
+
+    <!-- FILTROS -->
+    <div class="section-header">
+      <div class="section-title">
+        <i class="ti ti-movie"></i> Cartelera
+      </div>
+      <span class="count-label">
+        {{ filteredMovies.length }} película(s)
+      </span>
+    </div>
+
+    <div class="genre-filters">
+      <button *ngFor="let genre of genres"
+              class="btn"
+              [ngClass]="selectedGenre === genre
+                ? 'btn-primary' : 'btn-outline'"
+              (click)="setGenre(genre)">
+        {{ genre }}
+      </button>
+    </div>
+
+    <!-- LOADING -->
+    <div *ngIf="loading" class="empty-state">
+      <i class="ti ti-loader"></i>
+      <p>Cargando cartelera...</p>
+    </div>
+
+    <!-- PELÍCULAS -->
+    <div class="movies-grid" *ngIf="!loading">
+      <div class="movie-card"
+           *ngFor="let movie of filteredMovies">
+
+        <!-- POSTER -->
+        <div class="movie-poster">
+          <img *ngIf="movie.imageUrl"
+               [src]="movie.imageUrl"
+               [alt]="movie.title"
+               class="poster-img"/>
+          <div *ngIf="!movie.imageUrl"
+               class="poster-fallback">
+            {{ getMovieIcon(movie.genre) }}
+          </div>
+
+          <!-- OVERLAY SIEMPRE VISIBLE -->
+          <div class="poster-overlay">
+
+            <!-- GÉNERO BADGE -->
+            <div class="genre-badge-wrap">
+              <span class="badge badge-info"
+                    class="badge badge-info badge-xs">
+                {{ movie.genre }}
+              </span>
+            </div>
+
+            <!-- TÍTULO -->
+            <div class="poster-title">
+              {{ movie.title }}
+            </div>
+
+            <!-- DURACIÓN -->
+            <div class="poster-duration">
+              <i class="ti ti-clock"></i>
+              {{ movie.duration }} min
+            </div>
+          </div>
+
+          <!-- HOVER OVERLAY -->
+          <div class="movie-hover-overlay">
+            <p class="poster-desc">
+              {{ movie.description ||
+                 'Haz clic para ver las funciones disponibles' }}
+            </p>
+            <a [routerLink]="['/movie', movie.id]"
+               *ngIf="hasShowings(movie.title)"
+               class="btn btn-primary"
+               class="btn btn-primary btn-hover-buy">
+              <i class="ti ti-ticket"></i> Comprar
+            </a>
+            <span *ngIf="!hasShowings(movie.title)"
+                  class="no-showings-label">
+              <i class="ti ti-clock"></i>
+              Sin funciones disponibles
+            </span>
+          </div>
+        </div>
+
+        <!-- FUNCIONES DISPONIBLES -->
+        <div *ngIf="hasShowings(movie.title)"
+             class="card-footer-active">
+          <span class="showings-count">
+            <i class="ti ti-calendar-event"
+               class="icon-primary"></i>
+            {{ getShowingCount(movie.title) }} función(es)
+          </span>
+          <a [routerLink]="['/movie', movie.id]"
+             class="see-times-link">
+            Ver horarios
+            <i class="ti ti-arrow-right"></i>
+          </a>
+        </div>
+        <div *ngIf="!hasShowings(movie.title)"
+             class="card-footer-inactive">
+          <i class="ti ti-calendar-off"
+             class="icon-muted-md"></i>
+          <span class="meta-sm">
+            Sin funciones disponibles
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- EMPTY -->
+    <div *ngIf="!loading && filteredMovies.length === 0"
+         class="empty-state">
+      <i class="ti ti-movie-off"></i>
+      <p>No hay películas disponibles</p>
+    </div>
+  </div>
+</div>

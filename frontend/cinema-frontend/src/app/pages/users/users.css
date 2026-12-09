@@ -1,0 +1,29 @@
+.stats-4col { grid-template-columns: repeat(4, 1fr); }
+
+.card-mb { margin-bottom:28px; }
+
+.filter-bar { display:flex; gap:12px; padding:16px 16px 0; flex-wrap:wrap; align-items:center; }
+
+.search-wrap { flex:1; min-width:200px; position:relative; }
+
+.search-icon { position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--text-muted); pointer-events:none; }
+
+.search-input { width:100%; padding:10px 12px 10px 36px; background:var(--gray3); border:1px solid var(--gray4); border-radius:7px; color:var(--white); font-size:0.88rem; }
+
+.role-filters { display:flex; gap:8px; flex-wrap:wrap; }
+
+.count-label { color:var(--text-muted); font-size:0.82rem; white-space:nowrap; }
+
+.table-mt { margin-top:12px; }
+
+.user-cell { display:flex; align-items:center; gap:10px; }
+
+.avatar-sm { width:30px; height:30px; font-size:0.8rem; }
+
+.td-empty { text-align:center; color:var(--text-muted); }
+
+.client-search-wrap { padding:16px 16px 0; }
+
+.search-narrow { max-width:360px; }
+
+.count-mt { margin-top:8px; }

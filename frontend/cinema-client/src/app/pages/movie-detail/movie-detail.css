@@ -1,0 +1,17 @@
+.movie-hero { display:flex; gap:30px; margin-bottom:40px; align-items:flex-start; }
+
+.movie-poster-detail { width:220px; height:320px; border-radius:10px; flex-shrink:0; font-size:6rem; border:1px solid var(--gray3); overflow:hidden; }
+
+.poster-img { width:100%; height:100%; object-fit:cover; }
+
+.movie-info-detail { flex:1; }
+
+.genre-wrap { margin-bottom:12px; }
+
+.movie-title-detail { font-size:2rem; font-weight:700; margin-bottom:12px; }
+
+.movie-meta { display:flex; gap:20px; color:var(--text-muted); font-size:0.88rem; margin-bottom:16px; }
+
+.movie-desc { color:var(--text-muted); line-height:1.7; max-width:600px; }
+
+.btn-buy { margin-top:10px; }

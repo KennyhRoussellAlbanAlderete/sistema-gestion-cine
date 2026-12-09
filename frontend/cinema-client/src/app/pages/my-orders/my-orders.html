@@ -1,0 +1,134 @@
+<app-navbar></app-navbar>
+
+<div class="page-wrapper">
+  <div class="section">
+
+    <div class="section-header">
+      <div class="section-title">
+        <i class="ti ti-shopping-bag"></i> Mis Pedidos
+      </div>
+      <a routerLink="/snacks" class="btn btn-outline">
+        <i class="ti ti-plus"></i> Nuevo pedido
+      </a>
+    </div>
+
+    <div *ngIf="alertMessage" class="alert" [ngClass]="'alert-' + alertType">
+      {{ alertMessage }}
+    </div>
+
+    <!-- LOADING -->
+    <div *ngIf="loading" class="empty-state">
+      <i class="ti ti-loader loading-icon"></i>
+      <p>Cargando pedidos...</p>
+    </div>
+
+    <!-- CONTENIDO -->
+    <div *ngIf="!loading">
+
+      <!-- SIN PEDIDOS PENDIENTES -->
+      <div *ngIf="orders.length === 0" class="empty-state">
+        <i class="ti ti-shopping-bag-x empty-icon"></i>
+        <p>No tienes pedidos pendientes de recoger</p>
+        <a routerLink="/snacks" class="btn btn-primary">
+          <i class="ti ti-shopping-cart"></i> Ir a la Dulcería
+        </a>
+      </div>
+
+      <!-- LISTA DE ÓRDENES PENDING -->
+      <div *ngIf="orders.length > 0">
+
+        <p class="orders-hint">
+          <i class="ti ti-info-circle"></i>
+          Estos pedidos están listos o en preparación. Muestra el QR en el mostrador para recogerlos.
+          Desaparecerán de esta lista una vez entregados.
+        </p>
+
+        <div class="orders-list">
+          <div class="order-card" *ngFor="let order of orders">
+
+            <!-- Acento lateral amarillo (PENDING) -->
+            <div class="order-accent"></div>
+
+            <div class="order-body">
+              <div class="order-info">
+
+                <div class="order-title">
+                  <i class="ti ti-shopping-cart order-icon"></i>
+                  Pedido #{{ order.id }}
+                </div>
+
+                <div class="order-items">
+                  {{ getItemsSummary(order) }}
+                </div>
+
+                <div class="order-date">
+                  <i class="ti ti-calendar"></i>
+                  {{ order.createdAt | date:'dd/MM/yyyy HH:mm' }}
+                </div>
+
+                <div class="order-qr-hint">
+                  <i class="ti ti-qrcode"></i>
+                  Muestra tu QR o indica el número de orden en el mostrador
+                </div>
+
+              </div>
+
+              <div class="order-right">
+                <div class="order-total">S/ {{ order.total }}</div>
+                <div class="order-number-badge">#{{ order.id }}</div>
+                <span class="badge badge-warning">EN ESPERA</span>
+                <button class="btn btn-primary btn-sm order-qr-btn"
+                        (click)="openQr(order)">
+                  <i class="ti ti-qrcode"></i> Ver QR
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── MODAL QR ── -->
+<div class="confirm-overlay" [ngClass]="{active: showQrModal}" (click)="closeQr()">
+  <div class="qr-modal" (click)="$event.stopPropagation()">
+
+    <button class="qr-modal-close" (click)="closeQr()">
+      <i class="ti ti-x"></i>
+    </button>
+
+    <div class="qr-modal-header">
+      <i class="ti ti-shopping-cart" style="color:#ffc107"></i>
+      <h3>Tu pedido de dulcería</h3>
+    </div>
+
+    <div class="qr-modal-order" *ngIf="qrOrder">
+      Pedido #{{ qrOrder.id }}
+    </div>
+
+    <div class="qr-modal-items" *ngIf="qrOrder">
+      {{ getItemsSummary(qrOrder) }}
+    </div>
+
+    <div class="qr-code-wrap">
+      <img *ngIf="qrCodeData" [src]="qrCodeData" class="qr-code-img" alt="QR del pedido"/>
+      <div *ngIf="!qrCodeData" class="qr-loading">
+        <i class="ti ti-loader loading-icon"></i>
+      </div>
+    </div>
+
+    <div class="qr-ticket-id" *ngIf="qrOrder">
+      <span class="qr-id-label">ID del pedido</span>
+      <span class="qr-id-value"># {{ qrOrder.id }}</span>
+    </div>
+
+    <p class="qr-instruction">
+      <i class="ti ti-scan"></i>
+      Presenta este código en el mostrador de dulcería
+    </p>
+
+  </div>
+</div>

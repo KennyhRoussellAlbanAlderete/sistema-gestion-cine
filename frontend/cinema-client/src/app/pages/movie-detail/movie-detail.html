@@ -1,0 +1,98 @@
+<app-navbar></app-navbar>
+
+<div class="page-wrapper">
+  <div class="section" *ngIf="movie">
+
+    <!-- MOVIE HEADER -->
+    <div class="movie-hero">
+
+      <!-- POSTER -->
+      <div class="movie-poster"
+            class="movie-poster movie-poster-detail">
+      <img *ngIf="movie.imageUrl"
+            [src]="movie.imageUrl"
+            [alt]="movie.title"
+            class="poster-img"/>
+      <span *ngIf="!movie.imageUrl">
+            {{ getMovieIcon(movie.genre) }}
+      </span>
+      </div>
+
+      <!-- INFO -->
+      <div class="movie-info-detail">
+        <div class="genre-wrap">
+          <span class="badge badge-info">{{ movie.genre }}</span>
+        </div>
+        <h1 class="movie-title-detail">
+          {{ movie.title }}
+        </h1>
+        <div class="movie-meta">
+          <span>
+            <i class="ti ti-clock"></i> {{ movie.duration }} minutos
+          </span>
+          <span>
+            <i class="ti ti-theater"></i> {{ movie.genre }}
+          </span>
+        </div>
+        <p class="movie-desc">
+          {{ movie.description }}
+        </p>
+      </div>
+    </div>
+
+    <!-- FUNCIONES -->
+    <div class="section-header">
+      <div class="section-title">
+        <i class="ti ti-calendar-event"></i> Funciones Disponibles
+      </div>
+    </div>
+
+    <div *ngIf="loading" class="empty-state">
+      <i class="ti ti-loader"></i>
+      <p>Cargando funciones...</p>
+    </div>
+
+    <div class="showings-list" *ngIf="!loading">
+      <div class="showing-card"
+           *ngFor="let showing of showings">
+        <div class="showing-info">
+          <h4>
+            <i class="ti ti-building"></i> {{ showing.room }}
+          </h4>
+          <div class="showing-detail">
+            <span>
+              <i class="ti ti-calendar"></i>
+              {{ showing.showDate }}
+            </span>
+            <span>
+              <i class="ti ti-clock"></i>
+              {{ showing.showTime }}
+            </span>
+            <span>
+              <i class="ti ti-armchair"></i>
+              {{ showing.availableSeats }} asientos disponibles
+            </span>
+          </div>
+        </div>
+        <div class="showing-price">
+          <div class="price">S/ {{ showing.price }}</div>
+          <div class="seats">por persona</div>
+          <button class="btn btn-primary"
+                  class="btn btn-primary btn-buy"
+                  (click)="goToCheckout(showing.id)">
+            <i class="ti ti-ticket"></i> Comprar
+          </button>
+        </div>
+      </div>
+
+      <div *ngIf="showings.length === 0" class="empty-state">
+        <i class="ti ti-calendar-off"></i>
+        <p>No hay funciones disponibles para esta película</p>
+        <a routerLink="/home" class="btn btn-outline">
+          <i class="ti ti-arrow-left"></i> Volver a cartelera
+        </a>
+      </div>
+    </div>
+
+  </div>
+</div>

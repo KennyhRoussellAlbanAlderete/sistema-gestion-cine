@@ -1,0 +1,287 @@
+<div class="app-layout">
+  <app-sidebar></app-sidebar>
+
+  <main class="main-content">
+    <div class="page-header">
+      <div>
+        <h1><i class="ti ti-users"></i> Usuarios</h1>
+        <p>Gestión de usuarios del sistema</p>
+      </div>
+      <button class="btn btn-success" (click)="openModal()">
+        <i class="ti ti-user-plus"></i> Nuevo Usuario
+      </button>
+    </div>
+
+    <!-- ALERTA -->
+    <div *ngIf="alertMessage" class="alert" [ngClass]="'alert-' + alertType">
+      {{ alertMessage }}
+    </div>
+
+    <!-- STATS: 4 cards -->
+    <div class="stats-grid" class="stats-grid stats-4col">
+      <div class="stat-card">
+        <div class="stat-icon"><i class="ti ti-crown"></i></div>
+        <div class="stat-info">
+          <h3>{{ totalAdmins }}</h3>
+          <p>Administradores</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon"><i class="ti ti-cash"></i></div>
+        <div class="stat-info">
+          <h3>{{ totalCashiers }}</h3>
+          <p>Cajeros</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon"><i class="ti ti-door"></i></div>
+        <div class="stat-info">
+          <h3>{{ totalDoormen }}</h3>
+          <p>Porteros</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon"><i class="ti ti-user-circle"></i></div>
+        <div class="stat-info">
+          <h3>{{ totalClients }}</h3>
+          <p>Clientes</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════
+         TABLA 1 — PERSONAL
+         ═══════════════════════════════════════ -->
+    <div class="card" class="card card-mb">
+      <div class="card-header">
+        <h3><i class="ti ti-id-badge"></i> Personal</h3>
+      </div>
+
+      <!-- Filtros Personal -->
+      <div class="filter-bar">
+        <div class="search-wrap">
+          <i class="ti ti-search"
+             class="search-icon"></i>
+          <input type="text"
+                 [(ngModel)]="searchText"
+                 placeholder="Buscar por usuario o email..."
+                 class="search-input"/>
+        </div>
+
+        <div class="role-filters">
+          <button *ngFor="let role of ['TODOS','ADMIN','CASHIER','DOORMAN']"
+                  class="btn btn-sm"
+                  [ngClass]="selectedRole === role ? 'btn-primary' : 'btn-outline'"
+                  (click)="selectedRole = role">
+            {{ role === 'TODOS'   ? 'Todos'     :
+               role === 'ADMIN'   ? 'Admins'    :
+               role === 'CASHIER' ? 'Cajeros'   : 'Porteros' }}
+          </button>
+        </div>
+
+        <div class="count-label">
+          {{ filteredStaff.length }} usuario(s)
+        </div>
+      </div>
+
+      <div class="table-container" class="table-container table-mt">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Usuario</th>
+              <th>Email</th>
+              <th>Rol</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let user of filteredStaff">
+              <td>{{ user.id }}</td>
+              <td>
+                <div class="user-cell">
+                  <div class="user-avatar" class="user-avatar avatar-sm">
+                    {{ getAvatar(user.username) }}
+                  </div>
+                  <strong>{{ user.username }}</strong>
+                </div>
+              </td>
+              <td>{{ user.email }}</td>
+              <td>
+                <span class="badge" [ngClass]="getBadgeClass(user.role)">
+                  {{ user.role }}
+                </span>
+              </td>
+              <td>
+                <span class="badge"
+                      [ngClass]="user.enabled ? 'badge-success' : 'badge-danger'">
+                  {{ user.enabled ? 'ACTIVO' : 'INACTIVO' }}
+                </span>
+              </td>
+              <td>
+                <button class="btn btn-warning btn-sm" (click)="editUser(user)">
+                  <i class="ti ti-edit"></i> Editar
+                </button>
+                <button class="btn btn-danger btn-sm" (click)="deleteUser(user)">
+                  <i class="ti ti-trash"></i> Eliminar
+                </button>
+              </td>
+            </tr>
+            <tr *ngIf="filteredStaff.length === 0">
+              <td colspan="6" class="td-empty">
+                No se encontraron usuarios
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════
+         TABLA 2 — CLIENTES
+         ═══════════════════════════════════════ -->
+    
+    <!-- Loading state -->
+    <div *ngIf="isLoading" class="loading-state">
+      <i class="ti ti-loader loading-icon"></i>
+      <p>Cargando usuarios...</p>
+    </div>
+
+    <!-- Content -->
+    <div *ngIf="!isLoading">
+<div class="card">
+      <div class="card-header">
+        <h3><i class="ti ti-user-circle"></i> Clientes</h3>
+      </div>
+
+      <!-- Search bar Clientes -->
+      <div class="client-search-wrap">
+        <div class="search-wrap search-narrow">
+          <i class="ti ti-search"
+             class="search-icon"></i>
+          <input type="text"
+                 [(ngModel)]="clientSearch"
+                 placeholder="Buscar cliente por usuario o email..."
+                 class="search-input"/>
+        </div>
+        <div class="count-label count-mt">
+          {{ filteredClients.length }} cliente(s)
+        </div>
+      </div>
+
+      <div class="table-container table-mt">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Usuario</th>
+              <th>Email</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let user of filteredClients">
+              <td>{{ user.id }}</td>
+              <td>
+                <div class="user-cell">
+                  <div class="user-avatar avatar-sm">
+                    {{ getAvatar(user.username) }}
+                  </div>
+                  <strong>{{ user.username }}</strong>
+                </div>
+              </td>
+              <td>{{ user.email }}</td>
+              <td>
+                <span class="badge"
+                      [ngClass]="user.enabled ? 'badge-success' : 'badge-danger'">
+                  {{ user.enabled ? 'ACTIVO' : 'INACTIVO' }}
+                </span>
+              </td>
+              <td>
+                <button class="btn btn-warning btn-sm" (click)="editUser(user)">
+                  <i class="ti ti-edit"></i> Editar
+                </button>
+                <button class="btn btn-danger btn-sm" (click)="deleteUser(user)">
+                  <i class="ti ti-trash"></i> Eliminar
+                </button>
+              </td>
+            </tr>
+            <tr *ngIf="filteredClients.length === 0">
+              <td colspan="5" class="td-empty">
+                No se encontraron clientes
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    </div><!-- /ngIf !isLoading -->
+  </main>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" [ngClass]="{active: showModal}">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>{{ isEditing ? 'Editar Usuario' : 'Nuevo Usuario' }}</h3>
+      <button class="modal-close" (click)="closeModal()">✕</button>
+    </div>
+
+    <div class="form-group">
+      <label>Usuario</label>
+      <input type="text" [(ngModel)]="currentUser.username"
+             [disabled]="isEditing" placeholder="Nombre de usuario"/>
+    </div>
+
+    <div class="form-group">
+      <label>Email</label>
+      <input type="email" [(ngModel)]="currentUser.email"
+             placeholder="correo@ejemplo.com"/>
+    </div>
+
+    <div class="form-group">
+      <label>
+        {{ isEditing
+          ? 'Nueva Contraseña (dejar vacío para no cambiar)'
+          : 'Contraseña' }}
+      </label>
+      <input type="password" [(ngModel)]="currentUser.password"
+             [placeholder]="isEditing ? 'Nueva contraseña (opcional)' : 'Contraseña'"/>
+    </div>
+
+    <div class="form-group">
+      <label>Rol</label>
+      <select [(ngModel)]="currentUser.role">
+        <option value="ADMIN">Administrador</option>
+        <option value="CASHIER">Cajero</option>
+        <option value="DOORMAN">Portero</option>
+        <option value="CLIENT">Cliente</option>
+      </select>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-danger" (click)="closeModal()">
+        <i class="ti ti-x"></i> Cancelar
+      </button>
+      <button class="btn btn-success" (click)="saveUser()">
+        <i class="ti ti-device-floppy"></i> Guardar
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Confirm Modal ── -->
+<div class="confirm-overlay" [ngClass]="{active: showConfirm}">
+  <div class="confirm-modal">
+    <i class="ti {{ confirmIcon }} confirm-icon danger"></i>
+    <p class="confirm-title">{{ confirmTitle }}</p>
+    <p class="confirm-message">{{ confirmMsg }}</p>
+    <div class="confirm-actions">
+      <button class="btn btn-outline" (click)="closeConfirm()">Cancelar</button>
+      <button class="btn btn-danger"  (click)="runConfirm()">Confirmar</button>
+    </div>
+  </div>
+</div>

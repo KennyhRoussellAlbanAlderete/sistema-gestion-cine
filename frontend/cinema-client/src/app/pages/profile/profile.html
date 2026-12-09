@@ -1,0 +1,182 @@
+<app-navbar></app-navbar>
+
+<div class="page-wrapper">
+  <div class="section">
+    <!-- PERFIL HEADER -->
+    <div class="profile-hero-card">
+      <div class="profile-avatar-xl">
+        {{ avatar }}
+      </div>
+      <div class="profile-hero-info">
+        <h2 class="profile-name">
+          {{ username }}
+        </h2>
+        <span class="badge badge-info">{{ role }}</span>
+      </div>
+      <button class="btn btn-danger" (click)="logout()">
+        <i class="ti ti-logout"></i> Cerrar Sesión
+      </button>
+    </div>
+
+    <!-- STATS -->
+    <div class="profile-stats-grid">
+      <div class="profile-stat-card stat-primary">
+        <div class="stat-inner">
+          <i class="ti ti-receipt stat-icon icon-primary"></i>
+          <div>
+            <div class="stat-num"> {{ totalSales }} </div>
+            <div class="profile-stat-label"> Total Compras </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="profile-stat-card stat-success">
+        <div class="stat-inner">
+          <i class="ti ti-ticket stat-icon icon-success"></i>
+          <div>
+            <div class="stat-num"> {{ totalTickets }} </div>
+            <div class="profile-stat-label"> Boletos Comprados </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="profile-stat-card stat-silver">
+        <div class="stat-inner">
+          <i class="ti ti-shopping-cart stat-icon icon-silver"></i>
+          <div>
+            <div class="stat-num"> {{ totalOrders }} </div>
+            <div class="profile-stat-label"> Con Dulcería </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="profile-stat-card stat-gold">
+        <div class="stat-inner">
+          <i class="ti ti-cash stat-icon icon-gold"></i>
+          <div>
+            <div class="stat-num"> S/ {{ totalSpent.toFixed(2) }} </div>
+            <div class="profile-stat-label"> Total Gastado </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- HISTORIAL DE COMPRAS -->
+    <div class="history-section-card">
+      <!-- HEADER -->
+      <div class="history-section-header">
+        <h3 class="history-section-title">
+          <i class="ti ti-history icon-primary"></i> Historial de Compras
+        </h3>
+        <!-- FILTROS -->
+        <div class="filter-tabs">
+          <button *ngFor="let f of [
+            {key:'TODOS', label:'Todos', icon:'ti-list'},
+            {key:'TICKET', label:'Boletos', icon:'ti-ticket'},
+            {key:'SNACK', label:'Dulcería', icon:'ti-shopping-cart'},
+            {key:'MIXED', label:'Mixtas', icon:'ti-receipt'}
+          ]" 
+          class="btn btn-sm" 
+          [ngClass]="selectedFilter === f.key ? 'btn-primary' : 'btn-outline'" 
+          (click)="selectedFilter = f.key">
+            <i class="ti" [ngClass]="f.icon"></i> {{ f.label }}
+          </button>
+        </div>
+      </div>
+
+      <!-- LOADING -->
+      <div *ngIf="loading" class="loading-state">
+        <i class="ti ti-loader loading-icon"></i> Cargando historial...
+      </div>
+
+      <!-- LISTA DE VENTAS -->
+      <div *ngIf="!loading" class="sale-list">
+
+        <!-- EMPTY STATE -->
+        <div *ngIf="filteredSales.length === 0" class="profile-empty-state">
+          <i class="ti ti-history profile-empty-icon"></i>
+          <p class="profile-empty-msg">No hay compras registradas</p>
+          <a routerLink="/home" class="btn btn-primary btn-inline-flex">
+            <i class="ti ti-ticket"></i> Ver cartelera
+          </a>
+        </div>
+
+        <div *ngFor="let sale of filteredSales" class="sale-item">
+          
+          <!-- CABECERA CLICKEABLE -->
+          <div (click)="toggleSale(sale.id)" class="sale-row-clickable" [style.background]="isSaleExpanded(sale.id) ? 'rgba(227,0,27,0.1)' : 'transparent'">
+            <div class="sale-left">
+              <div class="sale-type-icon" [style.background]="sale.saleType === 'TICKET' ? 'rgba(23,162,184,0.15)' : sale.saleType === 'SNACK' ? 'rgba(255,193,7,0.15)' : 'rgba(227,0,27,0.15)'">
+                <i class="ti" [ngClass]="getSaleIconClass(sale.saleType)" style="font-size:1.2rem"></i>
+              </div>
+              <div>
+                <div class="sale-title-row">
+                  <span class="sale-id"> Compra #{{ sale.id }} </span>
+                  <span class="badge" [ngClass]="getSaleTypeBadge(sale.saleType)"> {{ sale.saleType }} </span>
+                  <span class="badge" [ngClass]="getStatusBadge(sale.status)"> {{ sale.status }} </span>
+                </div>
+                <div class="sale-meta">
+                  <span> <i class="ti ti-calendar"></i> {{ sale.createdAt | date:'dd/MM/yyyy HH:mm' }} </span>
+                  <span *ngIf="sale.tickets && sale.tickets.length > 0"> <i class="ti ti-ticket"></i> {{ sale.tickets.length }} boleto(s) </span>
+                  <span *ngIf="sale.snacks && sale.snacks.length > 0"> <i class="ti ti-shopping-cart"></i> Dulcería incluida </span>
+                </div>
+              </div>
+            </div>
+            <div class="sale-right">
+              <div class="history-amount-wrap">
+                <div class="sale-total"> S/ {{ sale.total }} </div>
+              </div>
+              <i class="ti sale-chevron" [ngClass]="isSaleExpanded(sale.id) ? 'ti-chevron-up' : 'ti-chevron-down'"></i>
+            </div>
+          </div>
+
+          <!-- DETALLE EXPANDIBLE -->
+          <div *ngIf="isSaleExpanded(sale.id)" class="sale-detail">
+            <!-- BOLETOS -->
+            <div *ngIf="sale.tickets && sale.tickets.length > 0" class="sale-detail-section" [style.border-bottom]="sale.snacks && sale.snacks.length > 0 ? '1px solid var(--gray4)' : 'none'">
+              <div class="detail-section-label">
+                <i class="ti ti-ticket"></i> Boletos ({{ sale.tickets.length }})
+              </div>
+              <div *ngFor="let ticket of sale.tickets" class="detail-row">
+                <div>
+                  <div class="activity-title"> {{ ticket.movieTitle }} </div>
+                  <div class="detail-row-sub">
+                    <i class="ti ti-building"></i> {{ ticket.room }} | <i class="ti ti-calendar"></i> {{ ticket.showDate }} {{ ticket.showTime }} | <i class="ti ti-armchair"></i> Asiento <strong>{{ ticket.seat }}</strong>
+                  </div>
+                </div>
+                <span class="detail-price"> S/ {{ ticket.price }} </span>
+              </div>
+            </div>
+
+            <!-- DULCERÍA -->
+            <div *ngIf="sale.snacks && sale.snacks.length > 0" class="sale-detail-section">
+              <div class="detail-section-label">
+                <i class="ti ti-shopping-cart"></i> Dulcería
+              </div>
+              <div *ngFor="let snack of sale.snacks">
+                <div *ngIf="snack.items && snack.items.length > 0">
+                  <div *ngFor="let item of snack.items" class="detail-row">
+                    <div class="detail-snack-left">
+                      <span class="activity-icon">🍿</span>
+                      <div>
+                        <div class="activity-title"> {{ item.productName }} </div>
+                        <div class="history-date"> {{ item.quantity }} x S/ {{ item.unitPrice }} </div>
+                      </div>
+                    </div>
+                    <span class="detail-snack-price"> S/ {{ item.subtotal }} </span>
+                  </div>
+                </div>
+                <div *ngIf="!snack.items || snack.items.length === 0" class="detail-row detail-row-snack">
+                  <span class="detail-order-label"> Orden #{{ snack.snackOrderId }} </span>
+                  <span class="detail-order-price"> S/ {{ snack.total }} </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</div>

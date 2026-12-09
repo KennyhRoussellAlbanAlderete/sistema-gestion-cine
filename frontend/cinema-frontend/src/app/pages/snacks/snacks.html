@@ -1,0 +1,272 @@
+<div class="app-layout">
+  <app-sidebar></app-sidebar>
+
+  <main class="main-content">
+    <div class="page-header">
+      <div>
+        <h1><i class="ti ti-shopping-cart"></i> Dulcería</h1>
+        <p>Gestión de productos y órdenes</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-info" (click)="openOrderModal()">
+        <i class="ti ti-plus"></i> Nueva Orden
+        </button>
+        <button class="btn btn-success" (click)="openProductModal()">
+        <i class="ti ti-plus"></i> Nuevo Producto
+        </button>
+      </div>
+    </div>
+
+    <!-- ALERTA -->
+    <div *ngIf="alertMessage"
+         class="alert"
+         [ngClass]="'alert-' + alertType">
+      {{ alertMessage }}
+    </div>
+
+    <!-- PRODUCTOS -->
+    
+    <!-- Loading state -->
+    <div *ngIf="isLoading" class="loading-state">
+      <i class="ti ti-loader loading-icon"></i>
+      <p>Cargando productos...</p>
+    </div>
+
+    <!-- Content -->
+    <div *ngIf="!isLoading">
+<div class="card">
+      <div class="card-header">
+      <h3><i class="ti ti-shopping-cart"></i> Productos</h3>
+      </div>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Nombre</th>
+              <th>Categoría</th>
+              <th>Precio</th>
+              <th>Stock</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let product of products">
+              <td>{{ product.id }}</td>
+              <td><strong>{{ product.name }}</strong></td>
+              <td>
+                <span class="badge badge-info">
+                  {{ product.category }}
+                </span>
+              </td>
+              <td>S/ {{ product.price }}</td>
+              <td>
+                <span class="badge"
+                      [ngClass]="getStockBadge(product.stock)">
+                  {{ product.stock }}
+                </span>
+              </td>
+              <td>
+                <span class="badge"
+                      [ngClass]="getBadgeClass(product.status)">
+                  {{ product.status }}
+                </span>
+              </td>
+              <td>
+                <button class="btn btn-warning btn-sm" (click)="editProduct(product)">
+                <i class="ti ti-edit"></i> Editar
+                </button>
+                <button class="btn btn-danger btn-sm" (click)="deleteProduct(product.id)">
+                <i class="ti ti-trash"></i> Eliminar
+                </button>
+              </td>
+            </tr>
+            <tr *ngIf="products.length === 0">
+              <td colspan="7"
+                  class="td-empty">
+                No hay productos
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ORDENES -->
+    <div class="card">
+      <div class="card-header">
+      <h3><i class="ti ti-clipboard-list"></i> Órdenes</h3>
+      </div>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Usuario</th>
+              <th>Total</th>
+              <th>Estado</th>
+              <th>Fecha</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let order of orders">
+              <td>{{ order.id }}</td>
+              <td>{{ order.username }}</td>
+              <td>S/ {{ order.total }}</td>
+              <td>
+                <span class="badge"
+                      [ngClass]="getBadgeClass(order.status)">
+                  {{ order.status }}
+                </span>
+              </td>
+              <td>{{ order.createdAt | date:'dd/MM/yyyy HH:mm' }}</td>
+              <td>
+                <button *ngIf="order.status !== 'CANCELLED'"class="btn btn-warning btn-sm"(click)="cancelOrder(order.id)">
+                <i class="ti ti-ban"></i> Cancelar
+                </button>
+                <button class="btn btn-danger btn-sm" (click)="deleteOrder(order.id)">
+                <i class="ti ti-trash"></i> Eliminar
+                </button>
+              </td>
+            </tr>
+            <tr *ngIf="orders.length === 0">
+              <td colspan="6"
+                  class="td-empty">
+                No hay órdenes
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    </div><!-- /ngIf !isLoading -->
+  </main>
+</div>
+
+<!-- MODAL PRODUCTO -->
+<div class="modal-overlay" [ngClass]="{active: showProductModal}">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>{{ isEditing ? 'Editar Producto' : 'Nuevo Producto' }}</h3>
+      <button class="modal-close"
+              (click)="closeProductModal()">✕</button>
+    </div>
+
+    <div class="form-group">
+      <label>Nombre</label>
+      <input type="text"
+             [(ngModel)]="currentProduct.name"
+             placeholder="Nombre del producto"/>
+    </div>
+    <div class="form-group">
+      <label>Descripción</label>
+      <input type="text"
+             [(ngModel)]="currentProduct.description"
+             placeholder="Descripción"/>
+    </div>
+    <div class="form-group">
+      <label>Precio (S/)</label>
+      <input type="number"
+             [(ngModel)]="currentProduct.price"
+             placeholder="Ej: 5.00" step="0.50"/>
+    </div>
+    <div class="form-group">
+      <label>Stock</label>
+      <input type="number"
+             [(ngModel)]="currentProduct.stock"
+             placeholder="Ej: 100"/>
+    </div>
+    <div class="form-group">
+      <label>Categoría</label>
+      <select [(ngModel)]="currentProduct.category">
+        <option value="BEBIDA">Bebida</option>
+        <option value="COMIDA">Comida</option>
+        <option value="DULCE">Dulce</option>
+        <option value="COMBO">Combo</option>
+      </select>
+    </div>
+    <div class="form-group" *ngIf="isEditing">
+      <label>Estado</label>
+      <select [(ngModel)]="currentProduct.status">
+        <option value="ACTIVE">Activo</option>
+        <option value="INACTIVE">Inactivo</option>
+      </select>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-danger"
+              (click)="closeProductModal()">Cancelar</button>
+      <button class="btn btn-success"
+              (click)="saveProduct()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL ORDEN -->
+<div class="modal-overlay" [ngClass]="{active: showOrderModal}">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Nueva Orden</h3>
+      <button class="modal-close"
+              (click)="closeOrderModal()">✕</button>
+    </div>
+
+    <div class="form-group">
+      <label>Usuario</label>
+      <select [(ngModel)]="orderRequest.userId">
+        <option *ngFor="let user of users" [ngValue]="user.id">
+          {{ user.username }}
+        </option>
+      </select>
+    </div>
+
+    <div class="cart-section">
+      <div class="cart-section-header">
+        <label>Productos</label>
+        <button class="btn btn-info btn-sm"
+                (click)="addOrderItem()">
+          + Agregar
+        </button>
+      </div>
+
+      <div *ngFor="let item of orderItems; let i = index"
+           class="qty-row">
+        <select [ngModel]="item.productId"
+                (ngModelChange)="item.productId = $event"
+                class="qty-input-field">
+          <option *ngFor="let product of products"
+                  [ngValue]="product.id">
+            {{ product.name }} - S/{{ product.price }}
+          </option>
+        </select>
+        <input type="number" min="1"
+               [(ngModel)]="item.quantity"
+               class="qty-input-num"/>
+        <button class="btn btn-danger btn-sm"
+                (click)="removeOrderItem(i)">✕</button>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-danger"
+              (click)="closeOrderModal()">Cancelar</button>
+      <button class="btn btn-success"
+              (click)="saveOrder()">Crear Orden</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Confirm Modal ── -->
+<div class="confirm-overlay" [ngClass]="{active: showConfirm}">
+  <div class="confirm-modal">
+    <i class="ti {{ confirmIcon }} confirm-icon danger"></i>
+    <p class="confirm-title">{{ confirmTitle }}</p>
+    <p class="confirm-message">{{ confirmMsg }}</p>
+    <div class="confirm-actions">
+      <button class="btn btn-outline" (click)="closeConfirm()">Cancelar</button>
+      <button class="btn btn-danger"  (click)="runConfirm()">Confirmar</button>
+    </div>
+  </div>
+</div>

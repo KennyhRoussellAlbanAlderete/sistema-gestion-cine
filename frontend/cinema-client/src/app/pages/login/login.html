@@ -1,0 +1,105 @@
+<div class="auth-page">
+  <div class="auth-card">
+
+    <div class="auth-logo auth-logo-padded">
+      <h1>
+        <span class="red">CINE</span><span class="silver">SYSTEM</span>
+      </h1>
+      <p>Tu experiencia de cine comienza aquí</p>
+    </div>
+
+    <!-- TABS -->
+    <div class="auth-tabs">
+      <div class="auth-tab"
+           [ngClass]="{active: activeTab === 'login'}"
+           (click)="setTab('login')">
+        <i class="ti ti-login"></i> Iniciar Sesión
+      </div>
+      <div class="auth-tab"
+           [ngClass]="{active: activeTab === 'register'}"
+           (click)="setTab('register')">
+        <i class="ti ti-user-plus"></i> Registrarse
+      </div>
+    </div>
+
+    <div class="auth-body">
+
+      <!-- ALERTA -->
+      <div *ngIf="alertMessage"
+           class="alert"
+           [ngClass]="'alert-' + alertType">
+        {{ alertMessage }}
+      </div>
+
+      <!-- LOGIN FORM -->
+      <div *ngIf="activeTab === 'login'">
+        <div class="form-group">
+          <label>Usuario</label>
+          <input type="text"
+                 [(ngModel)]="loginData.username"
+                 (keypress)="onEnter($event)"
+                 placeholder="Tu nombre de usuario"/>
+        </div>
+        <div class="form-group">
+          <label>Contraseña</label>
+          <div class="input-password-wrap">
+            <input [type]="showLoginPwd ? 'text' : 'password'"
+                   [(ngModel)]="loginData.password"
+                   (keypress)="onEnter($event)"
+                   placeholder="Tu contraseña"/>
+            <button type="button" class="password-toggle" (click)="showLoginPwd = !showLoginPwd">
+              <i class="ti" [ngClass]="showLoginPwd ? 'ti-eye-off' : 'ti-eye'"></i>
+            </button>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-block"
+                (click)="login()"
+                [disabled]="loading">
+          <i class="ti ti-login"></i>
+          {{ loading ? 'Iniciando sesión...' : 'Iniciar Sesión' }}
+        </button>
+      </div>
+
+      <!-- REGISTER FORM -->
+      <div *ngIf="activeTab === 'register'">
+        <div class="form-group">
+          <label>Usuario</label>
+          <input type="text"
+                 [(ngModel)]="registerData.username"
+                 placeholder="Elige un nombre de usuario"/>
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email"
+                 [(ngModel)]="registerData.email"
+                 placeholder="tu@correo.com"/>
+        </div>
+        <div class="form-group">
+          <label>Contraseña</label>
+          <div class="input-password-wrap">
+            <input [type]="showRegPwd ? 'text' : 'password'"
+                   [(ngModel)]="registerData.password"
+                   placeholder="Mínimo 6 caracteres"/>
+            <button type="button" class="password-toggle" (click)="showRegPwd = !showRegPwd">
+              <i class="ti" [ngClass]="showRegPwd ? 'ti-eye-off' : 'ti-eye'"></i>
+            </button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Confirmar Contraseña</label>
+          <input type="password"
+                 [(ngModel)]="confirmPassword"
+                 (keypress)="onEnter($event)"
+                 placeholder="Repite tu contraseña"/>
+        </div>
+        <button class="btn btn-primary btn-block"
+                (click)="register()"
+                [disabled]="loading">
+          <i class="ti ti-user-plus"></i>
+          {{ loading ? 'Creando cuenta...' : 'Crear Cuenta' }}
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>

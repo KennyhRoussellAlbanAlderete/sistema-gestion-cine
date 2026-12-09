@@ -1,0 +1,97 @@
+.loading-state { text-align:center; padding:60px; color:var(--text-muted); }
+
+.loading-icon { font-size:2rem; display:block; margin-bottom:12px; }
+
+.report-header { background:var(--gray2); border-radius:10px; padding:20px 24px; margin-bottom:20px; border:1px solid var(--gray3); display:flex; justify-content:space-between; align-items:center; }
+
+.report-brand { font-size:1.3rem; font-weight:700; margin-bottom:4px; }
+
+.text-primary { color:var(--primary); }
+
+.text-silver { color:var(--silver); }
+
+.report-date { color:var(--text-muted); font-size:0.82rem; }
+
+.report-revenue { text-align:right; }
+
+.revenue-amount { font-size:1.8rem; font-weight:700; color:var(--primary); }
+
+.stats-mb { margin-bottom:20px; }
+
+.grid-2col { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+.grid-mb { margin-bottom:20px; }
+
+.chart-body { padding:20px; }
+
+.bar-item { margin-bottom:16px; }
+
+.bar-label-row { display:flex; justify-content:space-between; margin-bottom:6px; font-size:0.88rem; }
+
+.icon-info { color:#17a2b8; }
+
+.bar-track { height:8px; background:var(--gray3); border-radius:4px; overflow:hidden; }
+
+.bar-fill { height:100%; border-radius:4px; }
+.bar-fill-info { background:#17a2b8; }
+
+.icon-warning { color:#ffc107; }
+
+.bar-fill-warning { background:#ffc107; }
+
+.bar-fill-primary { background:var(--primary); }
+
+.bar-movie-count { color:var(--text-muted); }
+
+.movie-revenue-label { text-align:right; font-size:0.75rem; color:var(--primary); margin-top:3px; }
+
+.no-data { text-align:center; color:var(--text-muted); padding:20px; font-size:0.88rem; }
+
+.period-card { margin-top:24px; }
+
+.sp-note { font-size:0.72rem; font-weight:400; color:var(--text-muted); margin-left:8px; }
+
+.period-body { padding:16px; }
+
+.period-filters { display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end; margin-bottom:16px; }
+
+.form-inline { margin:0; }
+
+.grid-3col { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+
+.desglose-card { background:var(--gray3); border-radius:8px; padding:12px; border:1px solid var(--gray4); }
+
+.desglose-label { color:var(--text-muted); font-size:0.82rem; margin-bottom:6px; }
+
+.desglose-amount { font-size:1.2rem; font-weight:700; }
+.desglose-primary { color:var(--primary); }
+
+.desglose-amber { color:#f59e0b; }
+
+.period-section-title { font-size:0.9rem; margin-bottom:10px; color:var(--silver); }
+
+.no-period-data { color:var(--text-muted); font-size:0.85rem; }
+
+.period-table { width:100%; font-size:0.82rem; }
+
+.period-thead { color:var(--text-muted); }
+
+.th-left { text-align:left; padding:4px 8px; }
+
+.th-right { text-align:right; padding:4px 8px; }
+
+.period-tr { border-top:1px solid var(--gray3); }
+
+.td-pad { padding:6px 8px; }
+
+.td-right-muted { padding:6px 8px; text-align:right; color:var(--text-muted); }
+
+.td-right-primary { padding:6px 8px; text-align:right; color:var(--primary); font-weight:600; }
+
+.medal-gold { color:#f59e0b; margin-right:4px; }
+
+.medal-silver { color:#9ca3af; margin-right:4px; }
+
+.medal-bronze { color:#92400e; margin-right:4px; }
+
+.td-empty { text-align:center; color:var(--text-muted); }
+.bar-fill-silver { background:var(--silver); }

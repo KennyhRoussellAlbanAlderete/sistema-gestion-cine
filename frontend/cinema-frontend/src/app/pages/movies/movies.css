@@ -1,0 +1,13 @@
+.movie-thumb { width:40px; height:55px; object-fit:cover; border-radius:4px; border:1px solid var(--gray3); }
+
+.movie-thumb-placeholder { color:var(--text-muted); font-size:1.5rem; }
+
+.td-desc { max-width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+.td-empty { text-align:center; color:var(--text-muted); }
+
+.movie-preview-img { height:150px; border-radius:8px; object-fit:cover; border:1px solid var(--gray3); }
+
+.textarea-resizable { resize:vertical; }
+
+.field-centered { margin-bottom:16px; text-align:center; }

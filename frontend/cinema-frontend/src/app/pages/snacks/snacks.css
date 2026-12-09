@@ -1,0 +1,11 @@
+.header-actions { display:flex; gap:10px; }
+
+.td-empty { text-align:center; color:var(--text-muted); }
+.td-empty { text-align:center; color:var(--text-muted); }
+
+
+.cart-section { margin-bottom:15px; }
+.cart-section-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+.qty-row { display:flex; gap:10px; margin-bottom:10px; }
+.qty-input-field { flex:2; padding:10px; background:#555; border:none; color:white; border-radius:6px; font-size:0.9rem; }
+.qty-input-num  { flex:1; padding:10px; background:#555; border:none; color:white; border-radius:6px; font-size:0.9rem; text-align:center; }

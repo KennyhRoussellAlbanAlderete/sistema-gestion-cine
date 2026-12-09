@@ -1,0 +1,52 @@
+<nav class="navbar">
+  <a class="navbar-brand" routerLink="/home">
+    <span class="red">CINE</span><span class="silver">SYSTEM</span>
+  </a>
+
+  <div class="navbar-links">
+    <a class="nav-link" routerLink="/home" routerLinkActive="active">
+      <i class="ti ti-home"></i> Inicio
+    </a>
+    <a class="nav-link" routerLink="/snacks" routerLinkActive="active">
+      <i class="ti ti-shopping-cart"></i> Dulcería
+    </a>
+    <a class="nav-link" *ngIf="isLoggedIn"
+       routerLink="/my-tickets" routerLinkActive="active">
+      <i class="ti ti-ticket"></i> Mis Boletos
+    </a>
+    <a class="nav-link" *ngIf="isLoggedIn"
+       routerLink="/profile" routerLinkActive="active">
+      <i class="ti ti-user"></i> Mi Perfil
+    </a>
+  </div>
+
+  <div class="navbar-auth">
+    <ng-container *ngIf="!isLoggedIn">
+      <a routerLink="/login" class="btn btn-primary">
+        <i class="ti ti-login"></i> Iniciar Sesión
+      </a>
+    </ng-container>
+    <ng-container *ngIf="isLoggedIn">
+      <div class="navbar-user">
+        <div class="navbar-avatar">{{ avatar }}</div>
+        <span>{{ username }}</span>
+      </div>
+      <button class="btn btn-outline" (click)="openLogoutConfirm()">
+        <i class="ti ti-logout"></i> Salir
+      </button>
+    </ng-container>
+  </div>
+</nav>
+
+<!-- ── Confirm Logout Modal ── -->
+<div class="confirm-overlay" [ngClass]="{active: showLogoutConfirm}">
+  <div class="confirm-modal">
+    <i class="ti ti-logout confirm-icon danger"></i>
+    <p class="confirm-title">¿Cerrar sesión?</p>
+    <p class="confirm-message">Tu sesión se cerrará y tendrás que volver a iniciar sesión para comprar.</p>
+    <div class="confirm-actions">
+      <button class="btn btn-outline" (click)="closeLogoutConfirm()">Cancelar</button>
+      <button class="btn btn-danger"  (click)="confirmLogout()">Cerrar sesión</button>
+    </div>
+  </div>
+</div>

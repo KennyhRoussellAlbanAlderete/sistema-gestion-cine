@@ -1,0 +1,125 @@
+<div class="login-page">
+  <div class="login-card">
+
+    <div class="login-logo">
+  <h1>
+    <span class="red">CINE</span><span class="silver">SYSTEM</span>
+  </h1>
+  <p>Sistema de Gestión de Cine</p>
+</div>
+
+    <div class="alert alert-danger" *ngIf="errorMessage">
+      {{ errorMessage }}
+    </div>
+
+    <div class="form-group">
+      <label>Usuario</label>
+      <input
+        type="text"
+        [(ngModel)]="credentials.username"
+        (keypress)="onEnter($event)"
+        placeholder="Ingresa tu usuario"/>
+    </div>
+
+    <div class="form-group">
+      <label>Contraseña</label>
+      <div class="input-password-wrap">
+        <input
+          [type]="showPassword ? 'text' : 'password'"
+          [(ngModel)]="credentials.password"
+          (keypress)="onEnter($event)"
+          placeholder="Ingresa tu contraseña"/>
+        <button type="button" class="password-toggle" (click)="showPassword = !showPassword">
+          <i class="ti" [ngClass]="showPassword ? 'ti-eye-off' : 'ti-eye'"></i>
+        </button>
+      </div>
+    </div>
+
+    <button
+      class="btn btn-primary btn-block"
+      (click)="login()"
+      [disabled]="loading">
+      {{ loading ? 'Iniciando sesión...' : 'Iniciar Sesión' }}
+    </button>
+
+    <p class="login-footer-p">
+      <a href="javascript:void(0)"
+         class="login-link"
+         (click)="openForgotPassword()">
+        ¿Olvidaste tu contraseña?
+      </a>
+    </p>
+
+    <p class="login-footer-note">
+      Sistema de Cine v1.0
+    </p>
+
+  </div>
+</div>
+
+<!-- MODAL: RECUPERAR CONTRASEÑA -->
+<div class="modal-overlay" [ngClass]="{active: showForgotPassword}">
+  <div class="modal modal-sm">
+    <div class="modal-header">
+      <h3><i class="ti ti-lock-question"></i> Recuperar contraseña</h3>
+      <button class="modal-close" (click)="closeForgotPassword()">✕</button>
+    </div>
+
+    <div *ngIf="forgotMessage"
+         class="alert"
+         [ngClass]="'alert-' + forgotMessageType">
+      {{ forgotMessage }}
+    </div>
+
+    <!-- PASO 1: solicitar código -->
+    <div *ngIf="forgotStep === 'request'">
+      <p class="modal-help-text">
+        Ingresa el correo con el que te registraste. Te enviaremos
+        un código de 6 dígitos válido por 15 minutos.
+      </p>
+      <div class="form-group">
+        <label>Correo electrónico</label>
+        <input type="email"
+               [(ngModel)]="forgotEmail"
+               placeholder="tu@correo.com"/>
+      </div>
+      <button class="btn btn-primary btn-block"
+              (click)="requestResetCode()"
+              [disabled]="loading">
+        {{ loading ? 'Enviando...' : 'Enviar código' }}
+      </button>
+    </div>
+
+    <!-- PASO 2: ingresar código + nueva contraseña -->
+    <div *ngIf="forgotStep === 'reset'">
+      <p class="modal-help-text">
+        Revisa tu correo e ingresa el código recibido junto con tu
+        nueva contraseña.
+      </p>
+      <div class="form-group">
+        <label>Código de recuperación</label>
+        <input type="text"
+               [(ngModel)]="resetCode"
+               placeholder="6 dígitos"
+               maxlength="6"/>
+      </div>
+      <div class="form-group">
+        <label>Nueva contraseña</label>
+        <input type="password"
+               [(ngModel)]="newPassword"
+               placeholder="Mínimo 6 caracteres"/>
+      </div>
+      <div class="form-group">
+        <label>Confirmar nueva contraseña</label>
+        <input type="password"
+               [(ngModel)]="confirmNewPassword"
+               placeholder="Repite tu nueva contraseña"/>
+      </div>
+      <button class="btn btn-primary btn-block"
+              (click)="confirmResetPassword()"
+              [disabled]="loading">
+        {{ loading ? 'Actualizando...' : 'Restablecer contraseña' }}
+      </button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,158 @@
+<div class="app-layout">
+  <app-sidebar></app-sidebar>
+
+  <main class="main-content">
+
+    <!-- HEADER -->
+    <div class="page-header">
+      <div>
+        <h1>Dashboard</h1>
+        <p>{{ today | date:'EEEE d \'de\' MMMM, yyyy' : '' : 'es' }}</p>
+      </div>
+      <button class="btn btn-outline btn-sm" (click)="loadStats()">
+        <i class="ti ti-refresh"></i> Actualizar
+      </button>
+    </div>
+
+    <!-- LOADING -->
+    <div *ngIf="isLoading" class="loading-state">
+      <i class="ti ti-loader loading-icon"></i>
+      <p>Cargando datos...</p>
+    </div>
+
+    <div *ngIf="!isLoading">
+
+      <!-- INGRESOS — fila destacada -->
+      <div class="revenue-row">
+        <div class="revenue-card revenue-today">
+          <div class="revenue-label">
+            <i class="ti ti-calendar-day"></i> Ingresos hoy
+          </div>
+          <div class="revenue-amount">S/ {{ revenueToday | number:'1.2-2' }}</div>
+        </div>
+        <div class="revenue-card revenue-month">
+          <div class="revenue-label">
+            <i class="ti ti-calendar-month"></i> Ingresos del mes
+          </div>
+          <div class="revenue-amount">S/ {{ revenueMonth | number:'1.2-2' }}</div>
+        </div>
+      </div>
+
+      <!-- STATS GRID -->
+      <div class="stats-grid" style="grid-template-columns:repeat(4,1fr)">
+        <div class="stat-card">
+          <div class="stat-icon"><i class="ti ti-movie"></i></div>
+          <div class="stat-info">
+            <h3>{{ totalMovies }}</h3><p>Películas</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon"><i class="ti ti-calendar-event"></i></div>
+          <div class="stat-info">
+            <h3>{{ totalShowings }}</h3><p>Funciones</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon"><i class="ti ti-ticket"></i></div>
+          <div class="stat-info">
+            <h3>{{ totalTickets }}</h3><p>Boletos emitidos</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon"><i class="ti ti-users"></i></div>
+          <div class="stat-info">
+            <h3>{{ totalUsers }}</h3><p>Usuarios</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- CONTENIDO PRINCIPAL -->
+      <div class="dashboard-grid">
+
+        <!-- Últimas ventas -->
+        <div class="card">
+          <div class="card-header">
+            <h3><i class="ti ti-receipt"></i> Últimas Ventas</h3>
+            <a routerLink="/sales" class="btn btn-sm btn-info">
+              <i class="ti ti-arrow-right"></i> Ver todas
+            </a>
+          </div>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Cliente</th>
+                  <th>Cajero</th>
+                  <th>Tipo</th>
+                  <th>Total</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let sale of lastSales">
+                  <td>{{ sale.username }}</td>
+                  <td class="td-muted">{{ sale.cashierName }}</td>
+                  <td>
+                    <span class="badge" [ngClass]="getSaleBadge(sale.saleType)">
+                      <i class="ti {{ getSaleIcon(sale.saleType) }}"></i>
+                      {{ sale.saleType }}
+                    </span>
+                  </td>
+                  <td><strong class="price-highlight">S/ {{ sale.total | number:'1.2-2' }}</strong></td>
+                  <td>
+                    <span class="badge" [ngClass]="getStatusBadge(sale.status)">
+                      {{ sale.status }}
+                    </span>
+                  </td>
+                </tr>
+                <tr *ngIf="lastSales.length === 0">
+                  <td colspan="5" class="td-empty">Sin ventas registradas</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Funciones de hoy -->
+        <div class="card">
+          <div class="card-header">
+            <h3><i class="ti ti-calendar-event"></i> Funciones de Hoy</h3>
+            <a routerLink="/showings" class="btn btn-sm btn-info">
+              <i class="ti ti-arrow-right"></i> Ver todas
+            </a>
+          </div>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Película</th>
+                  <th>Hora</th>
+                  <th>Sala</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let show of todayShowings">
+                  <td>{{ show.movieTitle }}</td>
+                  <td>{{ show.showTime }}</td>
+                  <td>{{ show.room }}</td>
+                  <td>
+                    <span class="badge" [ngClass]="getStatusBadge(show.status)">
+                      {{ show.status }}
+                    </span>
+                  </td>
+                </tr>
+                <tr *ngIf="todayShowings.length === 0">
+                  <td colspan="4" class="td-empty">
+                    <i class="ti ti-calendar-off"></i> Sin funciones programadas para hoy
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+</div>
