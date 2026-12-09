@@ -3,7 +3,7 @@
 -- Microservicio: snack-service
 -- ============================================================
 
-USE db_snack;
+USE db_snacks;
 
 DELIMITER //
 

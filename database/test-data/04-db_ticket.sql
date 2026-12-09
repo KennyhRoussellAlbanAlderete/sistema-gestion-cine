@@ -6,7 +6,7 @@
 -- 1=admin 2=cajero1 3=cajero2 4=portero1 5=portero2
 -- 6=cliente1 7=cliente2 8=cliente3
 -- ============================================================
-USE db_ticket;
+USE db_tickets;
 
 DELETE FROM tickets WHERE showing_id BETWEEN 1 AND 8;
 
@@ -50,5 +50,8 @@ INSERT INTO tickets
 (19, 8, 'John Wick 4', 'Sala VIP', '2026-06-18', '20:00:00', 6, 'cliente1', 'V2', 25.00, 'ACTIVE', '2026-06-17 12:15:00');
 
 ALTER TABLE tickets AUTO_INCREMENT = 20;
+
+-- Bloqueo de asiento: los boletos vigentes ocupan su asiento (índice único función+asiento).
+UPDATE tickets SET seat_lock = seat WHERE status <> 'CANCELLED';
 
 SELECT id, movie_title, seat, username, status, price FROM tickets ORDER BY id;

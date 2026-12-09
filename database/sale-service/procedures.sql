@@ -8,7 +8,7 @@
 -- menos una vez.
 -- ============================================================
 
-USE db_sale;
+USE db_sales;
 
 DELIMITER //
 
@@ -34,7 +34,7 @@ BEGIN
         COALESCE(AVG(total), 0)                      AS ticket_promedio
     FROM sales
     WHERE status = 'COMPLETED'
-      AND DATE(created_at) BETWEEN p_fecha_inicio AND p_fecha_fin;
+      AND created_at >= p_fecha_inicio AND created_at < DATE_ADD(p_fecha_fin, INTERVAL 1 DAY);
 END //
 
 -- ────────────────────────────────────────────────────────────
@@ -55,7 +55,7 @@ BEGIN
         COALESCE(SUM(total), 0)         AS ingreso_dia
     FROM sales
     WHERE status = 'COMPLETED'
-      AND DATE(created_at) BETWEEN p_fecha_inicio AND p_fecha_fin
+      AND created_at >= p_fecha_inicio AND created_at < DATE_ADD(p_fecha_fin, INTERVAL 1 DAY)
     GROUP BY DATE(created_at)
     ORDER BY fecha ASC;
 END //
@@ -79,7 +79,7 @@ BEGIN
         COALESCE(SUM(total), 0)   AS monto_total_vendido
     FROM sales
     WHERE status = 'COMPLETED'
-      AND DATE(created_at) BETWEEN p_fecha_inicio AND p_fecha_fin
+      AND created_at >= p_fecha_inicio AND created_at < DATE_ADD(p_fecha_fin, INTERVAL 1 DAY)
     GROUP BY cashier_id, cashier_name
     ORDER BY monto_total_vendido DESC;
 END //

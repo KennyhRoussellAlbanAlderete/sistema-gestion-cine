@@ -2,7 +2,7 @@
 -- Cinema System — Datos de prueba: db_snack
 -- Microservicio: snack-service
 -- ============================================================
-USE db_snack;
+USE db_snacks;
 
 DELETE FROM snack_order_items WHERE snack_order_id BETWEEN 1 AND 6;
 DELETE FROM snack_orders WHERE id BETWEEN 1 AND 6;

@@ -3,7 +3,7 @@
 -- Microservicio: showing-service
 -- ============================================================
 
-USE db_showing;
+USE db_showings;
 
 DELIMITER //
 

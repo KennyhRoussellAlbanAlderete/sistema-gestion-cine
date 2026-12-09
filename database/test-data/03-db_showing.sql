@@ -2,7 +2,7 @@
 -- Cinema System — Datos de prueba: db_showing
 -- Microservicio: showing-service
 -- ============================================================
-USE db_showing;
+USE db_showings;
 
 DELETE FROM showings WHERE movie_id BETWEEN 1 AND 5;
 

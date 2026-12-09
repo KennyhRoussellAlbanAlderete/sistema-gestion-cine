@@ -2,7 +2,7 @@
 -- Cinema System — Datos de prueba: db_sale
 -- Microservicio: sale-service
 -- ============================================================
-USE db_sale;
+USE db_sales;
 
 DELETE FROM sale_tickets WHERE sale_id BETWEEN 1 AND 20;
 DELETE FROM sales WHERE id BETWEEN 1 AND 20;
