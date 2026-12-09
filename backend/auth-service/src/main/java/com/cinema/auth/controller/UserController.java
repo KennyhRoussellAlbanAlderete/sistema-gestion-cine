@@ -3,113 +3,131 @@ package com.cinema.auth.controller;
 import com.cinema.auth.kafka.AuditEventPublisher;
 import com.cinema.auth.model.User;
 import com.cinema.auth.repository.UserRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.cinema.auth.service.AuthService;
+import com.cinema.common.security.Roles;
+import com.cinema.common.security.SecurityUtils;
+import com.cinema.common.security.UsuarioToken;
+import com.cinema.common.web.Errores;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
+/**
+ * Gestión de usuarios. Admin: todo. Cajero: listar (para elegir al cliente en boletería).
+ * Cualquier usuario: ver y actualizar su propio email o contraseña, nunca su rol.
+ */
 @RestController
 @RequestMapping("/api/auth/users")
-@CrossOrigin(origins = "*")
 public class UserController {
 
-    @Autowired
-    private UserRepository userRepository;
-
-    @Autowired
-    private BCryptPasswordEncoder passwordEncoder;
-
-    @Autowired
-    private AuditEventPublisher auditEventPublisher;
-
-    private String currentUsername() {
-        Object principal = SecurityContextHolder.getContext()
-                .getAuthentication().getPrincipal();
-        if (principal instanceof org.springframework.security.core.userdetails.UserDetails ud) {
-            return ud.getUsername();
+    /** Vista pública del usuario: nunca incluye la contraseña. */
+    public record UserDTO(Integer id, String username, String email, String role, Boolean enabled) {
+        static UserDTO from(User u) {
+            return new UserDTO(u.getId(), u.getUsername(), u.getEmail(), u.getRole(), u.getEnabled());
         }
-        return principal != null ? principal.toString() : "desconocido";
     }
 
-    // GET - Todos los usuarios
+    private final UserRepository userRepository;
+    private final BCryptPasswordEncoder passwordEncoder;
+    private final AuditEventPublisher auditEventPublisher;
+
+    public UserController(UserRepository userRepository, BCryptPasswordEncoder passwordEncoder,
+                          AuditEventPublisher auditEventPublisher) {
+        this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
+        this.auditEventPublisher = auditEventPublisher;
+    }
+
+    private static void verificarAdminOPropio(Integer id) {
+        UsuarioToken actual = SecurityUtils.usuarioActual();
+        if (!actual.tieneRol(Roles.ADMIN) && !Objects.equals(actual.id(), id)) {
+            throw new AccessDeniedException("Solo puede consultar o modificar su propio usuario");
+        }
+    }
+
+    private User buscar(Integer id) {
+        return userRepository.findById(id).orElseThrow(() -> new Errores.NoEncontrado("Usuario no encontrado: " + id));
+    }
+
     @GetMapping
-    public ResponseEntity<List<User>> getAllUsers() {
-        List<User> users = userRepository.findAll();
-        // No devolver passwords
-        users.forEach(u -> u.setPassword(null));
-        return ResponseEntity.ok(users);
+    public List<UserDTO> getAllUsers() {
+        return userRepository.findAll().stream().map(UserDTO::from).toList();
     }
 
-    // GET - Usuario por ID
     @GetMapping("/{id}")
-    public ResponseEntity<User> getUserById(@PathVariable Integer id) {
-        return userRepository.findById(id)
-                .map(u -> { u.setPassword(null); return ResponseEntity.ok(u); })
-                .orElseThrow(() -> new RuntimeException(
-                        "Usuario no encontrado: " + id));
+    public UserDTO getUserById(@PathVariable Integer id) {
+        verificarAdminOPropio(id);
+        return UserDTO.from(buscar(id));
     }
 
-    // GET - Usuario por username
     @GetMapping("/by-username/{username}")
-    public ResponseEntity<User> getUserByUsername(
-            @PathVariable String username) {
-        return userRepository.findByUsername(username)
-                .map(u -> { u.setPassword(null); return ResponseEntity.ok(u); })
-                .orElseThrow(() -> new RuntimeException(
-                        "Usuario no encontrado: " + username));
+    public UserDTO getUserByUsername(@PathVariable String username) {
+        User u = userRepository.findByUsername(username)
+                .orElseThrow(() -> new Errores.NoEncontrado("Usuario no encontrado: " + username));
+        verificarAdminOPropio(u.getId());
+        return UserDTO.from(u);
     }
 
-    // PUT - Actualizar usuario
     @PutMapping("/{id}")
-    public ResponseEntity<User> updateUser(
-            @PathVariable Integer id,
-            @RequestBody Map<String, String> body) {
-
-        User user = userRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException(
-                        "Usuario no encontrado: " + id));
-
+    @Transactional
+    public UserDTO updateUser(@PathVariable Integer id, @RequestBody Map<String, String> body) {
+        verificarAdminOPropio(id);
+        boolean esAdmin = SecurityUtils.tieneAlgunRol(Roles.ADMIN);
+        User user = buscar(id);
         StringBuilder cambios = new StringBuilder();
 
-        if (body.containsKey("email")) {
-            cambios.append("email -> ").append(body.get("email")).append("; ");
-            user.setEmail(body.get("email"));
+        String email = body.get("email");
+        if (email != null && !email.isBlank() && !email.equalsIgnoreCase(user.getEmail())) {
+            if (!email.matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")) {
+                throw new Errores.ReglaNegocio("Email no válido");
+            }
+            if (userRepository.existsByEmail(email)) {
+                throw new Errores.Conflicto("El email ya está registrado");
+            }
+            user.setEmail(email.trim().toLowerCase());
+            cambios.append("email actualizado; ");
         }
-        if (body.containsKey("role")) {
-            cambios.append("role -> ").append(body.get("role")).append("; ");
-            user.setRole(body.get("role"));
+        String role = body.get("role");
+        if (role != null && !role.isBlank()) {
+            String nuevo = AuthService.normalizarRol(role);
+            if (!nuevo.equals(user.getRole())) {
+                if (!esAdmin) {
+                    throw new AccessDeniedException("Solo un administrador puede cambiar roles");
+                }
+                cambios.append("role -> ").append(nuevo).append("; ");
+                user.setRole(nuevo);
+            }
         }
-        if (body.containsKey("password") &&
-                !body.get("password").isEmpty()) {
+        String password = body.get("password");
+        if (password != null && !password.isEmpty()) {
+            if (password.length() < 6) {
+                throw new Errores.ReglaNegocio("La contraseña debe tener al menos 6 caracteres");
+            }
+            user.setPassword(passwordEncoder.encode(password));
             cambios.append("password actualizada; ");
-            user.setPassword(passwordEncoder.encode(body.get("password")));
         }
 
         User saved = userRepository.save(user);
-        saved.setPassword(null);
-
-        auditEventPublisher.publicar("User", String.valueOf(saved.getId()),
-                "UPDATE", currentUsername(), cambios.toString());
-
-        return ResponseEntity.ok(saved);
+        auditEventPublisher.publicar("User", String.valueOf(saved.getId()), "UPDATE",
+                SecurityUtils.nombreActual(), cambios.toString());
+        return UserDTO.from(saved);
     }
 
-    // DELETE - Eliminar usuario
     @DeleteMapping("/{id}")
     public ResponseEntity<String> deleteUser(@PathVariable Integer id) {
-        User user = userRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException(
-                        "Usuario no encontrado: " + id));
+        if (Objects.equals(SecurityUtils.usuarioActual().id(), id)) {
+            throw new Errores.ReglaNegocio("No puede eliminar su propio usuario");
+        }
+        User user = buscar(id);
         userRepository.delete(user);
-
-        auditEventPublisher.publicar("User", String.valueOf(id),
-                "DELETE", currentUsername(),
+        auditEventPublisher.publicar("User", String.valueOf(id), "DELETE", SecurityUtils.nombreActual(),
                 "Usuario eliminado: " + user.getUsername());
-
         return ResponseEntity.ok("Usuario eliminado correctamente");
     }
 }

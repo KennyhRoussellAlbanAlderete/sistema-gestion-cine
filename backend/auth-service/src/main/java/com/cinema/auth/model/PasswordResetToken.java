@@ -22,6 +22,7 @@ public class PasswordResetToken {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
+    /** Hash SHA-256 de "usuario:código"; el código en claro solo viaja en el correo. */
     @Column(nullable = false, unique = true, length = 64)
     private String token;
 
@@ -36,6 +37,10 @@ public class PasswordResetToken {
 
     @Column(nullable = false)
     private boolean used = false;
+
+    /** Intentos fallidos; al llegar al máximo el código se invalida (evita fuerza bruta). */
+    @Column(nullable = false)
+    private int intentos = 0;
 
     @PrePersist
     public void prePersist() {
