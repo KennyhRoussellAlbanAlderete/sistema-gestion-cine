@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  POM agregador: permite compilar y probar todo el backend con un solo comando
+  (mvn verify) y construye primero el módulo compartido cinema-common.
+  Cada microservicio mantiene su propio parent (spring-boot-starter-parent).
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.cinema</groupId>
+    <artifactId>cinema-backend</artifactId>
+    <version>1.0.0</version>
+    <packaging>pom</packaging>
+    <name>cinema-backend</name>
+
+    <modules>
+        <module>cinema-common</module>
+        <module>eureka-server</module>
+        <module>api-gateway</module>
+        <module>auth-service</module>
+        <module>movie-service</module>
+        <module>showing-service</module>
+        <module>ticket-service</module>
+        <module>snack-service</module>
+        <module>sale-service</module>
+        <module>access-service</module>
+        <module>audit-service</module>
+    </modules>
+</project>

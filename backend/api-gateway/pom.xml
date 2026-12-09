@@ -23,6 +23,11 @@
     </properties>
 
     <dependencies>
+        <!-- Consume el topic token-revocado para invalidar tokens cerrados con logout -->
+        <dependency>
+            <groupId>org.springframework.kafka</groupId>
+            <artifactId>spring-kafka</artifactId>
+        </dependency>
         <!-- Gateway (usa WebFlux reactivo, NO agregar spring-boot-starter-web) -->
         <dependency>
             <groupId>org.springframework.cloud</groupId>
