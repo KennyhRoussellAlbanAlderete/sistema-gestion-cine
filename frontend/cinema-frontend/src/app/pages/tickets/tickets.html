@@ -64,7 +64,7 @@
                 </span>
               </td>
               <td>
-                <button *ngIf="ticket.status === 'ACTIVE'"
+                <button *ngIf="ticket.status === 'ACTIVE' || ticket.status === 'RESERVED'"
                         class="btn btn-warning btn-sm"
                         (click)="cancelTicket(ticket.id)">
                   <i class="ti ti-ban"></i> Cancelar

@@ -85,11 +85,9 @@ export class CheckoutComponent implements OnInit, OnDestroy {
   }
 
   loadOccupiedSeats(showingId: number): void {
-    this.ticketService.getByShowing(showingId).subscribe({
-      next: (tickets) => {
-        this.occupiedSeats = tickets
-          .filter(t => t.status === 'ACTIVE')
-          .map(t => t.seat);
+    this.ticketService.getOccupiedSeats(showingId).subscribe({
+      next: (seats) => {
+        this.occupiedSeats = seats;
         this.loading = false;
         this.cdr.detectChanges();
       },

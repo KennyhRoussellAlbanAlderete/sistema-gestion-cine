@@ -6,6 +6,7 @@ import { SnackService } from '../../core/services/snack.service';
 import { SnackOrder } from '../../models/snack.model';
 import { TicketService } from '../../core/services/ticket.service';
 import { AuthService } from '../../core/services/auth.service';
+import { UserService } from '../../core/services/user.service';
 import { Ticket } from '../../models/ticket.model';
 
 @Component({
@@ -81,6 +82,7 @@ export class MyTicketsComponent implements OnInit {
     private ticketService: TicketService,
     private snackService: SnackService,
     private authService: AuthService,
+    private userService: UserService,
     private cdr: ChangeDetectorRef
   ) {}
 
@@ -90,13 +92,11 @@ export class MyTicketsComponent implements OnInit {
     this.loading = true;
     const userId = this.authService.getUserId();
     if (!userId || userId === 0) {
-      // Fallback: cargar todos y filtrar por username
-      this.ticketService.getAll().subscribe({
-        next: (data: any[]) => {
-          const username = this.authService.getUsername();
-          this.tickets = data.filter((t: any) => t.username === username);
-          this.loading = false;
-          this.cdr.detectChanges();
+      // Sesión iniciada antes de que el login devolviera el id: se resuelve con el propio usuario.
+      this.userService.getByUsername(this.authService.getUsername()).subscribe({
+        next: (user: any) => {
+          this.authService.setUserId(user.id);
+          this.loadTickets();
         },
         error: () => { this.loading = false; this.showAlert('Error al cargar boletos', 'danger'); this.cdr.detectChanges(); }
       });

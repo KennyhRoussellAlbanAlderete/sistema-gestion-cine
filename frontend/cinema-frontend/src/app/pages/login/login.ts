@@ -130,6 +130,7 @@ export class LoginComponent {
 
     this.loading = true;
     this.authService.resetPassword({
+      email: this.forgotEmail,
       code: this.resetCode,
       newPassword: this.newPassword
     }).subscribe({

@@ -23,6 +23,11 @@ export class TicketService {
     `${this.apiUrl}/showing/${showingId}`);
 }
 
+  /** Asientos ocupados de una función (endpoint público, sin datos de otros clientes). */
+  getOccupiedSeats(showingId: number): Observable<string[]> {
+    return this.http.get<string[]>(`${this.apiUrl}/showing/${showingId}/seats`);
+  }
+
   purchase(request: TicketRequest): Observable<Ticket> {
     return this.http.post<Ticket>(this.apiUrl, request);
   }

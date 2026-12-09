@@ -144,13 +144,10 @@ export class TicketsComponent implements OnInit {
   loadOccupiedSeats(showingId: number): void {
     this.ticketService.getByShowing(showingId).subscribe({
       next: (tickets) => {
-        // Un asiento sigue ocupado aunque el boleto ya se haya
-        // validado (USED) — solo se libera si el boleto fue
-        // CANCELLED. Si solo filtráramos por ACTIVE, un asiento
-        // ya validado en Accesos volvería a estar disponible
-        // para la venta, lo cual no tiene sentido de negocio.
+        // Un asiento solo se libera si el boleto fue CANCELLED: los
+        // reservados (pendientes de pago), activos y usados lo ocupan.
         this.occupiedSeats = tickets
-          .filter(t => t.status === 'ACTIVE' || t.status === 'USED')
+          .filter(t => t.status !== 'CANCELLED')
           .map(t => t.seat);
         this.cdr.detectChanges();
       }
@@ -386,7 +383,9 @@ export class TicketsComponent implements OnInit {
   }
 
   getBadgeClass(status: string): string {
-    return status === 'ACTIVE' ? 'badge-success' : 'badge-danger';
+    if (status === 'ACTIVE') return 'badge-success';
+    if (status === 'RESERVED') return 'badge-warning';
+    return 'badge-danger';
   }
 
   showAlert(message: string, type: string): void {

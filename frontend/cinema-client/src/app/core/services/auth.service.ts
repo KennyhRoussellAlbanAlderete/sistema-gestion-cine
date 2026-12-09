@@ -18,6 +18,9 @@ export class AuthService {
         localStorage.setItem('token', response.token);
         localStorage.setItem('username', response.username);
         localStorage.setItem('role', response.role);
+        if (response.userId) {
+          localStorage.setItem('userId', String(response.userId));
+        }
       })
     );
   }
