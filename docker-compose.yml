@@ -1,0 +1,208 @@
+# Sistema de Gestión de Cine — todo el sistema con un solo comando:
+#   docker compose up -d --build
+# Web de clientes: http://localhost:4201   Panel: http://localhost:4200
+# Variables opcionales en .env (ver .env.example).
+
+name: cinesystem
+
+x-backend: &backend
+  restart: on-failure
+  environment: &backend-env
+    TZ: ${TZ:-America/Lima}
+    DB_HOST: mysql
+    DB_USERNAME: root
+    DB_PASSWORD: ${DB_PASSWORD:-root123}
+    EUREKA_URL: http://eureka-server:8761/eureka/
+    KAFKA_BOOTSTRAP: kafka:9092
+    JWT_SECRET: ${JWT_SECRET:-cinema-secret-key-super-segura-2024-desarrollo-servicios-web}
+    INTERNAL_API_KEY: ${INTERNAL_API_KEY:-clave-interna-solo-desarrollo}
+  depends_on: &backend-deps
+    mysql: { condition: service_healthy }
+    kafka: { condition: service_healthy }
+    eureka-server: { condition: service_healthy }
+
+# El puerto abierto indica que Spring terminó de arrancar (Hibernate ya creó las tablas).
+x-healthcheck: &healthcheck
+  interval: 5s
+  timeout: 3s
+  retries: 60
+  start_period: 20s
+
+services:
+  # ── Infraestructura ─────────────────────────────────────────
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-root123}
+      TZ: ${TZ:-America/Lima}
+    ports: ["3307:3306"]
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./database/docker/00-bases-de-datos.sql:/docker-entrypoint-initdb.d/00-bases-de-datos.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      <<: *healthcheck
+
+  kafka:
+    image: apache/kafka:3.9.0
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_NUM_PARTITIONS: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+      KAFKA_HEAP_OPTS: -Xmx384m -Xms128m
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 > /dev/null 2>&1"]
+      <<: *healthcheck
+
+  # Construye la imagen única del backend; los demás servicios la reutilizan.
+  eureka-server:
+    build: { context: ./backend }
+    image: cinesystem/backend
+    restart: on-failure
+    environment:
+      TZ: ${TZ:-America/Lima}
+      SERVICE: eureka-server
+    ports: ["8761:8761"]
+    healthcheck:
+      test: ["CMD", "bash", "-c", "</dev/tcp/127.0.0.1/8761"]
+      <<: *healthcheck
+
+  # ── Microservicios ──────────────────────────────────────────
+  auth-service:
+    <<: *backend
+    image: cinesystem/backend
+    pull_policy: never
+    environment:
+      <<: *backend-env
+      SERVICE: auth-service
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+    healthcheck: { test: ["CMD", "bash", "-c", "</dev/tcp/127.0.0.1/8081"], <<: *healthcheck }
+
+  movie-service:
+    <<: *backend
+    image: cinesystem/backend
+    pull_policy: never
+    environment:
+      <<: *backend-env
+      SERVICE: movie-service
+    healthcheck: { test: ["CMD", "bash", "-c", "</dev/tcp/127.0.0.1/8082"], <<: *healthcheck }
+
+  showing-service:
+    <<: *backend
+    image: cinesystem/backend
+    pull_policy: never
+    environment:
+      <<: *backend-env
+      SERVICE: showing-service
+    healthcheck: { test: ["CMD", "bash", "-c", "</dev/tcp/127.0.0.1/8083"], <<: *healthcheck }
+
+  ticket-service:
+    <<: *backend
+    image: cinesystem/backend
+    pull_policy: never
+    environment:
+      <<: *backend-env
+      SERVICE: ticket-service
+    healthcheck: { test: ["CMD", "bash", "-c", "</dev/tcp/127.0.0.1/8084"], <<: *healthcheck }
+
+  snack-service:
+    <<: *backend
+    image: cinesystem/backend
+    pull_policy: never
+    environment:
+      <<: *backend-env
+      SERVICE: snack-service
+    healthcheck: { test: ["CMD", "bash", "-c", "</dev/tcp/127.0.0.1/8085"], <<: *healthcheck }
+
+  sale-service:
+    <<: *backend
+    image: cinesystem/backend
+    pull_policy: never
+    environment:
+      <<: *backend-env
+      SERVICE: sale-service
+    healthcheck: { test: ["CMD", "bash", "-c", "</dev/tcp/127.0.0.1/8086"], <<: *healthcheck }
+
+  access-service:
+    <<: *backend
+    image: cinesystem/backend
+    pull_policy: never
+    environment:
+      <<: *backend-env
+      SERVICE: access-service
+    healthcheck: { test: ["CMD", "bash", "-c", "</dev/tcp/127.0.0.1/8087"], <<: *healthcheck }
+
+  audit-service:
+    <<: *backend
+    image: cinesystem/backend
+    pull_policy: never
+    environment:
+      <<: *backend-env
+      SERVICE: audit-service
+    healthcheck: { test: ["CMD", "bash", "-c", "</dev/tcp/127.0.0.1/8088"], <<: *healthcheck }
+
+  api-gateway:
+    <<: *backend
+    image: cinesystem/backend
+    pull_policy: never
+    depends_on:
+      kafka: { condition: service_healthy }
+      eureka-server: { condition: service_healthy }
+    environment:
+      <<: *backend-env
+      SERVICE: api-gateway
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:4200,http://localhost:4201}
+    ports: ["8080:8080"]
+    healthcheck: { test: ["CMD", "bash", "-c", "</dev/tcp/127.0.0.1/8080"], <<: *healthcheck }
+
+  # Carga única: procedimientos almacenados y datos de demostración
+  datos-demo:
+    image: mysql:8.4
+    restart: "no"
+    entrypoint: ["sh", "/cargar-datos.sh"]
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-root123}
+      DB_HOST: mysql
+    volumes:
+      - ./database/docker/cargar-datos.sh:/cargar-datos.sh:ro
+      - ./database/docker/datos-demo.sql:/demo/datos-demo.sql:ro
+      - ./database/sale-service/procedures.sql:/procedimientos/sale.sql:ro
+      - ./database/showing-service/procedures.sql:/procedimientos/showing.sql:ro
+      - ./database/snack-service/procedures.sql:/procedimientos/snack.sql:ro
+      - ./database/access-service/procedures.sql:/procedimientos/access.sql:ro
+    depends_on:
+      auth-service: { condition: service_healthy }
+      movie-service: { condition: service_healthy }
+      showing-service: { condition: service_healthy }
+      snack-service: { condition: service_healthy }
+      sale-service: { condition: service_healthy }
+      access-service: { condition: service_healthy }
+
+  # ── Frontends (nginx sirve la app y reenvía /api al gateway) ─
+  web-clientes:
+    build: { context: ./frontend, args: { APP: cinema-client } }
+    image: cinesystem/web-clientes
+    restart: on-failure
+    ports: ["4201:80"]
+    depends_on: [api-gateway]
+
+  panel-admin:
+    build: { context: ./frontend, args: { APP: cinema-frontend } }
+    image: cinesystem/panel-admin
+    restart: on-failure
+    ports: ["4200:80"]
+    depends_on: [api-gateway]
+
+volumes:
+  mysql-data:

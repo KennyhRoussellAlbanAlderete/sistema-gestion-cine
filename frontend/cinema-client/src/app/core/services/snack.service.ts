@@ -3,11 +3,12 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { SnackProduct, SnackOrder,
          SnackOrderRequest } from '../../models/snack.model';
+import { API_URL } from '../api';
 
 @Injectable({ providedIn: 'root' })
 export class SnackService {
 
-  private apiUrl = 'http://localhost:8080/api';
+  private apiUrl = API_URL;
 
   constructor(private http: HttpClient) {}
 

@@ -2,11 +2,12 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Movie } from '../../models/movie.model';
+import { API_URL } from '../api';
 
 @Injectable({ providedIn: 'root' })
 export class MovieService {
 
-  private apiUrl = 'http://localhost:8080/api/movies';
+  private apiUrl = `${API_URL}/movies`;
 
   constructor(private http: HttpClient) {}
 

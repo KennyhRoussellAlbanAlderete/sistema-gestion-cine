@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { API_URL } from '../api';
 
 export interface SaleTicketDetail {
   ticketId: number;
@@ -50,7 +51,7 @@ export interface SaleRequest {
 @Injectable({ providedIn: 'root' })
 export class SaleService {
 
-  private apiUrl = 'http://localhost:8080/api/sales';
+  private apiUrl = `${API_URL}/sales`;
 
   constructor(private http: HttpClient) {}
 

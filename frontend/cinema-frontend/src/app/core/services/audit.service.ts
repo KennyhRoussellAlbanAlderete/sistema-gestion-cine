@@ -2,13 +2,14 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { AuditLog } from '../../models/audit.model';
+import { API_URL } from '../api';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AuditService {
 
-  private apiUrl = 'http://localhost:8080/api/audit';
+  private apiUrl = `${API_URL}/audit`;
 
   constructor(private http: HttpClient) {}
 

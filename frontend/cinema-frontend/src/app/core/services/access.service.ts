@@ -2,13 +2,14 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { AccessLog, AccessRequest } from '../../models/access.model';
+import { API_URL } from '../api';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AccessService {
 
-  private apiUrl = 'http://localhost:8080/api/access';
+  private apiUrl = `${API_URL}/access`;
 
   constructor(private http: HttpClient) {}
 

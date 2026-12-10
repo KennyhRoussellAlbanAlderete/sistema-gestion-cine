@@ -31,7 +31,7 @@ public class SecurityConfig {
                 .requestMatchers("/api/snacks", "/api/snacks/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.GET, "/api/snack-orders").hasAnyRole("ADMIN", "CASHIER")
                 .requestMatchers(HttpMethod.POST, "/api/snack-orders").hasAnyRole("CLIENT", "CASHIER", "ADMIN")
-                .requestMatchers(HttpMethod.PUT, "/api/snack-orders/*/confirm").hasAnyRole("INTERNAL", "ADMIN", "CASHIER")
+                .requestMatchers(HttpMethod.PUT, "/api/snack-orders/*/confirm").hasRole("INTERNAL")
                 .requestMatchers(HttpMethod.DELETE, "/api/snack-orders/**").hasRole("ADMIN")
                 .anyRequest().authenticated()
             )

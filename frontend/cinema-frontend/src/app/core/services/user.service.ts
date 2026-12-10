@@ -2,14 +2,15 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { User, RegisterRequest } from '../../models/user.model';
+import { API_URL } from '../api';
 
 @Injectable({
   providedIn: 'root'
 })
 export class UserService {
 
-  private apiUrl  = 'http://localhost:8080/api/auth/users';
-  private authUrl = 'http://localhost:8080/api/auth';
+  private apiUrl  = `${API_URL}/auth/users`;
+  private authUrl = `${API_URL}/auth`;
 
   constructor(private http: HttpClient) {}
 
