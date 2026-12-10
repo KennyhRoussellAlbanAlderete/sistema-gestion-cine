@@ -254,7 +254,7 @@ export class SnacksComponent implements OnInit {
         this.loadOrders();
         this.loadProducts();
       },
-      error: () => this.showAlert('Error al cancelar orden', 'danger')
+      error: (err) => this.showAlert(err?.error?.message || 'Error al cancelar orden', 'danger')
     });
   }
 

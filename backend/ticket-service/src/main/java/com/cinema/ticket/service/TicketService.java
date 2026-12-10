@@ -161,8 +161,12 @@ public class TicketService {
         if (USED.equals(ticket.getStatus())) {
             throw new Errores.Conflicto("No se puede cancelar un boleto ya utilizado");
         }
-        if (ACTIVE.equals(ticket.getStatus()) && !SecurityUtils.esPersonal() && !SecurityUtils.esInterno()) {
-            throw new Errores.Conflicto("Los boletos pagados solo se anulan en boletería");
+        // Un boleto pagado forma parte de una venta: se anula anulando la venta (sale-service),
+        // para que el total cobrado y los boletos nunca queden desalineados.
+        if (ACTIVE.equals(ticket.getStatus()) && !SecurityUtils.esInterno()) {
+            throw new Errores.Conflicto(SecurityUtils.esPersonal()
+                    ? "El boleto está pagado: anula la venta desde Ventas"
+                    : "Los boletos pagados solo se anulan en boletería");
         }
 
         Ticket saved = cancelar(ticket);

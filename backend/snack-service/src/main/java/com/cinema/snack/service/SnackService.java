@@ -208,8 +208,11 @@ public class SnackService {
         if (CANCELLED.equals(order.getStatus())) {
             throw new Errores.Conflicto("La orden ya está cancelada");
         }
-        if (CONFIRMED.equals(order.getStatus()) && !SecurityUtils.esPersonal() && !SecurityUtils.esInterno()) {
-            throw new Errores.Conflicto("Los pedidos pagados solo se anulan en caja");
+        // Igual que los boletos: un pedido pagado se anula anulando su venta.
+        if (CONFIRMED.equals(order.getStatus()) && !SecurityUtils.esInterno()) {
+            throw new Errores.Conflicto(SecurityUtils.esPersonal()
+                    ? "El pedido está pagado: anula la venta desde Ventas"
+                    : "Los pedidos pagados solo se anulan en caja");
         }
         return cancelar(order, SecurityUtils.nombreActual());
     }

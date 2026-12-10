@@ -123,7 +123,7 @@
               </td>
               <td>{{ order.createdAt | date:'dd/MM/yyyy HH:mm' }}</td>
               <td>
-                <button *ngIf="order.status !== 'CANCELLED'"class="btn btn-warning btn-sm"(click)="cancelOrder(order.id)">
+                <button *ngIf="order.status === 'PENDING'" class="btn btn-warning btn-sm" (click)="cancelOrder(order.id)">
                 <i class="ti ti-ban"></i> Cancelar
                 </button>
               </td>

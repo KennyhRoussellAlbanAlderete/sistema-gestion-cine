@@ -2,6 +2,7 @@ import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 import { SidebarComponent } from '../../shared/sidebar/sidebar';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterModule } from '@angular/router';
 import { TicketService } from '../../core/services/ticket.service';
 import { ShowingService } from '../../core/services/showing.service';
 import { UserService } from '../../core/services/user.service';
@@ -18,7 +19,7 @@ import { FechaPipe, HoraPipe, EstadoPipe } from '../../shared/pipes/formato';
 @Component({
   selector: 'app-tickets',
   standalone: true,
-  imports: [PaginadorComponent, FechaPipe, HoraPipe, EstadoPipe, CommonModule, SidebarComponent, FormsModule],
+  imports: [RouterModule, PaginadorComponent, FechaPipe, HoraPipe, EstadoPipe, CommonModule, SidebarComponent, FormsModule],
   templateUrl: './tickets.html',
   styleUrl: './tickets.css'
 })
@@ -382,8 +383,8 @@ export class TicketsComponent implements OnInit {
 
   cancelTicket(id: number): void {
     this.openConfirm(
-      'Cancelar boleto',
-      '¿Seguro que deseas cancelar este boleto? El asiento quedará disponible nuevamente.',
+      'Liberar reserva',
+      'La reserva aún no se ha pagado. ¿Liberar el asiento para que otro cliente pueda comprarlo?',
       () => this._doCancelTicket(id),
       'ti-ban'
     );
@@ -394,7 +395,7 @@ export class TicketsComponent implements OnInit {
         this.showAlert('Boleto cancelado correctamente', 'success');
         this.loadTickets();
       },
-      error: () => this.showAlert('Error al cancelar boleto', 'danger')
+      error: (err) => this.showAlert(err?.error?.message || 'Error al cancelar boleto', 'danger')
     });
   }
 

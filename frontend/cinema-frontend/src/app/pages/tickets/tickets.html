@@ -79,11 +79,15 @@
               </td>
               <td>
                 <div class="row-actions">
-                  <button *ngIf="ticket.status === 'ACTIVE' || ticket.status === 'RESERVED'"
+                  <button *ngIf="ticket.status === 'RESERVED'"
                           class="btn btn-warning btn-sm"
                           (click)="cancelTicket(ticket.id)">
-                    <i class="ti ti-ban"></i> Cancelar
+                    <i class="ti ti-ban"></i> Liberar
                   </button>
+                  <a *ngIf="ticket.status === 'ACTIVE'" routerLink="/sales" class="row-hint"
+                     title="Los boletos pagados se anulan anulando su venta">
+                    Anular en Ventas
+                  </a>
                   <button class="btn-icon-danger" *ngIf="esAdmin"
                           (click)="deleteTicket(ticket.id)"
                           title="Eliminar registro" aria-label="Eliminar registro">

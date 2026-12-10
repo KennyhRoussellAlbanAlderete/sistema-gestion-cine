@@ -133,6 +133,21 @@ class TicketServiceTest {
     }
 
     @Test
+    void cajeroTampocoAnulaUnBoletoPagadoFueraDeSuVenta() {
+        SesionDePrueba.como(2, "cajero1", "CASHIER");
+        when(repo.findById(1)).thenReturn(Optional.of(boleto("ACTIVE", 7)));
+        assertThrows(Errores.Conflicto.class, () -> service.cancelTicket(1));
+    }
+
+    @Test
+    void laAnulacionDeUnaVentaSiCancelaSusBoletosPagados() {
+        SesionDePrueba.como(2, "cajero1", "CASHIER", true);
+        when(repo.findById(1)).thenReturn(Optional.of(boleto("ACTIVE", 7)));
+        when(repo.save(any())).thenAnswer(i -> i.getArgument(0));
+        assertEquals("CANCELLED", service.cancelTicket(1).getStatus());
+    }
+
+    @Test
     void clienteNoPuedeCancelarBoletosAjenos() {
         when(repo.findById(1)).thenReturn(Optional.of(boleto("RESERVED", 8)));
         assertThrows(AccessDeniedException.class, () -> service.cancelTicket(1));

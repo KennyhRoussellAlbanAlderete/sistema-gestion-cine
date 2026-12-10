@@ -281,7 +281,7 @@ export class SalesComponent implements OnInit {
         this.showAlert('Venta cancelada correctamente', 'success');
         this.loadSales();
       },
-      error: () => this.showAlert('Error al cancelar venta', 'danger')
+      error: (err) => this.showAlert(err?.error?.message || 'Error al cancelar venta', 'danger')
     });
   }
 

@@ -1116,3 +1116,5 @@ tbody td.td-wrap { white-space: normal; min-width: 180px; }
 }
 .btn-icon-danger:hover { color: var(--primary); border-color: rgba(227,0,27,0.4); background: rgba(227,0,27,0.08); }
 .form-hint { display: block; margin-top: 6px; font-size: 0.75rem; color: var(--text-muted); }
+.row-hint { font-size: 0.75rem; color: var(--text-muted); text-decoration: underline dotted; }
+.row-hint:hover { color: var(--white); }

@@ -129,6 +129,13 @@ class SnackServiceTest {
     }
 
     @Test
+    void cajeroTampocoAnulaUnPedidoPagadoFueraDeSuVenta() {
+        SesionDePrueba.como(2, "cajero1", "CASHIER");
+        when(pedidos.findById(5)).thenReturn(Optional.of(pedido("CONFIRMED", 7)));
+        assertThrows(Errores.Conflicto.class, () -> service.cancelOrder(5));
+    }
+
+    @Test
     void soloSeConfirmaUnPedidoPendiente() {
         when(pedidos.findById(5)).thenReturn(Optional.of(pedido("CANCELLED", 7)));
         assertThrows(Errores.Conflicto.class, () -> service.confirmOrder(5));
