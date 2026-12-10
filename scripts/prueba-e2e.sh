@@ -63,12 +63,16 @@ login cliente2; CLIENTE2=$(jq -r .token <<<"$CUERPO"); CLIENTE2_ID=$(jq -r .user
 
 paso "2. Compra de un boleto (cliente)"
 HOY=$(date +%F); AHORA=$(date +%H:%M:%S)
-llamar GET /showings
-FUNCION=$(jq -c --arg hoy "$HOY" --arg ahora "$AHORA" \
-  '[.[] | select(.status=="SCHEDULED" and .showDate==$hoy and .showTime>$ahora)] | sort_by(.showTime) | last' <<<"$CUERPO")
-ES_HOY=1
-if [ "$FUNCION" = null ]; then
-  ES_HOY=0
+# El admin programa una función para hoy a las 23:59 (prueba también la creación desde el panel)
+# y así la validación en la puerta se puede probar a cualquier hora del día.
+ES_HOY=0
+if [[ "$AHORA" < "23:55:00" ]]; then
+  llamar POST /showings "$ADMIN" "{\"movieId\":1,\"movieTitle\":\"Horizonte Rojo\",\"room\":\"Sala E2E\",\"showDate\":\"$HOY\",\"showTime\":\"23:59:00\",\"capacity\":80,\"availableSeats\":80,\"price\":18.50,\"status\":\"SCHEDULED\"}"
+  esperar_estado "El admin programa una función para hoy" 200
+  [ "$ESTADO" = 200 ] && { FUNCION=$CUERPO; ES_HOY=1; }
+fi
+if [ "$ES_HOY" = 0 ]; then
+  llamar GET /showings
   FUNCION=$(jq -c --arg hoy "$HOY" '[.[] | select(.status=="SCHEDULED" and .showDate>$hoy)] | sort_by(.showDate, .showTime) | first' <<<"$CUERPO")
 fi
 FID=$(jq -r .id <<<"$FUNCION"); PRECIO=$(jq -r .price <<<"$FUNCION"); LIBRES=$(jq -r .availableSeats <<<"$FUNCION")

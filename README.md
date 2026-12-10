@@ -8,14 +8,16 @@ clientes y panel administrativo.
 ## Arquitectura
 
 ```
-cinema-client (Angular) ─┐                         ┌─► auth-service      (usuarios, JWT, recuperación)
-                         ├─► api-gateway :8080 ────┼─► movie-service     (cartelera)
-cinema-frontend (Angular)┘   · CORS                ├─► showing-service   (funciones y asientos)
-                             · circuit breaker     ├─► ticket-service    (boletos)
-                             · tokens revocados    ├─► snack-service     (dulcería)
-                                                   ├─► sale-service      (ventas y reportes)
-            eureka-server :8761 (descubrimiento)   ├─► access-service    (control de acceso)
-                                                   └─► audit-service     (auditoría)
+web de clientes  (Angular + nginx) ─┐               ┌─► auth-service      (usuarios, JWT, recuperación)
+                                    ├─► api-gateway ┼─► movie-service     (cartelera)
+panel admin      (Angular + nginx) ─┘   :8080       ├─► showing-service   (funciones y asientos)
+                                        · circuit   ├─► ticket-service    (boletos)
+                                          breaker   ├─► snack-service     (dulcería)
+                                        · tokens    │
+                                          revocados │
+                                                    ├─► sale-service      (ventas y reportes)
+            eureka-server :8761 (descubrimiento)    ├─► access-service    (control de acceso)
+                                                    └─► audit-service     (auditoría)
 
 Kafka:  auditoria-eventos  (todos → audit-service)
         venta-completada   (sale → ticket)
@@ -48,6 +50,9 @@ estaba copiado en cada servicio: validación del JWT, roles, comunicación inter
 5. **Acceso:** el portero valida el boleto. Solo entra si está pagado y es de la función del día, y queda
    marcado como `USED` para que no se reutilice.
 6. **Anulación:** anular una venta cancela sus boletos (libera los asientos) y devuelve el stock de dulcería.
+   Lo pagado solo se anula anulando su venta, y no después de que empezó la función.
+7. **Integridad:** una función con boletos vendidos no cambia de película, sala, fecha ni hora, ni se
+   cancela o elimina; una película con funciones no se elimina (se desactiva).
 
 ## Seguridad
 
@@ -65,30 +70,59 @@ estaba copiado en cada servicio: validación del JWT, roles, comunicación inter
 
 ## Cómo ejecutarlo
 
-**Requisitos:** Java 21, Maven, Node 22, MySQL 8 y Apache Kafka 3.x (modo KRaft).
+### Con Docker (recomendado)
+
+Solo necesita **Docker Desktop** (o Docker Engine con Compose v2).
 
 ```bash
-# 1. Kafka (en la carpeta de Kafka)
-bin/kafka-storage.sh random-uuid
-bin/kafka-storage.sh format -t <uuid> -c config/kraft/server.properties
-bin/kafka-server-start.sh config/kraft/server.properties
-
-# 2. Backend: compilar todo (incluye cinema-common) y levantar en este orden
-cd backend
-mvn install -DskipTests
-#   eureka-server → servicios → api-gateway   (mvn spring-boot:run en cada carpeta, o desde el IDE)
-
-# 3. Frontends
-cd frontend/cinema-frontend && npm install && npm start            # panel administrativo (4200)
-cd frontend/cinema-client   && npm install && npx ng serve --port 4201   # portal de clientes
+git clone https://github.com/KennyhRoussellAlbanAlderete/sistema-gestion-cine.git
+cd sistema-gestion-cine
+docker compose up -d --build
 ```
 
-Los valores por defecto sirven para desarrollo local (MySQL `root`/`root123`). En cualquier otro
-entorno, defina las variables de `.env.example`. La recuperación de contraseña por correo necesita
-`MAIL_USERNAME` y `MAIL_PASSWORD` (contraseña de aplicación de Gmail).
+La primera vez tarda unos minutos (compila el backend y los frontends). Cuando termine:
 
-**Datos de prueba:** `database/test-data` (ver su README). Si ya tenía una base de la versión anterior,
-ejecute una vez `database/ticket-service/migracion-bloqueo-asientos.sql`.
+| Qué | Dirección |
+|-----|-----------|
+| Web de clientes | http://localhost:4201 |
+| Panel administrativo | http://localhost:4200 |
+| API Gateway | http://localhost:8080 |
+| Eureka (servicios registrados) | http://localhost:8761 |
+| MySQL | `localhost:3307` (usuario `root`, clave `root123`) |
+
+Se cargan datos de demostración: 6 películas, funciones para los próximos 7 días y productos de dulcería.
+La contraseña de todos los usuarios es **`cinema123`**:
+
+| Usuario | Rol | Dónde entrar |
+|---------|-----|--------------|
+| `cliente1`, `cliente2` | Cliente | Web de clientes |
+| `admin` | Administrador | Panel |
+| `cajero1`, `cajero2` | Cajero | Panel |
+| `portero1` | Portero | Panel (control de acceso) |
+
+```bash
+docker compose ps          # estado de cada contenedor
+docker compose logs -f sale-service
+docker compose down        # apagar (los datos quedan en el volumen)
+docker compose down -v     # apagar y borrar la base de datos
+```
+
+Para cambiar claves o habilitar el correo de recuperación, copie `.env.example` como `.env` y edítelo
+antes de levantar.
+
+### Para desarrollar
+
+**Requisitos:** Java 21, Maven, Node 22. La infraestructura puede seguir en Docker:
+
+```bash
+docker compose up -d mysql kafka eureka-server     # MySQL en el puerto 3307
+cd backend && mvn install -DskipTests
+#   cada servicio: mvn spring-boot:run (con DB_HOST=localhost y el puerto 3307 en la URL, o un MySQL local)
+cd frontend/cinema-frontend && npm install && npm start                  # panel en :4200
+cd frontend/cinema-client   && npm install && npx ng serve --port 4201  # web en :4201
+```
+
+Los frontends llaman a `/api` y `ng serve` lo reenvía al gateway (`proxy.conf.json`); en Docker lo hace nginx.
 
 ## Pruebas
 
@@ -96,10 +130,22 @@ ejecute una vez `database/ticket-service/migracion-bloqueo-asientos.sql`.
 cd backend && mvn verify
 ```
 
-Pruebas unitarias de las reglas de negocio y de seguridad: doble venta de asientos, compensación de
-ventas fallidas, stock transaccional, expiración de reservas, control de acceso por fecha y pago,
-roles en el registro, bloqueo del código de recuperación, validación del JWT y tokens revocados en el
-Gateway. GitHub Actions compila los 11 módulos y ambos frontends en cada push.
+**Unitarias:** reglas de negocio y de seguridad: doble venta de asientos, compensación de ventas
+fallidas, stock transaccional, expiración de reservas, control de acceso por fecha y pago, anulaciones,
+roles en el registro, bloqueo del código de recuperación, validación del JWT y tokens revocados.
+
+**De punta a punta** (con el sistema levantado en Docker):
+
+```bash
+./scripts/prueba-e2e.sh
+```
+
+Recorre el flujo real a través de nginx, gateway, microservicios, MySQL y Kafka: compra, intento de doble
+reserva, pago, entrada a la sala, dulcería, venta en boletería y anulación, permisos, auditoría por Kafka,
+reportes con procedimientos almacenados y cierre de sesión.
+
+GitHub Actions corre ambas en cada push: compila los 11 módulos, construye los dos frontends, levanta el
+sistema completo con Docker Compose y ejecuta la prueba de punta a punta.
 
 ## Estructura
 
@@ -113,6 +159,9 @@ frontend/
   cinema-frontend/   panel administrativo (admin, cajero, portero)
   cinema-client/     portal de clientes
 database/            procedimientos almacenados, migraciones y datos de prueba
+  docker/            creación de bases y datos de demostración para Docker
+scripts/             prueba de punta a punta
+docker-compose.yml   el sistema completo
 ```
 
 ## Autor
