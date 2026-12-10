@@ -166,12 +166,12 @@
                 </td>
                 <td>
                   <div class="row-actions">
-                    <button class="btn btn-outline btn-sm" (click)="editarProgramacion(p)">
-                      <i class="ti ti-edit"></i> Editar
+                    <button class="btn btn-outline btn-sm solo-icono" (click)="editarProgramacion(p)" title="Editar" aria-label="Editar">
+                      <i class="ti ti-edit"></i>
                     </button>
-                    <button class="btn btn-outline btn-sm" (click)="alternarActiva(p)">
+                    <button class="btn btn-outline btn-sm solo-icono" (click)="alternarActiva(p)"
+                            [title]="p.activa ? 'Pausar' : 'Activar'" [attr.aria-label]="p.activa ? 'Pausar' : 'Activar'">
                       <i class="ti" [ngClass]="p.activa ? 'ti-player-pause' : 'ti-player-play'"></i>
-                      {{ p.activa ? 'Pausar' : 'Activar' }}
                     </button>
                     <button class="btn-icon-danger" (click)="eliminarProgramacion(p)" title="Eliminar" aria-label="Eliminar">
                       <i class="ti ti-trash"></i>

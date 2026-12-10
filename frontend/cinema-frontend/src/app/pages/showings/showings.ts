@@ -9,6 +9,9 @@ import { Movie } from '../../models/movie.model';
 import { FechaPipe, HoraPipe, EstadoPipe } from '../../shared/pipes/formato';
 import { TablaPaginada, PaginadorComponent } from '../../shared/tabla/tabla';
 
+const fecha = new FechaPipe();
+const hora = new HoraPipe();
+
 const SALAS = ['Sala 1', 'Sala 2', 'Sala 3', 'Sala 4', 'Sala VIP'];
 
 @Component({
@@ -200,11 +203,11 @@ export class ShowingsComponent implements OnInit {
   cancelShowing(s: Showing): void {
     const n = this.vendidos(s);
     const detalle = n > 0
-      ? `Se dejará de vender y se anularán automáticamente las compras de sus ${n} boleto(s), con dulcería incluida. Los clientes verán "Función cancelada" en sus boletos.`
-      : 'Se dejará de vender. Todavía no tiene boletos vendidos.';
+      ? `se dejará de vender y se anularán automáticamente las compras de sus ${n} boleto(s), con dulcería incluida. Los clientes verán "Función cancelada" en sus boletos.`
+      : 'se dejará de vender. Todavía no tiene boletos vendidos.';
     this.openConfirm(
       `Cancelar ${s.movieTitle}`,
-      `${s.room}, ${s.showDate} a las ${String(s.showTime).slice(0, 5)}. ${detalle}`,
+      `Para la función de ${s.room} del ${fecha.transform(s.showDate)} a las ${hora.transform(s.showTime)} ${detalle}`,
       () => this.showingService.cancel(s.id).subscribe({
         next: () => {
           this.showAlert(n > 0
@@ -222,7 +225,7 @@ export class ShowingsComponent implements OnInit {
   deleteShowing(s: Showing): void {
     this.openConfirm(
       'Eliminar función',
-      `Se borrará ${s.movieTitle} (${s.room}, ${s.showDate}). Solo se pueden eliminar funciones sin boletos vendidos.`,
+      `Se borrará ${s.movieTitle} (${s.room}, ${fecha.transform(s.showDate)}). Solo se pueden eliminar funciones sin boletos vendidos.`,
       () => this.showingService.delete(s.id).subscribe({
         next: () => {
           this.showAlert('Función eliminada', 'success');
@@ -316,7 +319,7 @@ export class ShowingsComponent implements OnInit {
   eliminarProgramacion(p: Programacion): void {
     this.openConfirm(
       'Eliminar programación',
-      `${p.movieTitle}, ${p.room} a las ${String(p.showTime).slice(0, 5)}. Las funciones ya generadas se mantienen.`,
+      `${p.movieTitle}, ${p.room} a las ${hora.transform(p.showTime)} Las funciones ya generadas se mantienen.`,
       () => this.showingService.deleteProgramacion(p.id!).subscribe({
         next: () => {
           this.showAlert('Programación eliminada', 'success');
