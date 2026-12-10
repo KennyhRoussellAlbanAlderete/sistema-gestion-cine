@@ -92,6 +92,7 @@ class SaleServiceTest {
     void siFallaLaActivacionSeRevierteLoYaActivado() {
         when(tickets.getTicket(1)).thenReturn(boleto("RESERVED", 7, "10"));
         when(tickets.getTicket(2)).thenReturn(boleto("RESERVED", 7, "10"));
+        when(tickets.activate(1)).thenReturn(boleto("ACTIVE", 7, "10"));
         when(tickets.activate(2)).thenThrow(new IllegalStateException("ticket-service caído"));
 
         assertThrows(IllegalStateException.class, () -> service.createSale(null, null, List.of(1, 2), null));
