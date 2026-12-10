@@ -1,84 +1,94 @@
-.movie-hero { display:flex; gap:30px; margin-bottom:40px; align-items:flex-start; }
+.detalle { max-width: 1100px; margin: 0 auto; padding: 40px 40px 72px; }
 
-.movie-poster-detail { width:220px; height:320px; border-radius:10px; flex-shrink:0; font-size:6rem; border:1px solid var(--gray3); overflow:hidden; }
-
-.poster-img { width:100%; height:100%; object-fit:cover; }
-
-.movie-info-detail { flex:1; }
-
-.genre-wrap { margin-bottom:12px; }
-
-.movie-title-detail { font-size:2rem; font-weight:700; margin-bottom:12px; }
-
-.movie-meta { display:flex; gap:20px; color:var(--text-muted); font-size:0.88rem; margin-bottom:16px; }
-
-.movie-desc { color:var(--text-muted); line-height:1.7; max-width:600px; }
-
-.btn-buy { margin-top:10px; }
-
-/* ── Responsive ── */
-@media (max-width: 600px) {
-  .movie-hero { flex-direction: column; gap: 16px; margin-bottom: 24px; }
-  .movie-poster-detail { width: 100%; height: 200px; font-size: 4rem; }
-  .movie-meta { flex-wrap: wrap; gap: 12px; }
-}
-
-/* ── Funciones agrupadas por día ── */
-.dia-block { margin-bottom: 18px; }
-.dia-titulo {
-  font-size: 1rem;
-  font-weight: 600;
-  text-transform: capitalize;
-  margin-bottom: 12px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.dia-etiqueta {
-  background: var(--primary);
-  color: white;
-  font-size: 0.72rem;
-  font-weight: 700;
-  padding: 3px 10px;
-  border-radius: 20px;
+.ficha { display: grid; grid-template-columns: 240px 1fr; gap: 44px; align-items: end; }
+.ficha-poster { box-shadow: 0 30px 60px -20px rgba(0,0,0,0.8); border-radius: 6px; }
+.ficha-info { min-width: 0; }
+.volver { display: inline-flex; align-items: center; gap: 6px; color: var(--texto-2); font-size: 0.88rem; margin-bottom: 18px; }
+.volver:hover { color: var(--texto); }
+.ficha-titulo {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(2.8rem, 6vw, 5rem);
+  line-height: 0.9;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
+  text-wrap: balance;
 }
-.sala-row {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  padding: 14px 18px;
-  background: var(--gray2);
-  border: 1px solid var(--gray3);
-  border-radius: 10px;
-  margin-bottom: 10px;
-}
-.sala-info { display: flex; flex-direction: column; gap: 2px; min-width: 120px; }
-.sala-nombre { font-weight: 600; display: flex; align-items: center; gap: 6px; }
-.sala-precio { color: var(--text-muted); font-size: 0.82rem; }
-.horarios { display: flex; flex-wrap: wrap; gap: 10px; }
-.horario-chip {
+.ficha-meta { display: flex; gap: 18px; margin-top: 14px; color: var(--texto-2); }
+.ficha-sinopsis { margin-top: 18px; max-width: 60ch; color: var(--texto-2); line-height: 1.65; }
+
+.funciones { margin-top: 56px; border-top: 1px solid var(--borde); padding-top: 32px; }
+.funciones-titulo { font-family: var(--font-display); font-size: 2.2rem; font-weight: 800; line-height: 1; margin-bottom: 22px; }
+
+/* Tira de fechas: como la marquesina de la boletería */
+.tira-dias { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 24px; scrollbar-width: thin; }
+.tira-dia {
+  flex: 0 0 auto;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
-  min-width: 96px;
-  padding: 8px 14px;
-  background: transparent;
-  border: 1px solid var(--gray4);
+  min-width: 72px;
+  padding: 10px 12px;
+  background: var(--butaca);
+  border: 1px solid var(--borde);
   border-radius: 8px;
-  color: var(--white);
+  color: var(--texto-2);
   cursor: pointer;
-  transition: all 0.15s;
-  font-family: inherit;
 }
-.horario-chip:hover { border-color: var(--primary); background: rgba(227,0,27,0.12); }
-.horario-hora { font-weight: 700; font-size: 0.95rem; }
-.horario-asientos { font-size: 0.7rem; color: var(--text-muted); }
-.horario-asientos.pocos { color: #f5a623; font-weight: 600; }
+.tira-dia:hover { color: var(--texto); border-color: var(--texto-2); }
+.tira-dia.activo { background: var(--marquesina); border-color: var(--marquesina); color: var(--tinta); }
+.tira-semana { font-size: 0.78rem; text-transform: capitalize; }
+.tira-numero { font-family: var(--font-display); font-size: 1.9rem; font-weight: 800; line-height: 1; }
+.tira-mes { font-size: 0.72rem; text-transform: lowercase; }
 
-@media (max-width: 600px) {
-  .sala-row { flex-direction: column; align-items: flex-start; gap: 10px; padding: 12px 14px; }
-  .horario-chip { min-width: 88px; padding: 8px 10px; }
+.salas { display: flex; flex-direction: column; }
+.sala {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  gap: 20px;
+  align-items: center;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--butaca-2);
+}
+.sala:first-child { padding-top: 4px; }
+.sala-nombre { font-size: 1.05rem; font-weight: 600; }
+.sala-precio { color: var(--texto-2); font-size: 0.85rem; }
+
+.horarios { display: flex; flex-wrap: wrap; gap: 10px; }
+.horario {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 112px;
+  padding: 10px 16px;
+  background: transparent;
+  border: 1px solid var(--marquesina);
+  border-radius: 6px;
+  color: var(--texto);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.horario:hover { background: var(--marquesina); color: var(--tinta); }
+.horario:hover .horario-asientos { color: var(--tinta); }
+.horario-hora { font-family: var(--font-display); font-size: 1.55rem; font-weight: 800; line-height: 1; }
+.horario-asientos { font-size: 0.75rem; color: var(--texto-2); }
+.horario-asientos.pocos { color: var(--marquesina); font-weight: 600; }
+
+.sin-funciones { color: var(--texto-2); display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
+
+@media (max-width: 700px) {
+  .detalle { padding: 20px 16px 48px; }
+  .ficha { grid-template-columns: 110px 1fr; gap: 18px; align-items: end; }
+  .ficha-titulo { font-size: 2.2rem; }
+  .ficha-sinopsis { grid-column: 1 / -1; margin-top: 0; }
+  .ficha-info { display: contents; }
+  .volver { grid-column: 1 / -1; grid-row: 1; margin-bottom: 0; }
+  .ficha-poster { grid-row: 2 / span 2; }
+  .ficha-titulo, .ficha-meta { grid-column: 2; }
+  .ficha-titulo { grid-row: 2; align-self: end; }
+  .ficha-meta { grid-row: 3; margin-top: 0; align-self: start; }
+  .funciones { margin-top: 32px; }
+  .funciones-titulo { font-size: 1.8rem; }
+  .sala { grid-template-columns: 1fr; gap: 12px; }
+  .horario { min-width: 96px; }
 }

@@ -1,221 +1,130 @@
 <app-navbar></app-navbar>
 
 <div class="page-wrapper">
-  <div class="section">
+  <div class="mis-boletos">
 
-    <div class="section-header">
-      <div class="section-title">
-        <i class="ti ti-ticket"></i> Mis Boletos
-      </div>
-      <a routerLink="/home" class="btn btn-outline">
-        <i class="ti ti-plus"></i> Comprar más
-      </a>
-    </div>
+    <header class="encabezado">
+      <h1 class="section-title">Mis boletos</h1>
+      <a routerLink="/home" class="btn btn-outline">Comprar más</a>
+    </header>
 
     <div *ngIf="alertMessage" class="alert" [ngClass]="'alert-' + alertType">
       {{ alertMessage }}
     </div>
 
-    <div *ngIf="loading" class="empty-state">
-      <i class="ti ti-loader loading-icon"></i>
-      <p>Cargando boletos...</p>
+    <div *ngIf="loading" class="lista" aria-hidden="true">
+      <div class="skeleton" style="height: 150px; border-radius: 10px"></div>
+      <div class="skeleton" style="height: 150px; border-radius: 10px"></div>
     </div>
 
-    <div *ngIf="!loading">
+    <ng-container *ngIf="!loading">
 
-      <!-- ACTIVOS -->
-      <h3 class="section-subtitle">
-        <i class="ti ti-circle-check icon-success"></i>
-        Próximas funciones ({{ activeTickets.length }})
-      </h3>
+      <section aria-labelledby="t-proximas">
+        <h2 id="t-proximas" class="subtitulo">Próximas funciones</h2>
+        <p class="nota" *ngIf="activeTickets.length > 0">
+          Muestra el QR de cada boleto en la entrada de la sala. Para anular un boleto pagado, acércate a boletería antes de la función.
+        </p>
 
-      <div class="tickets-list tickets-mb">
-        <div class="ticket-card" *ngFor="let ticket of activeTickets">
-          <div class="ticket-accent"></div>
-          <div class="ticket-body">
-            <div class="ticket-info">
-              <div class="ticket-movie">
-                <span class="dia-chip" *ngIf="etiquetaDia(ticket)">{{ etiquetaDia(ticket) }}</span>
-                {{ ticket.movieTitle }}
-              </div>
-              <div class="ticket-detail">
-                <span><i class="ti ti-building"></i> {{ ticket.room }}</span>
-                <span><i class="ti ti-calendar"></i> {{ ticket.showDate | fecha }}</span>
-                <span><i class="ti ti-clock"></i> {{ ticket.showTime | hora }}</span>
-              </div>
-              <!-- Indicación QR -->
-              <div class="ticket-qr-hint">
-                <i class="ti ti-qrcode"></i>
-                Muestra tu QR al portero para ingresar a la sala
-              </div>
-              <div class="ticket-qr-hint ticket-hint-muted">
-                <i class="ti ti-info-circle"></i>
-                ¿Necesitas anularlo? Acércate a boletería antes de la función
-              </div>
+        <div class="lista">
+          <!-- Boleto de papel: lo único crema en toda la app, porque es lo que el cliente ya tiene -->
+          <article class="boleto" *ngFor="let ticket of activeTickets">
+            <div class="boleto-cuerpo">
+              <p class="boleto-dia" *ngIf="etiquetaDia(ticket)">{{ etiquetaDia(ticket) }}</p>
+              <h3 class="boleto-pelicula">{{ ticket.movieTitle }}</h3>
+              <dl class="boleto-datos">
+                <div><dt>Fecha</dt><dd>{{ ticket.showDate | fecha }}</dd></div>
+                <div><dt>Hora</dt><dd class="grande">{{ ticket.showTime | hora }}</dd></div>
+                <div><dt>Sala</dt><dd>{{ ticket.room }}</dd></div>
+              </dl>
             </div>
-            <div class="ticket-right">
-              <div class="ticket-seat">{{ ticket.seat }}</div>
-              <div class="ticket-price">S/&nbsp;{{ ticket.price | number:'1.2-2' }}</div>
-              <button class="btn btn-primary btn-sm ticket-qr-btn"
-                      (click)="openQr(ticket)">
+            <div class="boleto-talon">
+              <span class="talon-etiqueta">Asiento</span>
+              <span class="talon-asiento">{{ ticket.seat }}</span>
+              <button class="talon-qr" type="button" (click)="openQr(ticket)">
                 <i class="ti ti-qrcode"></i> Ver QR
               </button>
-              <!-- Los boletos pagados se anulan en boletería (regla del backend) -->
             </div>
+          </article>
+
+          <div *ngIf="activeTickets.length === 0" class="vacio">
+            <p>No tienes funciones próximas.</p>
+            <a routerLink="/home" class="btn btn-primary">Ver cartelera</a>
           </div>
         </div>
+      </section>
 
-        <div *ngIf="activeTickets.length === 0" class="empty-state">
-          <i class="ti ti-ticket-off"></i>
-          <p>No tienes funciones próximas</p>
-          <a routerLink="/home" class="btn btn-primary">
-            <i class="ti ti-ticket"></i> Comprar boletos
-          </a>
+      <!-- Dulcería: pedidos para recoger -->
+      <section *ngIf="activeOrders.length > 0" aria-labelledby="t-dulceria">
+        <h2 id="t-dulceria" class="subtitulo">Dulcería</h2>
+        <div class="pedidos">
+          <article class="pedido" *ngFor="let order of activeOrders">
+            <div class="pedido-icono"><i class="ti ti-paper-bag"></i></div>
+            <div class="pedido-info">
+              <h3>Pedido {{ order.id }}</h3>
+              <p>
+                <span *ngFor="let item of order.items; let ultimo = last">{{ item.quantity }} × {{ item.productName }}<span *ngIf="!ultimo">, </span></span>
+              </p>
+            </div>
+            <div class="pedido-lado">
+              <span class="pedido-total">S/&nbsp;{{ order.total | number:'1.2-2' }}</span>
+              <span class="badge" [ngClass]="order.status === 'CONFIRMED' ? 'badge-success' : 'badge-warning'">
+                {{ order.status === 'CONFIRMED' ? 'Pagado' : 'Por pagar' }}
+              </span>
+              <button class="btn btn-outline btn-sm" type="button" (click)="openOrderQr(order)">
+                <i class="ti ti-qrcode"></i> QR
+              </button>
+            </div>
+          </article>
         </div>
-      </div>
+      </section>
 
-      <!-- HISTORIAL: usados, cancelados y funciones pasadas -->
-      <ng-container *ngIf="historyTickets.length > 0">
-        <button class="historial-toggle" type="button" (click)="mostrarHistorial = !mostrarHistorial">
+      <!-- Historial: ya no sirven para entrar, así que van compactos y sin papel -->
+      <section *ngIf="historyTickets.length > 0">
+        <button class="historial-toggle" type="button" (click)="mostrarHistorial = !mostrarHistorial"
+                [attr.aria-expanded]="mostrarHistorial">
           <i class="ti" [ngClass]="mostrarHistorial ? 'ti-chevron-down' : 'ti-chevron-right'"></i>
           Historial ({{ historyTickets.length }})
         </button>
-        <div class="tickets-list" *ngIf="mostrarHistorial">
-          <div class="ticket-card" *ngFor="let ticket of historyTickets">
-            <div class="ticket-accent" [class.cancelled]="ticket.status === 'CANCELLED'"></div>
-            <div class="ticket-body ticket-cancelled-body">
-              <div>
-                <div class="ticket-movie">{{ ticket.movieTitle }}</div>
-                <div class="ticket-detail">
-                  <span><i class="ti ti-building"></i> {{ ticket.room }}</span>
-                  <span><i class="ti ti-calendar"></i> {{ ticket.showDate | fecha }}</span>
-                  <span><i class="ti ti-clock"></i> {{ ticket.showTime | hora }}</span>
-                </div>
-              </div>
-              <div class="ticket-right">
-                <div class="ticket-seat ticket-seat-cancelled">{{ ticket.seat }}</div>
-                <span class="badge badge-mt"
-                      [ngClass]="ticket.status === 'CANCELLED' ? 'badge-danger' : 'badge-info'">
-                  {{ ticket.status === 'ACTIVE' ? 'Función pasada' : (ticket.status | estado) }}
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </ng-container>
+        <ul class="historial" *ngIf="mostrarHistorial">
+          <li *ngFor="let ticket of historyTickets">
+            <span class="h-pelicula">{{ ticket.movieTitle }}</span>
+            <span class="h-fecha">{{ ticket.showDate | fecha }}, {{ ticket.showTime | hora }}</span>
+            <span class="h-asiento">{{ ticket.room }}, asiento {{ ticket.seat }}</span>
+            <span class="h-estado" [class.cancelado]="ticket.status === 'CANCELLED'">
+              {{ ticket.status === 'ACTIVE' ? 'Función pasada' : (ticket.status | estado) }}
+            </span>
+          </li>
+        </ul>
+      </section>
 
-      <!-- ÓRDENES DULCERÍA -->
-      <ng-container *ngIf="snackOrders.length > 0">
-        <h3 class="section-subtitle" style="margin-top:28px">
-          <i class="ti ti-shopping-cart"></i>
-          Órdenes de Dulcería ({{ snackOrders.length }})
-        </h3>
-        <div class="tickets-list">
-          <div class="ticket-card" *ngFor="let order of activeOrders">
-            <div class="ticket-accent" [style.background]="order.status === 'CANCELLED' ? '#666' : '#ffc107'"></div>
-            <div class="ticket-body">
-              <div class="ticket-info">
-                <div class="ticket-movie">
-                  <i class="ti ti-shopping-cart" style="color:#ffc107"></i>
-                  Orden de Dulcería #{{ order.id }}
-                </div>
-                <div class="ticket-detail">
-                  <span *ngFor="let item of order.items">
-                    {{ item.quantity }}× {{ item.productName }}
-                  </span>
-                </div>
-                <div class="ticket-qr-hint">
-                  <i class="ti ti-qrcode"></i>
-                  Muestra tu QR en el mostrador para recoger tu pedido
-                </div>
-              </div>
-              <div class="ticket-right">
-                <div class="ticket-price">S/&nbsp;{{ order.total | number:'1.2-2' }}</div>
-                <span class="badge" [ngClass]="order.status === 'CANCELLED' ? 'badge-danger' : 'badge-warning'">
-                  {{ order.status | estado }}
-                </span>
-                <button class="btn btn-primary btn-sm ticket-qr-btn"
-                        (click)="openOrderQr(order)">
-                  <i class="ti ti-qrcode"></i> Ver QR
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </ng-container>
-
-    </div>
+    </ng-container>
   </div>
 </div>
 
-<!-- ── MODAL QR ── -->
+<!-- ── QR: el mismo boleto de papel, listo para mostrar en la puerta ── -->
 <div class="confirm-overlay" [ngClass]="{active: showQrModal}" (click)="closeQr()">
-  <div class="qr-modal" (click)="$event.stopPropagation()">
+  <div class="qr-boleto" (click)="$event.stopPropagation()" role="dialog" aria-modal="true"
+       [attr.aria-label]="qrTicket ? 'QR del boleto' : 'QR del pedido'">
+    <button class="qr-cerrar" type="button" (click)="closeQr()" aria-label="Cerrar"><i class="ti ti-x"></i></button>
 
-    <button class="qr-modal-close" (click)="closeQr()">
-      <i class="ti ti-x"></i>
-    </button>
-
-    <!-- Ticket de cine -->
     <ng-container *ngIf="qrTicket">
-      <div class="qr-modal-header">
-        <i class="ti ti-ticket"></i>
-        <h3>Tu boleto de entrada</h3>
-      </div>
-      <div class="qr-modal-movie">{{ qrTicket.movieTitle }}</div>
-      <div class="qr-modal-details">
-        <span><i class="ti ti-building"></i> {{ qrTicket.room }}</span>
-        <span><i class="ti ti-calendar"></i> {{ qrTicket.showDate | fecha }}</span>
-        <span><i class="ti ti-clock"></i> {{ qrTicket.showTime | hora }}</span>
-        <span><i class="ti ti-armchair"></i> Asiento {{ qrTicket.seat }}</span>
-      </div>
+      <h3 class="qr-pelicula">{{ qrTicket.movieTitle }}</h3>
+      <p class="qr-datos">{{ qrTicket.showDate | fecha }}, {{ qrTicket.showTime | hora }}</p>
+      <p class="qr-datos">{{ qrTicket.room }}, asiento <strong>{{ qrTicket.seat }}</strong></p>
     </ng-container>
-
-    <!-- Orden dulcería -->
     <ng-container *ngIf="!qrTicket && qrOrderId > 0">
-      <div class="qr-modal-header">
-        <i class="ti ti-shopping-cart" style="color:#ffc107"></i>
-        <h3>Tu orden de dulcería</h3>
-      </div>
-      <div class="qr-modal-movie" style="color:#ffc107">
-        Orden #{{ qrOrderId }}
-      </div>
-      <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:16px">
-        Presenta este código en el mostrador de dulcería
-      </p>
+      <h3 class="qr-pelicula">Pedido {{ qrOrderId }}</h3>
+      <p class="qr-datos">Recógelo en el mostrador de dulcería</p>
     </ng-container>
 
-    <!-- QR Code -->
-    <div class="qr-code-wrap">
-      <img *ngIf="qrCodeData" [src]="qrCodeData" class="qr-code-img" alt="QR de acceso"/>
-      <div *ngIf="!qrCodeData" class="qr-loading">
-        <i class="ti ti-loader loading-icon"></i>
-      </div>
+    <div class="qr-codigo">
+      <img *ngIf="qrCodeData" [src]="qrCodeData" alt="Código QR"/>
+      <div *ngIf="!qrCodeData" class="skeleton" style="width: 200px; height: 200px"></div>
     </div>
 
-    <!-- ID visible para entrada manual -->
-    <div class="qr-ticket-id">
-      <span class="qr-id-label">{{ qrTicket ? "ID de boleto" : "ID de orden" }}</span>
-      <span class="qr-id-value"># {{ qrTicket ? qrTicket.id : qrOrderId }}</span>
-    </div>
-
-    <p class="qr-instruction">
-      <i class="ti ti-scan"></i>
-      {{ qrTicket ? "Muestra este código al portero al ingresar a la sala" : "Muestra este código en el mostrador de dulcería" }}
+    <p class="qr-numero">
+      {{ qrTicket ? 'Boleto' : 'Pedido' }} <strong>{{ qrTicket ? qrTicket.id : qrOrderId }}</strong>
     </p>
-
-  </div>
-</div>
-
-<!-- ── CONFIRM MODAL ── -->
-<div class="confirm-overlay" [ngClass]="{active: showConfirm}">
-  <div class="confirm-modal">
-    <i class="ti {{ confirmIcon }} confirm-icon danger"></i>
-    <p class="confirm-title">{{ confirmTitle }}</p>
-    <p class="confirm-message">{{ confirmMsg }}</p>
-    <div class="confirm-actions">
-      <button class="btn btn-outline" (click)="closeConfirm()">Cancelar</button>
-      <button class="btn btn-danger"  (click)="runConfirm()">Confirmar</button>
-    </div>
+    <p class="qr-ayuda">Si el lector no funciona, dicta este número.</p>
   </div>
 </div>

@@ -189,9 +189,9 @@ export class CheckoutComponent implements OnInit, OnDestroy {
   }
 
   get timerColor(): string {
-    if (this.timeLeft > 120) return '#4caf7d';
-    if (this.timeLeft > 60) return '#ffc107';
-    return '#E3001B';
+    if (this.timeLeft > 120) return 'var(--texto-2)';
+    if (this.timeLeft > 60) return 'var(--marquesina)';
+    return '#E5484D';
   }
 
   get totalTicketsPrice(): number {

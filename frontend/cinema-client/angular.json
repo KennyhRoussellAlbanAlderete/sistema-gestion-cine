@@ -25,6 +25,8 @@
               }
             ],
             "styles": [
+              "node_modules/@fontsource-variable/big-shoulders-display/index.css",
+              "node_modules/@fontsource-variable/instrument-sans/index.css",
               "src/styles.css"
             ]
           },

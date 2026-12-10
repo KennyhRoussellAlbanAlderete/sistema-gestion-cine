@@ -2,126 +2,86 @@
 
 <div class="page-wrapper">
 
-  <!-- HERO -->
-  <div class="hero">
-    <h1>Bienvenido a <span>CINESYSTEM</span></h1>
-    <p>Compra tus boletos en línea y disfruta la mejor experiencia de cine</p>
-  </div>
+  <!-- DESTACADA: la película con la función más próxima, lista para comprar -->
+  <section class="destacada" *ngIf="destacada as m; else heroCargando">
+    <a class="destacada-poster" [routerLink]="['/movie', m.id]" tabindex="-1">
+      <app-poster [titulo]="m.title" [genre]="m.genre" [imagen]="m.imageUrl"></app-poster>
+    </a>
+    <div class="destacada-info">
+      <h1 class="destacada-titulo">{{ m.title }}</h1>
+      <p class="destacada-meta">
+        <span>{{ m.genre }}</span>
+        <span>{{ m.duration }} min</span>
+      </p>
+      <p class="destacada-sinopsis" *ngIf="m.description">{{ m.description }}</p>
+
+      <ng-container *ngIf="horariosDestacada as h">
+        <div class="destacada-horarios" *ngIf="h.funciones.length > 0">
+          <h2 *ngIf="h.hoy">Funciones de hoy</h2>
+          <h2 *ngIf="!h.hoy">Próximas funciones: {{ h.funciones[0].showDate | fecha }}</h2>
+          <div class="horarios">
+            <button class="horario" *ngFor="let s of h.funciones" (click)="comprar(s)"
+                    [attr.aria-label]="'Comprar función de las ' + (s.showTime | hora) + ' en ' + s.room">
+              <span class="horario-hora">{{ s.showTime | hora }}</span>
+              <span class="horario-sala">{{ s.room }}</span>
+            </button>
+          </div>
+        </div>
+        <p class="destacada-sin" *ngIf="h.funciones.length === 0">Aún no hay funciones programadas.</p>
+      </ng-container>
+
+      <a class="destacada-link" [routerLink]="['/movie', m.id]">Ver todas las funciones</a>
+    </div>
+  </section>
+
+  <ng-template #heroCargando>
+    <section class="destacada" *ngIf="loading" aria-hidden="true">
+      <div class="destacada-poster skeleton" style="aspect-ratio: 2 / 3"></div>
+      <div class="destacada-info">
+        <div class="skeleton" style="height: 64px; width: 70%"></div>
+        <div class="skeleton" style="height: 16px; width: 30%; margin-top: 16px"></div>
+        <div class="skeleton" style="height: 48px; width: 90%; margin-top: 24px"></div>
+      </div>
+    </section>
+  </ng-template>
 
   <!-- CARTELERA -->
-  <div class="section">
+  <section class="cartelera">
+    <header class="cartelera-header">
+      <h2 class="cartelera-titulo">Cartelera</h2>
+      <nav class="generos" aria-label="Filtrar por género">
+        <button *ngFor="let genre of genres" type="button" class="genero"
+                [class.activo]="selectedGenre === genre"
+                [attr.aria-pressed]="selectedGenre === genre"
+                (click)="setGenre(genre)">
+          {{ genre }}
+        </button>
+      </nav>
+    </header>
 
-    <!-- FILTROS -->
-    <div class="section-header">
-      <div class="section-title">
-        <i class="ti ti-movie"></i> Cartelera
-      </div>
-      <span class="count-label">
-        {{ filteredMovies.length }} película(s)
-      </span>
-    </div>
-
-    <div class="genre-filters">
-      <button *ngFor="let genre of genres"
-              class="btn"
-              [ngClass]="selectedGenre === genre
-                ? 'btn-primary' : 'btn-outline'"
-              (click)="setGenre(genre)">
-        {{ genre }}
-      </button>
-    </div>
-
-    <!-- LOADING -->
-    <div *ngIf="loading" class="empty-state">
-      <i class="ti ti-loader"></i>
-      <p>Cargando cartelera...</p>
-    </div>
-
-    <!-- PELÍCULAS -->
-    <div class="movies-grid" *ngIf="!loading">
-      <div class="movie-card"
-           *ngFor="let movie of filteredMovies">
-
-        <!-- POSTER -->
-        <div class="movie-poster">
-          <img *ngIf="movie.imageUrl"
-               [src]="movie.imageUrl"
-               [alt]="movie.title"
-               class="poster-img"/>
-          <div *ngIf="!movie.imageUrl"
-               class="poster-fallback">
-            {{ getMovieIcon(movie.genre) }}
-          </div>
-
-          <!-- OVERLAY SIEMPRE VISIBLE -->
-          <div class="poster-overlay">
-
-            <!-- GÉNERO BADGE -->
-            <div class="genre-badge-wrap">
-              <span class="badge badge-info badge-xs">
-                {{ movie.genre }}
-              </span>
-            </div>
-
-            <!-- TÍTULO -->
-            <div class="poster-title">
-              {{ movie.title }}
-            </div>
-
-            <!-- DURACIÓN -->
-            <div class="poster-duration">
-              <i class="ti ti-clock"></i>
-              {{ movie.duration }} min
-            </div>
-          </div>
-
-          <!-- HOVER OVERLAY -->
-          <div class="movie-hover-overlay">
-            <p class="poster-desc">
-              {{ movie.description ||
-                 'Haz clic para ver las funciones disponibles' }}
-            </p>
-            <a [routerLink]="['/movie', movie.id]"
-               *ngIf="hasShowings(movie.title)"
-               class="btn btn-primary btn-hover-buy">
-              <i class="ti ti-ticket"></i> Comprar
-            </a>
-            <span *ngIf="!hasShowings(movie.title)"
-                  class="no-showings-label">
-              <i class="ti ti-clock"></i>
-              Sin funciones disponibles
-            </span>
-          </div>
-        </div>
-
-        <!-- FUNCIONES DISPONIBLES -->
-        <div *ngIf="hasShowings(movie.title)"
-             class="card-footer-active">
-          <span class="showings-count">
-            <i class="icon-primary"></i>
-            {{ getShowingCount(movie.title) }} función(es)
-          </span>
-          <a [routerLink]="['/movie', movie.id]"
-             class="see-times-link">
-            Ver horarios
-            <i class="ti ti-arrow-right"></i>
-          </a>
-        </div>
-        <div *ngIf="!hasShowings(movie.title)"
-             class="card-footer-inactive">
-          <i class="icon-muted-md"></i>
-          <span class="meta-sm">
-            Sin funciones disponibles
-          </span>
-        </div>
+    <div class="grilla" *ngIf="loading" aria-hidden="true">
+      <div *ngFor="let i of [1,2,3,4,5]">
+        <div class="skeleton" style="aspect-ratio: 2 / 3"></div>
+        <div class="skeleton" style="height: 14px; width: 70%; margin-top: 12px"></div>
       </div>
     </div>
 
-    <!-- EMPTY -->
-    <div *ngIf="!loading && filteredMovies.length === 0"
-         class="empty-state">
+    <div class="grilla" *ngIf="!loading">
+      <a class="pelicula" *ngFor="let movie of filteredMovies" [routerLink]="['/movie', movie.id]">
+        <app-poster [titulo]="movie.title" [genre]="movie.genre" [imagen]="movie.imageUrl"></app-poster>
+        <h3 class="pelicula-titulo">{{ movie.title }}</h3>
+        <p class="pelicula-meta">{{ movie.genre }} <span class="sep"></span> {{ movie.duration }} min</p>
+        <p class="pelicula-proxima" *ngIf="proximaFuncion(movie) as p; else sinFunciones">
+          <span class="dia" [class.hoy]="etiquetaDia(p) === 'Hoy'">{{ etiquetaDia(p) || (p.showDate | fecha) }}</span>
+          {{ p.showTime | hora }}
+        </p>
+        <ng-template #sinFunciones><p class="pelicula-proxima apagada">Sin funciones por ahora</p></ng-template>
+      </a>
+    </div>
+
+    <div *ngIf="!loading && filteredMovies.length === 0" class="empty-state">
       <i class="ti ti-movie-off"></i>
-      <p>No hay películas disponibles</p>
+      <p>No hay películas en cartelera en este momento.</p>
     </div>
-  </div>
+  </section>
 </div>

@@ -31,3 +31,5 @@
 
 /* ── Responsive ── */
 @media (max-width: 900px) { .stats-4col { grid-template-columns: repeat(2, 1fr); } }
+
+.service-badge { background: var(--butaca-2); color: var(--texto-2); font-weight: 500; }

@@ -2,6 +2,7 @@ import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TablaPaginada, PaginadorComponent } from '../../shared/tabla/tabla';
+import { EstadoPipe } from '../../shared/pipes/formato';
 import { SidebarComponent } from '../../shared/sidebar/sidebar';
 import { AuditService } from '../../core/services/audit.service';
 import { AuditLog } from '../../models/audit.model';
@@ -9,7 +10,7 @@ import { AuditLog } from '../../models/audit.model';
 @Component({
   selector: 'app-audit',
   standalone: true,
-  imports: [CommonModule, FormsModule, SidebarComponent, PaginadorComponent],
+  imports: [CommonModule, FormsModule, SidebarComponent, PaginadorComponent, EstadoPipe],
   templateUrl: './audit.html',
   styleUrl: './audit.css'
 })

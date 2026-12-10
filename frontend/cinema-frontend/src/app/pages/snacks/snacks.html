@@ -9,10 +9,10 @@
       </div>
       <div class="header-actions">
         <button class="btn btn-info" (click)="openOrderModal()">
-        <i class="ti ti-plus"></i> Nueva Orden
+        <i class="ti ti-plus"></i> Nuevo pedido
         </button>
         <button *ngIf="esAdmin" class="btn btn-success" (click)="openProductModal()">
-        <i class="ti ti-plus"></i> Nuevo Producto
+        <i class="ti ti-plus"></i> Nuevo producto
         </button>
       </div>
     </div>
@@ -57,7 +57,7 @@
               <td><strong>{{ product.name }}</strong></td>
               <td>
                 <span class="badge badge-info">
-                  {{ product.category }}
+                  {{ product.category | titlecase }}
                 </span>
               </td>
               <td>S/&nbsp;{{ product.price | number:'1.2-2' }}</td>
@@ -77,8 +77,8 @@
                 <button *ngIf="esAdmin" class="btn btn-warning btn-sm" (click)="editProduct(product)">
                 <i class="ti ti-edit"></i> Editar
                 </button>
-                <button *ngIf="esAdmin" class="btn btn-danger btn-sm" (click)="deleteProduct(product.id)">
-                <i class="ti ti-trash"></i> Eliminar
+                <button *ngIf="esAdmin" class="btn-icon-danger" (click)="deleteProduct(product.id)" title="Eliminar" aria-label="Eliminar">
+                  <i class="ti ti-trash"></i>
                 </button>
               </td>
             </tr>
@@ -146,7 +146,7 @@
 <div class="modal-overlay" [ngClass]="{active: showProductModal}">
   <div class="modal">
     <div class="modal-header">
-      <h3>{{ isEditing ? 'Editar Producto' : 'Nuevo Producto' }}</h3>
+      <h3>{{ isEditing ? 'Editar producto' : 'Nuevo producto' }}</h3>
       <button class="modal-close"
               (click)="closeProductModal()">✕</button>
     </div>
@@ -193,7 +193,7 @@
     </div>
 
     <div class="modal-actions">
-      <button class="btn btn-danger"
+      <button class="btn btn-outline"
               (click)="closeProductModal()">Cancelar</button>
       <button class="btn btn-success"
               (click)="saveProduct()">Guardar</button>
@@ -205,7 +205,7 @@
 <div class="modal-overlay" [ngClass]="{active: showOrderModal}">
   <div class="modal">
     <div class="modal-header">
-      <h3>Nueva Orden</h3>
+      <h3>Nuevo pedido</h3>
       <button class="modal-close"
               (click)="closeOrderModal()">✕</button>
     </div>
@@ -247,10 +247,10 @@
     </div>
 
     <div class="modal-actions">
-      <button class="btn btn-danger"
+      <button class="btn btn-outline"
               (click)="closeOrderModal()">Cancelar</button>
       <button class="btn btn-success"
-              (click)="saveOrder()">Crear Orden</button>
+              (click)="saveOrder()">Crear pedido</button>
     </div>
   </div>
 </div>

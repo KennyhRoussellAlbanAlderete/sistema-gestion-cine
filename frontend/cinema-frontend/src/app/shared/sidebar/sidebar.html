@@ -13,7 +13,7 @@
     <h2>
       <span class="red">CINE</span><span class="silver">SYSTEM</span>
     </h2>
-    <p>Panel Administrativo</p>
+    <p>Panel administrativo</p>
   </div>
 
   <nav class="sidebar-nav" (click)="menuAbierto = false">
@@ -61,7 +61,7 @@
     <ng-container *ngIf="isCashier">
       <div class="nav-section">Caja</div>
       <a class="nav-item" routerLink="/tickets"  routerLinkActive="active">
-        <i class="ti ti-ticket"></i> Vender Boletos
+        <i class="ti ti-ticket"></i> Vender boletoss
       </a>
       <a class="nav-item" routerLink="/snacks"   routerLinkActive="active">
         <i class="ti ti-shopping-cart"></i> Dulcería
@@ -75,7 +75,7 @@
     <ng-container *ngIf="isDoorman">
       <div class="nav-section">Control</div>
       <a class="nav-item" routerLink="/access"   routerLinkActive="active">
-        <i class="ti ti-door-enter"></i> Control de Acceso
+        <i class="ti ti-door-enter"></i> Control de acceso
       </a>
     </ng-container>
 
@@ -95,9 +95,9 @@
         <small>{{ role | rol }}</small>
       </div>
     </div>
-    <button class="btn btn-danger btn-sm btn-logout-full"
+    <button class="btn btn-outline btn-sm btn-logout-full"
             (click)="openLogoutConfirm()">
-      <i class="ti ti-logout"></i> Cerrar Sesión
+      <i class="ti ti-logout"></i> Cerrar sesión
     </button>
   </div>
 </aside>

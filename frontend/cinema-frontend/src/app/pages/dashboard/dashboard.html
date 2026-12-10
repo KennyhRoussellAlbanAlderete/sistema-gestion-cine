@@ -72,7 +72,7 @@
         <!-- Últimas ventas -->
         <div class="card">
           <div class="card-header">
-            <h3><i class="ti ti-receipt"></i> Últimas Ventas</h3>
+            <h3><i class="ti ti-receipt"></i> Últimas ventas</h3>
             <a routerLink="/sales" class="btn btn-sm btn-info">
               <i class="ti ti-arrow-right"></i> Ver todas
             </a>
@@ -95,7 +95,7 @@
                   <td>
                     <span class="badge" [ngClass]="getSaleBadge(sale.saleType)">
                       <i class="ti {{ getSaleIcon(sale.saleType) }}"></i>
-                      {{ sale.saleType }}
+                      {{ sale.saleType | estado }}
                     </span>
                   </td>
                   <td><strong class="price-highlight">S/&nbsp;{{ sale.total | number:'1.2-2' }}</strong></td>
@@ -116,7 +116,7 @@
         <!-- Funciones de hoy -->
         <div class="card">
           <div class="card-header">
-            <h3><i class="ti ti-calendar-event"></i> Funciones de Hoy</h3>
+            <h3><i class="ti ti-calendar-event"></i> Funciones de hoy</h3>
             <a routerLink="/showings" class="btn btn-sm btn-info">
               <i class="ti ti-arrow-right"></i> Ver todas
             </a>

@@ -98,14 +98,17 @@ export class SnacksComponent implements OnInit {
     return this.cart.reduce((total, item) => total + item.quantity, 0);
   }
 
-  getSnackIcon(category: string): string {
-    const icons: { [key: string]: string } = {
-      'BEBIDA': '🥤',
-      'COMIDA': '🍿',
-      'DULCE':  '🍫',
-      'COMBO':  '🎁'
-    };
-    return icons[category] || '🍽️';
+  /** Ícono y nombre visible de cada categoría (el backend guarda el código en mayúsculas). */
+  readonly categoriaInfo: Record<string, { icono: string; nombre: string }> = {
+    TODOS:  { icono: 'ti-layout-grid', nombre: 'Todo' },
+    BEBIDA: { icono: 'ti-cup', nombre: 'Bebidas' },
+    COMIDA: { icono: 'ti-bowl', nombre: 'Comida' },
+    DULCE:  { icono: 'ti-candy', nombre: 'Dulces' },
+    COMBO:  { icono: 'ti-paper-bag', nombre: 'Combos' },
+  };
+
+  info(categoria: string) {
+    return this.categoriaInfo[categoria] ?? { icono: 'ti-tools-kitchen-2', nombre: categoria };
   }
 
   placeOrder(): void {
@@ -152,20 +155,20 @@ export class SnacksComponent implements OnInit {
                 this.ordering = false;
                 this.cart = [];
                 this.showAlert(
-                  '¡Pedido realizado exitosamente!', 'success');
+                  'Pedido pagado. Recógelo en dulcería mostrando su QR en Mis boletos.', 'success');
                 this.loadProducts();
               },
-              error: () => {
+              error: (err) => {
                 this.ordering = false;
-                this.showAlert(
-                  'Pedido creado, pero no se pudo confirmar la compra',
-                  'danger');
+                // El pago no se registró: se cancela el pedido para devolver el stock.
+                this.snackService.cancelOrder(order.id).subscribe({ error: () => {} });
+                this.showAlert(err?.error?.error || 'No se pudo completar el pago. Tu pedido no se cobró.', 'danger');
               }
             });
           },
-          error: () => {
+          error: (err) => {
             this.ordering = false;
-            this.showAlert('Error al realizar pedido', 'danger');
+            this.showAlert(err?.error?.error || 'No se pudo crear el pedido. Inténtalo de nuevo.', 'danger');
           }
         });
       },

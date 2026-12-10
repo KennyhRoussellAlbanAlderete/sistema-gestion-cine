@@ -58,6 +58,9 @@ const ESTADOS: Record<string, string> = {
   CREATE: 'Creación',
   UPDATE: 'Modificación',
   DELETE: 'Eliminación',
+  TICKET: 'Boletos',
+  SNACK: 'Dulcería',
+  MIXED: 'Boletos y dulcería',
 };
 
 /** Traduce los estados que envía el backend (ACTIVE, CANCELLED...) para mostrarlos. */

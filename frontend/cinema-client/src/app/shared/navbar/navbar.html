@@ -18,18 +18,18 @@
     </a>
     <a class="nav-link" *ngIf="isLoggedIn"
        routerLink="/my-tickets" routerLinkActive="active">
-      <i class="ti ti-ticket"></i> Mis Boletos
+      <i class="ti ti-ticket"></i> Mis boletos
     </a>
     <a class="nav-link" *ngIf="isLoggedIn"
        routerLink="/profile" routerLinkActive="active">
-      <i class="ti ti-user"></i> Mi Perfil
+      <i class="ti ti-user"></i> Mi perfil
     </a>
   </div>
 
   <div class="navbar-auth">
     <ng-container *ngIf="!isLoggedIn">
       <a routerLink="/login" class="btn btn-primary">
-        <i class="ti ti-login"></i> Iniciar Sesión
+        <i class="ti ti-login"></i> Iniciar sesión
       </a>
     </ng-container>
     <ng-container *ngIf="isLoggedIn">

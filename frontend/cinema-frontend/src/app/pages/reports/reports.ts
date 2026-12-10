@@ -339,7 +339,7 @@ export class ReportsComponent implements OnInit, OnDestroy {
       y = 78;
 
       // ── KPIs del período ─────────────────────────────────────
-      sectionTitle('Resumen del Período');
+      sectionTitle('Resumen del período');
 
       const pkpis = [
         { label: 'Ventas completadas', value: String(this.periodoResumen.total_ventas || 0),       color: RED },
@@ -367,8 +367,8 @@ export class ReportsComponent implements OnInit, OnDestroy {
       // Desglose boletos vs dulcería
       const dw = contentW / 2 - 3;
       const desglose = [
-        { label: 'Ingresos por Boletos',  value: fmt(this.periodoResumen.ingresos_boletos || 0),  color: BLUE },
-        { label: 'Ingresos por Dulcería', value: fmt(this.periodoResumen.ingresos_dulceria || 0), color: AMBER },
+        { label: 'Ingresos por boletos',  value: fmt(this.periodoResumen.ingresos_boletos || 0),  color: BLUE },
+        { label: 'Ingresos por dulcería', value: fmt(this.periodoResumen.ingresos_dulceria || 0), color: AMBER },
       ];
       desglose.forEach((d, i) => {
         const xd = margin + i * (dw + 6);
@@ -385,12 +385,12 @@ export class ReportsComponent implements OnInit, OnDestroy {
 
       // Tabla ingresos diarios
       if (this.periodoDiarios.length > 0) {
-        sectionTitle('Ingresos por Día');
+        sectionTitle('Ingresos por día');
         const dC1 = margin + 2, dC2 = margin + 60, dC3 = pageW - margin - 1;
         tableHeader([
           { label: 'Fecha',           x: dC1 },
-          { label: 'Cantidad Ventas', x: dC2 },
-          { label: 'Ingreso del Día', x: dC3, align: 'right' },
+          { label: 'Cantidad de ventas', x: dC2 },
+          { label: 'Ingreso del día', x: dC3, align: 'right' },
         ]);
         this.periodoDiarios.forEach((d, i) => {
           tableRow([
@@ -404,7 +404,7 @@ export class ReportsComponent implements OnInit, OnDestroy {
 
       // Tabla ranking cajeros
       if (this.periodoCajeros.length > 0) {
-        sectionTitle('Ranking de Cajeros');
+        sectionTitle('Ranking de cajeros');
         const cC1 = margin + 2, cC2 = margin + 16, cC3 = margin + 90, cC4 = pageW - margin - 1;
         tableHeader([
           { label: '#',      x: cC1 },
@@ -583,7 +583,7 @@ export class ReportsComponent implements OnInit, OnDestroy {
         pdf.text('CINESYSTEM', margin + 2, 9);
         pdf.setFont('helvetica', 'normal');
         pdf.setTextColor(...GRAY);
-        pdf.text('Reporte General del Sistema', margin + 32, 9);
+        pdf.text('Reporte general del Sistema', margin + 32, 9);
         pdf.setTextColor(...GRAY);
         pdf.text(this.reportDate, pageW - margin, 9, { align: 'right' });
         y = 20;
@@ -645,15 +645,15 @@ export class ReportsComponent implements OnInit, OnDestroy {
       y = 78;
 
       // ── RESUMEN EJECUTIVO (6 KPIs en 2 filas de 3) ──────────
-      sectionTitle('Resumen Ejecutivo');
+      sectionTitle('Resumen ejecutivo');
 
       const kpis = [
-        { label: 'Total Ventas',      value: String(this.totalSales),        sub: 'transacciones',   color: RED },
-        { label: 'Boletos Vendidos',  value: String(this.totalTicketsSold),  sub: 'entradas',        color: RED },
-        { label: 'Órdenes Dulcería',  value: String(this.totalSnackOrders),  sub: 'pedidos',         color: RED },
+        { label: 'Total de ventas',      value: String(this.totalSales),        sub: 'transacciones',   color: RED },
+        { label: 'Boletos vendidos',  value: String(this.totalTicketsSold),  sub: 'entradas',        color: RED },
+        { label: 'Pedidos de dulcería',  value: String(this.totalSnackOrders),  sub: 'pedidos',         color: RED },
         { label: 'Usuarios',          value: String(this.totalUsers),        sub: 'registrados',     color: RED },
         { label: 'Películas',         value: String(this.totalMovies),       sub: 'en catálogo',     color: RED },
-        { label: 'Ticket Promedio',
+        { label: 'Ticket promedio',
           value: this.totalSales > 0
             ? fmt(this.totalRevenue / this.totalSales)
             : 'S/ 0.00',
@@ -689,12 +689,12 @@ export class ReportsComponent implements OnInit, OnDestroy {
       y += 2 * (kpiH + 4) + 6;
 
       // ── VENTAS POR TIPO ──────────────────────────────────────
-      sectionTitle('Distribución de Ventas por Tipo');
+      sectionTitle('Distribución de Ventas por tipo');
 
       const salesTypes = [
-        { label: 'Solo Boletos',  value: this.ticketSales, color: RED },
-        { label: 'Solo Dulcería', value: this.snackSales,  color: RED },
-        { label: 'Ventas Mixtas', value: this.mixedSales,  color: RED },
+        { label: 'Solo boletos',  value: this.ticketSales, color: RED },
+        { label: 'Solo dulcería', value: this.snackSales,  color: RED },
+        { label: 'Ventas mixtas', value: this.mixedSales,  color: RED },
       ];
       const totalST = this.ticketSales + this.snackSales + this.mixedSales || 1;
 
@@ -738,7 +738,7 @@ export class ReportsComponent implements OnInit, OnDestroy {
       y += 4;
 
       // ── PELÍCULAS MÁS VENDIDAS ───────────────────────────────
-      sectionTitle('Películas más Vendidas');
+      sectionTitle('Películas más vendidas');
 
       if (this.topMovies.length === 0) {
         pdf.setFontSize(9); pdf.setTextColor(...GRAY);
@@ -799,7 +799,7 @@ export class ReportsComponent implements OnInit, OnDestroy {
       y += 4;
 
       // ── PRODUCTOS MÁS SOLICITADOS ────────────────────────────
-      sectionTitle('Productos más Solicitados (Dulcería)');
+      sectionTitle('Productos más solicitados (Dulcería)');
 
       if (this.topSnacks.length === 0) {
         pdf.setFontSize(9); pdf.setTextColor(...GRAY);
@@ -987,8 +987,8 @@ export class ReportsComponent implements OnInit, OnDestroy {
 
         // Desglose boletos vs dulcería
         const desglose = [
-          { label: 'Ingresos por Boletos',  value: fmt(this.periodoResumen.ingresos_boletos || 0),  color: BLUE },
-          { label: 'Ingresos por Dulcería', value: fmt(this.periodoResumen.ingresos_dulceria || 0), color: AMBER },
+          { label: 'Ingresos por boletos',  value: fmt(this.periodoResumen.ingresos_boletos || 0),  color: BLUE },
+          { label: 'Ingresos por dulcería', value: fmt(this.periodoResumen.ingresos_dulceria || 0), color: AMBER },
         ];
         const dw = contentW / 2 - 3;
         desglose.forEach((d, i) => {
@@ -1006,12 +1006,12 @@ export class ReportsComponent implements OnInit, OnDestroy {
 
         // Tabla ingresos diarios
         if (this.periodoDiarios.length > 0) {
-          sectionTitle('Ingresos por Día');
+          sectionTitle('Ingresos por día');
           const dC1 = margin + 2, dC2 = margin + 60, dC3 = pageW - margin - 1;
           tableHeader([
             { label: 'Fecha',            x: dC1 },
-            { label: 'Cantidad Ventas',  x: dC2 },
-            { label: 'Ingreso del Día',  x: dC3, align: 'right' },
+            { label: 'Cantidad de ventas',  x: dC2 },
+            { label: 'Ingreso del día',  x: dC3, align: 'right' },
           ]);
           this.periodoDiarios.forEach((d, i) => {
             tableRow([
@@ -1025,7 +1025,7 @@ export class ReportsComponent implements OnInit, OnDestroy {
 
         // Tabla ranking cajeros
         if (this.periodoCajeros.length > 0) {
-          sectionTitle('Ranking de Cajeros');
+          sectionTitle('Ranking de cajeros');
           const cC1 = margin + 2, cC2 = margin + 16, cC3 = margin + 90, cC4 = pageW - margin - 1;
           tableHeader([
             { label: '#',         x: cC1 },

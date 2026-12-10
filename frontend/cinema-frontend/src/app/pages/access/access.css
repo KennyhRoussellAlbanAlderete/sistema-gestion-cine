@@ -129,8 +129,8 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  background: rgba(227,0,27,0.12);
-  border: 1px solid rgba(227,0,27,0.4);
+  background: rgba(200,16,46,0.12);
+  border: 1px solid rgba(200,16,46,0.4);
   border-radius: 10px;
   padding: 14px 16px;
   margin-bottom: 16px;
@@ -150,7 +150,7 @@
   align-items: flex-start;
   background: linear-gradient(135deg, var(--gray2), #1a1a1a);
   border: 1px solid var(--gray3);
-  border-left: 4px solid var(--primary);
+  border-left: 4px solid var(--marquesina);
   border-radius: 14px;
   padding: 24px;
   margin-bottom: 24px;
@@ -160,15 +160,15 @@
   width: 56px;
   height: 56px;
   border-radius: 12px;
-  background: rgba(227,0,27,0.12);
-  color: var(--primary);
+  background: rgba(242,179,61,0.12);
+  color: var(--marquesina);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 1.9rem;
 }
 .scan-body { flex: 1; min-width: 0; }
-.scan-body h2 { font-size: 1.2rem; margin: 0 0 4px; }
+.scan-body h2 { font-family: var(--font-display); font-size: 1.9rem; font-weight: 800; line-height: 1; margin: 0 0 6px; }
 .scan-body p { color: var(--text-muted); font-size: 0.85rem; margin: 0 0 16px; }
 .scan-body kbd {
   background: var(--gray3);
@@ -192,7 +192,7 @@
   color: var(--white);
   font-family: inherit;
 }
-.scan-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(227,0,27,0.2); }
+.scan-input:focus { outline: none; border-color: var(--marquesina); box-shadow: 0 0 0 3px rgba(242,179,61,0.2); }
 .scan-input::placeholder { color: #555; font-weight: 400; font-size: 1.05rem; letter-spacing: 0; }
 .scan-btn { padding: 0 22px; font-size: 1rem; min-height: 56px; }
 .scan-camera { margin-top: 14px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }

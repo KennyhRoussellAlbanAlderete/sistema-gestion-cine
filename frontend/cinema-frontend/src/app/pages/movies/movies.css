@@ -11,3 +11,6 @@
 .textarea-resizable { resize:vertical; }
 
 .field-centered { margin-bottom:16px; text-align:center; }
+
+.td-poster { width: 56px; }
+.td-poster app-poster { width: 36px; }

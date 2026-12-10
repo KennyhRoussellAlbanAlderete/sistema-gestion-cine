@@ -1,3 +1,23 @@
 
 
 .auth-logo-padded { padding:28px 28px 0; }
+
+
+/* Muro de pósters de la cartelera detrás del formulario */
+.auth-page { position: relative; overflow: hidden; isolation: isolate; }
+.muro {
+  position: absolute;
+  inset: -8%;
+  z-index: -1;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 18px;
+  transform: rotate(-6deg);
+  opacity: 0.22;
+  filter: saturate(0.85);
+  mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, transparent 0 22%, #000 70%);
+  pointer-events: none;
+}
+@media (max-width: 700px) {
+  .muro { grid-template-columns: repeat(3, 1fr); inset: -15%; }
+}

@@ -104,3 +104,37 @@
   .profile-grid { grid-template-columns: 1fr; }
   .profile-stats-grid { grid-template-columns: repeat(2, 1fr); }
 }
+
+
+/* ── Rediseño: identidad sala de cine ── */
+.profile-hero-card { background: transparent; border: none; padding: 0 0 8px; }
+.profile-avatar-xl { background: var(--butaca-2); border: 1px solid var(--borde); color: var(--texto); font-family: var(--font-display); font-size: 2.2rem; }
+.profile-name { font-family: var(--font-display); font-size: 2.6rem; font-weight: 800; line-height: 1; }
+.profile-stats-grid { gap: 0; border-top: 1px solid var(--borde); border-bottom: 1px solid var(--borde); margin: 16px 0 32px; }
+.profile-stat-card { background: transparent; border: none; border-radius: 0; padding: 18px 0; }
+.profile-stat-card + .profile-stat-card { border-left: 1px solid var(--butaca-2); padding-left: 24px; }
+.stat-primary, .stat-success, .stat-silver, .stat-gold { border-left: none; }
+.stat-icon { display: none; }
+.stat-num { font-family: var(--font-display); font-size: 2.2rem; font-weight: 800; line-height: 1; }
+.profile-stat-label { color: var(--texto-2); font-size: 0.85rem; margin-top: 4px; }
+
+.history-section-card { background: transparent; border: none; }
+.history-section-header { padding: 0 0 16px; background: transparent; border-bottom: none; flex-wrap: wrap; gap: 12px; }
+.history-section-title { font-family: var(--font-display); font-size: 1.9rem; font-weight: 800; }
+.filter-tabs { gap: 4px 18px; flex-wrap: wrap; }
+.filtro { background: none; border: none; border-bottom: 2px solid transparent; padding: 6px 0; color: var(--texto-2); font-size: 0.9rem; cursor: pointer; }
+.filtro:hover { color: var(--texto); }
+.filtro.activo { color: var(--texto); border-bottom-color: var(--marquesina); }
+.sale-list { padding: 0; }
+.sale-row-clickable.abierta { background: var(--butaca-2); }
+.sale-type-icon { background: var(--butaca-2); color: var(--texto-2); font-size: 1.2rem; }
+.sale-type-icon[data-tipo="TICKET"] { color: var(--texto); }
+.sale-type-icon[data-tipo="SNACK"] { color: var(--marquesina); }
+.sale-type-icon[data-tipo="MIXED"] { color: var(--verde); }
+.sale-id { font-weight: 600; }
+.sale-total { color: var(--texto); font-size: 1.05rem; }
+@media (max-width: 700px) {
+  .profile-stat-card + .profile-stat-card { padding-left: 16px; }
+  .profile-stat-card:nth-child(3) { border-left: none; padding-left: 0; }
+  .stat-num { font-size: 1.8rem; }
+}

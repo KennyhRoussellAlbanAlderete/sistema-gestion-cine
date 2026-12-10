@@ -30,3 +30,5 @@
 
 /* ── Responsive ── */
 @media (max-width: 900px) { .stats-4col { grid-template-columns: repeat(2, 1fr); } }
+
+.user-avatar.avatar-sm { background: var(--butaca-2); border: 1px solid var(--borde); color: var(--texto); }

@@ -29,9 +29,7 @@
       <div class="report-header">
         <div>
           <h2 class="report-brand">
-            <span class="text-primary">CINE</span>
-            <span class="text-silver">SYSTEM</span>
-            — Reporte General
+            Reporte general
           </h2>
           <p class="report-date">
             Generado el {{ reportDate }}
@@ -42,7 +40,7 @@
             S/&nbsp;{{ totalRevenue | number:'1.2-2' }}
           </div>
           <div class="revenue-label">
-            Ingresos Totales
+            Ingresos totales
           </div>
         </div>
       </div>
@@ -53,14 +51,14 @@
           <div class="stat-icon"><i class="ti ti-receipt"></i></div>
           <div class="stat-info">
             <h3>{{ totalSales }}</h3>
-            <p>Total Ventas</p>
+            <p>Total de ventas</p>
           </div>
         </div>
         <div class="stat-card">
           <div class="stat-icon"><i class="ti ti-ticket"></i></div>
           <div class="stat-info">
             <h3>{{ totalTicketsSold }}</h3>
-            <p>Boletos Vendidos</p>
+            <p>Boletos vendidos</p>
           </div>
         </div>
         <div class="stat-card">
@@ -69,7 +67,7 @@
           </div>
           <div class="stat-info">
             <h3>{{ totalSnackOrders }}</h3>
-            <p>Órdenes Dulcería</p>
+            <p>Pedidos de dulcería</p>
           </div>
         </div>
         <div class="stat-card">
@@ -100,14 +98,14 @@
         <!-- VENTAS POR TIPO -->
         <div class="card">
           <div class="card-header">
-            <h3><i class="ti ti-chart-donut"></i> Ventas por Tipo</h3>
+            <h3><i class="ti ti-chart-donut"></i> Ventas por tipo</h3>
           </div>
           <div class="chart-body">
             <div class="bar-item">
               <div class="bar-label-row">
                 <span>
                   <i class="icon-info"></i>
-                  Solo Boletos
+                  Solo boletos
                 </span>
                 <strong>{{ ticketSales }}</strong>
               </div>
@@ -122,7 +120,7 @@
               <div class="bar-label-row">
                 <span>
                   <i class="icon-warning"></i>
-                  Solo Dulcería
+                  Solo dulcería
                 </span>
                 <strong>{{ snackSales }}</strong>
               </div>
@@ -155,7 +153,7 @@
         <div class="card">
           <div class="card-header">
             <h3>
-              <i class="ti ti-movie"></i> Películas más Vendidas
+              <i class="ti ti-movie"></i> Películas más vendidas
             </h3>
           </div>
           <div class="chart-body">
@@ -173,7 +171,7 @@
                 </span>
               </div>
               <div class="bar-track">
-                <div class="bar-fill bar-fill-primary"
+                <div class="bar-fill bar-fill-silver"
                      [style.width]="getBarWidth(movie.count,
                        topMovies[0]?.count || 1)">
                 </div>
@@ -197,7 +195,7 @@
           <div class="card-header">
             <h3>
               <i class="ti ti-shopping-cart"></i>
-              Productos más Solicitados
+              Productos más solicitados
             </h3>
           </div>
           <div class="chart-body">
@@ -231,7 +229,7 @@
         <!-- ÚLTIMAS VENTAS -->
         <div class="card">
           <div class="card-header">
-            <h3><i class="ti ti-receipt"></i> Últimas Ventas</h3>
+            <h3><i class="ti ti-receipt"></i> Últimas ventas</h3>
           </div>
           <div class="table-container">
             <table>
@@ -251,7 +249,7 @@
                   <td>
                     <span class="badge"
                           [ngClass]="getSaleTypeBadge(sale.saleType)">
-                      {{ sale.saleType }}
+                      {{ sale.saleType | estado }}
                     </span>
                   </td>
                   <td>
@@ -312,7 +310,7 @@
             {{ periodoLoading ? 'Consultando...' : 'Generar reporte' }}
           </button>
           <button *ngIf="periodoResumen"
-                  class="btn btn-danger"
+                  class="btn btn-primary"
                   (click)="generatePeriodPdf()"
                   [disabled]="generatingPdf">
             <i class="ti ti-file-type-pdf"></i>
@@ -409,7 +407,7 @@
           <!-- Ranking de cajeros -->
           <div>
             <h4 class="period-section-title">
-              <i class="ti ti-award"></i> Ranking de Cajeros
+              <i class="ti ti-award"></i> Ranking de cajeros
             </h4>
             <div *ngIf="periodoCajeros.length === 0"
                  class="no-period-data">

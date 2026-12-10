@@ -17,14 +17,7 @@
   justify-content: space-between;
   align-items: center;
 }
-.revenue-today {
-  background: linear-gradient(135deg, #1a0005 0%, #2a000a 100%);
-  border-color: var(--primary);
-}
-.revenue-month {
-  background: linear-gradient(135deg, #0a0f1a 0%, #0d1825 100%);
-  border-color: #2255AA;
-}
+.revenue-today, .revenue-month { background: var(--butaca); border-color: var(--butaca-2); }
 .revenue-label {
   color: var(--text-muted);
   font-size: 0.88rem;
@@ -33,13 +26,14 @@
   gap: 8px;
 }
 .revenue-amount {
-  font-size: 1.9rem;
-  font-weight: 700;
-  color: var(--white);
-  letter-spacing: -0.5px;
+  font-family: var(--font-display);
+  font-size: 2.6rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--texto);
 }
-.revenue-today .revenue-amount { color: var(--primary); }
-.revenue-month .revenue-amount { color: #5599EE; }
+/* Lo de hoy, en ámbar de marquesina */
+.revenue-today .revenue-amount { color: var(--marquesina); }
 
 /* ── Responsive ── */
 @media (max-width: 900px) {

@@ -8,7 +8,7 @@
         <p>Gestión de usuarios del sistema</p>
       </div>
       <button class="btn btn-success" (click)="openModal()">
-        <i class="ti ti-user-plus"></i> Nuevo Usuario
+        <i class="ti ti-user-plus"></i> Nuevo usuario
       </button>
     </div>
 
@@ -60,7 +60,7 @@
       <!-- Filtros Personal -->
       <div class="filter-bar">
         <div class="search-wrap">
-          <i class="search-icon"></i>
+          <i class="ti ti-search search-icon"></i>
           <input type="text"
                  [(ngModel)]="searchText"
                  placeholder="Buscar por usuario o email..."
@@ -69,8 +69,8 @@
 
         <div class="role-filters">
           <button *ngFor="let role of ['TODOS','ADMIN','CASHIER','DOORMAN']"
-                  class="btn btn-sm"
-                  [ngClass]="selectedRole === role ? 'btn-primary' : 'btn-outline'"
+                  type="button" class="filter-chip"
+                  [class.active]="selectedRole === role"
                   (click)="selectedRole = role">
             {{ role === 'TODOS'   ? 'Todos'     :
                role === 'ADMIN'   ? 'Admins'    :
@@ -115,15 +115,15 @@
               <td>
                 <span class="badge"
                       [ngClass]="user.enabled ? 'badge-success' : 'badge-danger'">
-                  {{ user.enabled ? 'ACTIVO' : 'INACTIVO' }}
+                  {{ user.enabled ? 'Activo' : 'Inactivo' }}
                 </span>
               </td>
               <td>
                 <button class="btn btn-warning btn-sm" (click)="editUser(user)">
                   <i class="ti ti-edit"></i> Editar
                 </button>
-                <button class="btn btn-danger btn-sm" (click)="deleteUser(user)">
-                  <i class="ti ti-trash"></i> Eliminar
+                <button class="btn-icon-danger" (click)="deleteUser(user)" title="Eliminar" aria-label="Eliminar">
+                  <i class="ti ti-trash"></i>
                 </button>
               </td>
             </tr>
@@ -157,7 +157,7 @@
       <!-- Search bar Clientes -->
       <div class="client-search-wrap">
         <div class="search-wrap search-narrow">
-          <i class="search-icon"></i>
+          <i class="ti ti-search search-icon"></i>
           <input type="text"
                  [(ngModel)]="clientSearch"
                  placeholder="Buscar cliente por usuario o email..."
@@ -194,15 +194,15 @@
               <td>
                 <span class="badge"
                       [ngClass]="user.enabled ? 'badge-success' : 'badge-danger'">
-                  {{ user.enabled ? 'ACTIVO' : 'INACTIVO' }}
+                  {{ user.enabled ? 'Activo' : 'Inactivo' }}
                 </span>
               </td>
               <td>
                 <button class="btn btn-warning btn-sm" (click)="editUser(user)">
                   <i class="ti ti-edit"></i> Editar
                 </button>
-                <button class="btn btn-danger btn-sm" (click)="deleteUser(user)">
-                  <i class="ti ti-trash"></i> Eliminar
+                <button class="btn-icon-danger" (click)="deleteUser(user)" title="Eliminar" aria-label="Eliminar">
+                  <i class="ti ti-trash"></i>
                 </button>
               </td>
             </tr>
@@ -224,7 +224,7 @@
 <div class="modal-overlay" [ngClass]="{active: showModal}">
   <div class="modal">
     <div class="modal-header">
-      <h3>{{ isEditing ? 'Editar Usuario' : 'Nuevo Usuario' }}</h3>
+      <h3>{{ isEditing ? 'Editar usuario' : 'Nuevo usuario' }}</h3>
       <button class="modal-close" (click)="closeModal()">✕</button>
     </div>
 
@@ -261,7 +261,7 @@
     </div>
 
     <div class="modal-actions">
-      <button class="btn btn-danger" (click)="closeModal()">
+      <button class="btn btn-outline" (click)="closeModal()">
         <i class="ti ti-x"></i> Cancelar
       </button>
       <button class="btn btn-success" (click)="saveUser()">

@@ -8,7 +8,7 @@
         <p>Venta y gestión de boletos</p>
       </div>
       <button class="btn btn-success" (click)="openModal()">
-        <i class="ti ti-plus"></i> Vender Boleto
+        <i class="ti ti-plus"></i> Vender boletos
       </button>
     </div>
 
@@ -29,7 +29,7 @@
     <div *ngIf="!isLoading">
 <div class="card">
       <div class="card-header">
-        <h3><i class="ti ti-ticket"></i> Lista de Boletos</h3>
+        <h3><i class="ti ti-ticket"></i> Boletos</h3>
       </div>
       <div class="table-toolbar">
         <div class="table-search">
@@ -115,7 +115,7 @@
 <div class="modal-overlay" [ngClass]="{active: showModal}">
   <div class="modal modal-lg">
     <div class="modal-header">
-      <h3><i class="ti ti-ticket"></i> Vender Boleto</h3>
+      <h3><i class="ti ti-ticket"></i> Vender boletos</h3>
       <button class="modal-close" (click)="closeModal()">✕</button>
     </div>
 
@@ -128,7 +128,7 @@
            ]"
            class="step-item"
            [style.background]="step === s.n
-             ? 'rgba(227,0,27,0.2)' :
+             ? 'rgba(200,16,46,0.2)' :
              step > s.n ? 'rgba(40,167,69,0.1)' : 'transparent'"
            [style.color]="step === s.n ? 'var(--primary)' :
              step > s.n ? '#4caf7d' : 'var(--text-muted)'">
@@ -241,7 +241,7 @@
       </div>
 
       <div class="modal-actions">
-        <button class="btn btn-danger" (click)="closeModal()">
+        <button class="btn btn-outline" (click)="closeModal()">
           <i class="ti ti-x"></i> Cancelar
         </button>
         <button class="btn btn-success" (click)="goToStep2()"

@@ -33,7 +33,7 @@
     <div *ngIf="!isLoading">
 <div class="card">
       <div class="card-header">
-        <h3><i class="ti ti-receipt"></i> Lista de Ventas</h3>
+        <h3><i class="ti ti-receipt"></i> Ventas</h3>
       </div>
       <div class="table-toolbar">
         <div class="table-search">
@@ -70,7 +70,7 @@
               <td>{{ sale.cashierName }}</td>
               <td>
                 <span class="badge" [ngClass]="getSaleTypeBadge(sale.saleType)">
-                  {{ sale.saleType }}
+                  {{ sale.saleType | estado }}
                 </span>
               </td>
               <td><strong>S/&nbsp;{{ sale.total | number:'1.2-2' }}</strong></td>
@@ -82,7 +82,7 @@
               <td>{{ sale.createdAt | date:'dd/MM/yyyy HH:mm' }}</td>
               <td>
                 <div class="row-actions">
-                <button class="btn btn-info btn-sm" (click)="viewDetail(sale)" title="Ver Detalle">
+                <button class="btn btn-info btn-sm" (click)="viewDetail(sale)" title="Ver detalle">
                   <i class="ti ti-eye"></i>
                 </button>
                 <button class="btn btn-outline btn-sm" (click)="printSale(sale)" title="Imprimir / Generar PDF">
@@ -134,7 +134,7 @@
       <div class="ticket-list-scroll">
         <div *ngFor="let ticket of tickets" (click)="toggleTicket(ticket.id)"
              class="ticket-row"
-             [style.background]="isTicketSelected(ticket.id) ? 'rgba(227,0,27,0.15)' : 'transparent'">
+             [style.background]="isTicketSelected(ticket.id) ? 'rgba(200,16,46,0.15)' : 'transparent'">
           <div>
             <div class="ticket-row-title">
               {{ ticket.movieTitle }} — Asiento {{ ticket.seat }}
@@ -168,7 +168,7 @@
     </div>
 
     <div class="modal-actions">
-      <button class="btn btn-danger" (click)="closeModal()">
+      <button class="btn btn-outline" (click)="closeModal()">
         <i class="ti ti-x"></i> Cancelar
       </button>
       <button class="btn btn-success" (click)="saveSale()">
@@ -197,7 +197,7 @@
       <div>
         <div class="detail-label">Tipo</div>
         <span class="badge" [ngClass]="getSaleTypeBadge(selectedSale.saleType)">
-          {{ selectedSale.saleType }}
+          {{ selectedSale.saleType | estado }}
         </span>
       </div>
       <div>
@@ -211,7 +211,7 @@
         <div>{{ selectedSale.createdAt | date:'dd/MM/yyyy HH:mm' }}</div>
       </div>
       <div>
-        <div class="detail-label">Total General</div>
+        <div class="detail-label">Total general</div>
         <div class="detail-total">
           S/&nbsp;{{ selectedSale.total | number:'1.2-2' }}
         </div>
@@ -289,7 +289,7 @@
           <span class="receipt-logo-cine">CINE</span><span class="receipt-logo-system">SYSTEM</span>
         </div>
       </div>
-      <p class="receipt-subtitle">Comprobante de Venta</p>
+      <p class="receipt-subtitle">Comprobante de venta</p>
       <p class="receipt-address">Lima, Perú · cinesystem.com.pe</p>
       <div class="receipt-divider-dashed"></div>
     </div>

@@ -6,10 +6,10 @@
     <!-- HEADER -->
     <div class="section-header">
       <div class="section-title">
-        <i class="ti ti-ticket"></i> Comprar Boletos
+        Comprar boletos
       </div>
-      <a routerLink="/home" class="btn btn-outline">
-        <i class="ti ti-arrow-left"></i> Volver
+      <a [routerLink]="['/home']" class="btn btn-outline">
+        <i class="ti ti-arrow-left"></i> Volver a cartelera
       </a>
     </div>
 
@@ -21,11 +21,9 @@
              {n:3, label:'Confirmar', icon:'ti-check'}
            ]"
            class="step-item"
-           [style.background]="step === s.n
-             ? 'rgba(227,0,27,0.15)' :
-             step > s.n ? 'rgba(40,167,69,0.1)' : 'transparent'"
-           [style.color]="step === s.n ? 'var(--primary)' :
-             step > s.n ? '#4caf7d' : 'var(--text-muted)'">
+           [class.actual]="step === s.n"
+           [class.hecho]="step > s.n"
+           [attr.aria-current]="step === s.n ? 'step' : null">
         <i class="ti" [ngClass]="step > s.n
           ? 'ti-circle-check' : s.icon"></i>
         {{ s.n }}. {{ s.label }}
@@ -87,9 +85,7 @@
             </div>
 
             <div class="seat-map-wrap">
-              <div class="screen-label">
-                PANTALLA
-              </div>
+              <div class="screen-label">Pantalla</div>
 
               <div class="seat-grid">
                 <div class="seat-row" *ngFor="let row of rows">
@@ -210,7 +206,7 @@
         <div>
           <div class="cart-panel">
             <div class="cart-title">
-              <i class="ti ti-shopping-cart"></i> Mi Pedido
+              <i class="ti ti-shopping-cart"></i> Tu pedido
             </div>
 
             <div *ngFor="let item of snackCart" class="cart-item">
@@ -329,7 +325,7 @@
                   (click)="confirmPurchase()"
                   [disabled]="processing">
             <i class="ti ti-credit-card"></i>
-            {{ processing ? 'Procesando...' : 'Confirmar Compra' }}
+            {{ processing ? 'Procesando...' : 'Pagar' }}
           </button>
 
           <button class="btn btn-outline btn-block btn-mt-sm"

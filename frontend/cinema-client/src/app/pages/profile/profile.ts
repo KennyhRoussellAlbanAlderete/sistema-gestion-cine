@@ -97,10 +97,14 @@ export class ProfileComponent implements OnInit {
     return this.sales.filter(s => s.saleType === this.selectedFilter);
   }
 
+  tipoVenta(type: string): string {
+    return { TICKET: 'Boletos', SNACK: 'Dulcería', MIXED: 'Boletos y dulcería' }[type] ?? 'Compra';
+  }
+
   getSaleIconClass(type: string): string {
     const icons: { [key: string]: string } = {
       'TICKET': 'ti-ticket',
-      'SNACK':  'ti-shopping-cart',
+      'SNACK':  'ti-paper-bag',
       'MIXED':  'ti-receipt'
     };
     return icons[type] || 'ti-receipt';

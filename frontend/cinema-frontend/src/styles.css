@@ -1,20 +1,44 @@
-/* ===== VARIABLES CINESYSTEM — Rojo + Plateado ===== */
+/* ===== TOKENS: "sala de cine" =====
+ * sala      fondo de una sala con las luces apagadas (ciruela casi negro)
+ * butaca    superficies (tarjetas, paneles)
+ * telón     rojo terciopelo: SOLO para la acción principal (comprar, continuar, guardar)
+ * marquesina ámbar de foco de marquesina: lo que pasa hoy, lo urgente, el foco del teclado
+ * boleto    papel crema: SOLO para lo que el cliente ya compró (sus boletos)
+ */
 :root {
-  --primary:       #E3001B;
-  --primary-dark:  #B8001A;
-  --silver:        #C0C0C0;
-  --silver-dark:   #909090;
-  --dark:          #0D0D0D;
-  --gray1:         #161616;
-  --gray2:         #1A1A1A;
-  --gray3:         #222222;
-  --gray4:         #2A2A2A;
-  --white:         #FFFFFF;
-  --text-muted:    #888888;
-  --success:       #28a745;
-  --warning:       #ffc107;
-  --danger:        #E3001B;
-  --info:          #17a2b8;
+  --sala-0:       #100C14;
+  --sala:         #16111B;
+  --butaca:       #1F1925;
+  --butaca-2:     #29212F;
+  --borde:        #3A3042;
+  --telon:        #C8102E;
+  --telon-oscuro: #A00C24;
+  --marquesina:   #F2B33D;
+  --boleto:       #F3E9D2;
+  --tinta:        #2A1F1C;
+  --texto:        #F2ECF4;
+  --texto-2:      #B3A9BB;
+  --verde:        #4CC38A;
+
+  --font-display: 'Big Shoulders Display Variable', 'Arial Narrow', sans-serif;
+  --font-body:    'Instrument Sans Variable', system-ui, sans-serif;
+
+  /* Alias que ya usa el resto de la hoja: apuntan a los tokens nuevos */
+  --primary:      var(--telon);
+  --primary-dark: var(--telon-oscuro);
+  --silver:       #D9D0DF;
+  --silver-dark:  #9E93A6;
+  --dark:         var(--sala-0);
+  --gray1:        var(--sala);
+  --gray2:        var(--butaca);
+  --gray3:        var(--butaca-2);
+  --gray4:        var(--borde);
+  --white:        var(--texto);
+  --text-muted:   var(--texto-2);
+  --success:      var(--verde);
+  --warning:      var(--marquesina);
+  --danger:       #E5484D;
+  --info:         #7FA7E8;
   --sidebar-width: 230px;
 }
 
@@ -23,11 +47,16 @@
   margin: 0;
   padding: 0;
   box-sizing: border-box;
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  font-family: inherit;
+}
+
+html {
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
 }
 
 body {
-  background-color: #111111;
+  background-color: var(--sala);
   color: var(--white);
   min-height: 100vh;
 }
@@ -140,7 +169,8 @@ body {
 .user-avatar {
   width: 34px;
   height: 34px;
-  background: var(--primary);
+  background: var(--butaca-2);
+  border: 1px solid var(--borde);
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -340,7 +370,7 @@ body {
   border: 1px solid var(--primary);
 }
 .btn-danger:hover {
-  background: rgba(227,0,27,0.1);
+  background: rgba(200,16,46,0.1);
 }
 
 .btn-warning {
@@ -431,26 +461,11 @@ tbody td.td-wrap { white-space: normal; min-width: 180px; }
   font-weight: 600;
 }
 
-.badge-success {
-  background: rgba(40,167,69,0.15);
-  color: #4caf7d;
-}
-.badge-danger {
-  background: rgba(227,0,27,0.15);
-  color: #E3001B;
-}
-.badge-warning {
-  background: rgba(255,193,7,0.15);
-  color: #ffc107;
-}
-.badge-info {
-  background: rgba(192,192,192,0.1);
-  color: var(--silver);
-}
-.badge-primary {
-  background: rgba(227,0,27,0.15);
-  color: var(--primary);
-}
+.badge-success { background: rgba(76,195,138,0.14); color: var(--verde); }
+.badge-danger  { background: rgba(229,72,77,0.14); color: var(--danger); }
+.badge-warning { background: rgba(242,179,61,0.14); color: var(--marquesina); }
+.badge-info    { background: var(--butaca-2); color: var(--texto-2); }
+.badge-primary { background: rgba(127,167,232,0.14); color: var(--info); }
 
 /* ===== MODAL ===== */
 .modal-overlay {
@@ -535,9 +550,9 @@ tbody td.td-wrap { white-space: normal; min-width: 180px; }
 }
 
 .alert-danger {
-  background: rgba(227,0,27,0.12);
-  color: #E3001B;
-  border: 1px solid rgba(227,0,27,0.3);
+  background: rgba(200,16,46,0.12);
+  color: var(--telon);
+  border: 1px solid rgba(200,16,46,0.3);
 }
 
 /* ===== LOGIN ===== */
@@ -547,7 +562,7 @@ tbody td.td-wrap { white-space: normal; min-width: 180px; }
   align-items: center;
   min-height: 100vh;
   background: radial-gradient(ellipse at center,
-    #1a0a0a 0%, #0D0D0D 60%, #000 100%);
+    #1a0a0a 0%, var(--sala-0) 60%, #000 100%);
 }
 
 .login-card {
@@ -631,7 +646,7 @@ tbody td.td-wrap { white-space: normal; min-width: 180px; }
   .receipt-header { text-align: center; margin-bottom: 4mm; }
   .receipt-logo-row { margin-bottom: 2mm; }
   .receipt-logo-box { font-size: 20pt; font-weight: 900; letter-spacing: 2px; }
-  .receipt-logo-cine   { color: #c0000a; }
+  .receipt-logo-cine   { color: var(--telon-oscuro); }
   .receipt-logo-system { color: #333; }
   .receipt-subtitle { font-size: 8pt; color: #555; margin: 1mm 0; text-transform: uppercase; letter-spacing: 1px; }
   .receipt-address  { font-size: 7pt; color: #888; margin: 0; }
@@ -659,7 +674,7 @@ tbody td.td-wrap { white-space: normal; min-width: 180px; }
     margin-bottom: 3mm;
   }
   .receipt-sale-label { font-size: 7pt; font-weight: 700; color: #666; letter-spacing: 1px; }
-  .receipt-sale-id    { font-size: 13pt; font-weight: 900; color: #c0000a; }
+  .receipt-sale-id    { font-size: 13pt; font-weight: 900; color: var(--telon-oscuro); }
 
   /* Meta grid */
   .receipt-meta-grid {
@@ -688,7 +703,7 @@ tbody td.td-wrap { white-space: normal; min-width: 180px; }
   /* Ticket card */
   .receipt-ticket-card {
     border: 1px solid #eee;
-    border-left: 3px solid #c0000a;
+    border-left: 3px solid var(--telon-oscuro);
     border-radius: 2px;
     padding: 2mm;
     margin-bottom: 2mm;
@@ -703,7 +718,7 @@ tbody td.td-wrap { white-space: normal; min-width: 180px; }
   .receipt-ticket-num {
     font-size: 7pt;
     font-weight: 700;
-    background: #c0000a;
+    background: var(--telon-oscuro);
     color: white;
     width: 4mm;
     height: 4mm;
@@ -722,7 +737,7 @@ tbody td.td-wrap { white-space: normal; min-width: 180px; }
   .receipt-ticket-price {
     font-size: 9pt;
     font-weight: 700;
-    color: #c0000a;
+    color: var(--telon-oscuro);
   }
   .receipt-ticket-detail {
     display: flex;
@@ -780,7 +795,7 @@ tbody td.td-wrap { white-space: normal; min-width: 180px; }
     padding: 2mm 0;
   }
   .receipt-total-label  { font-size: 9pt; font-weight: 700; letter-spacing: 1px; color: #111; }
-  .receipt-total-amount { font-size: 16pt; font-weight: 900; color: #c0000a; }
+  .receipt-total-amount { font-size: 16pt; font-weight: 900; color: var(--telon-oscuro); }
 
   /* Footer */
   .receipt-footer { text-align: center; margin-top: 4mm; }
@@ -1086,7 +1101,7 @@ tbody td.td-wrap { white-space: normal; min-width: 180px; }
   transition: all 0.15s;
 }
 .filter-chip:hover { color: var(--white); border-color: var(--silver); }
-.filter-chip.active { background: var(--primary); border-color: var(--primary); color: white; }
+.filter-chip.active { background: var(--marquesina); border-color: var(--marquesina); color: var(--tinta); font-weight: 600; }
 .filter-chip .count { opacity: 0.75; margin-left: 4px; }
 .paginador {
   display: flex;
@@ -1114,7 +1129,115 @@ tbody td.td-wrap { white-space: normal; min-width: 180px; }
   margin-left: 6px;
   transition: all 0.15s;
 }
-.btn-icon-danger:hover { color: var(--primary); border-color: rgba(227,0,27,0.4); background: rgba(227,0,27,0.08); }
+.btn-icon-danger:hover { color: var(--primary); border-color: rgba(200,16,46,0.4); background: rgba(200,16,46,0.08); }
 .form-hint { display: block; margin-top: 6px; font-size: 0.75rem; color: var(--text-muted); }
 .row-hint { font-size: 0.75rem; color: var(--text-muted); text-decoration: underline dotted; }
 .row-hint:hover { color: var(--white); }
+
+
+/* ===== BASE DE ACCESIBILIDAD Y TIPOGRAFÍA ===== */
+button, input, select, textarea { font-family: inherit; }
+h1, h2, h3, h4 { letter-spacing: -0.005em; }
+:focus-visible {
+  outline: 2px solid var(--marquesina);
+  outline-offset: 2px;
+}
+::selection { background: var(--marquesina); color: var(--tinta); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+.display { font-family: var(--font-display); font-weight: 800; letter-spacing: 0.01em; line-height: 0.95; }
+
+/* Carga: siluetas en vez de íconos girando */
+.skeleton {
+  background: linear-gradient(90deg, var(--butaca) 0%, var(--butaca-2) 50%, var(--butaca) 100%);
+  background-size: 200% 100%;
+  animation: skeleton 1.4s ease-in-out infinite;
+  border-radius: 6px;
+}
+@keyframes skeleton { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+
+/* ===== IDENTIDAD "SALA DE CINE" EN EL PANEL =====
+ * Misma marca y tipografía que la web de clientes, pero más sobria:
+ * el rojo queda para la acción principal y el ámbar para el foco y lo de hoy. */
+.sidebar-header h2,
+.mobile-brand,
+.login-logo h1 {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--texto);
+}
+.sidebar-header h2 { font-size: 1.55rem; }
+.mobile-brand { font-size: 1.35rem; }
+.login-logo h1 { font-size: 2.2rem; }
+.sidebar-header h2::before,
+.mobile-brand::before,
+.login-logo h1::before {
+  content: '';
+  width: 13px;
+  height: 17px;
+  margin-right: 10px;
+  border-radius: 5px 5px 2px 2px;
+  background: var(--telon);
+  box-shadow: inset 0 -5px 0 var(--telon-oscuro);
+}
+.sidebar-header h2 span, .mobile-brand span, .login-logo h1 span { color: inherit !important; }
+
+.nav-section {
+  color: var(--texto-2);
+  opacity: 0.7;
+  font-size: 0.75rem;
+  text-transform: none;
+  letter-spacing: 0;
+  padding-top: 16px;
+}
+.nav-item.active { border-left-color: var(--marquesina); background: var(--butaca); }
+
+.page-header h1 {
+  font-family: var(--font-display);
+  font-size: 2.3rem;
+  font-weight: 800;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+/* El título ya nombra la sección: el ícono sobra */
+.page-header h1 i { display: none; }
+.page-header p { margin-top: 6px; }
+
+.card-header h3 i { color: var(--texto-2); }
+
+thead th {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--texto-2);
+  background: var(--sala);
+}
+
+.stat-card { border-left: 1px solid var(--gray3); }
+.stat-card:hover { border-left-color: var(--gray3); }
+.stat-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: var(--butaca-2);
+  color: var(--texto-2);
+  font-size: 1.35rem;
+}
+.stat-info h3 { font-family: var(--font-display); font-size: 2.1rem; font-weight: 800; line-height: 1; }
+
+.btn-danger { color: var(--danger); border-color: rgba(229,72,77,0.6); }
+.btn-danger:hover { background: rgba(229,72,77,0.1); }
+.btn-success:disabled, .btn-primary:disabled { background: var(--butaca-2); border-color: var(--butaca-2); color: var(--texto-2); opacity: 1; }

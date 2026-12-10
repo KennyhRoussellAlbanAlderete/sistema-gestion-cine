@@ -24,7 +24,7 @@
 
 .seat-map-label { display:block; margin-bottom:8px; color:var(--silver); font-size:0.82rem; font-weight:500; }
 
-.screen-label { background:linear-gradient(180deg, rgba(227,0,27,0.3), transparent); border-radius:6px 6px 0 0; padding:5px; text-align:center; margin-bottom:8px; color:var(--text-muted); font-size:0.7rem; letter-spacing:2px; }
+.screen-label { background:linear-gradient(180deg, rgba(200,16,46,0.3), transparent); border-radius:6px 6px 0 0; padding:5px; text-align:center; margin-bottom:8px; color:var(--text-muted); font-size:0.7rem; letter-spacing:2px; }
 
 .seat-grid-rows { display:flex; flex-direction:column; gap:4px; }
 

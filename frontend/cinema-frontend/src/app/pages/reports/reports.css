@@ -4,7 +4,7 @@
 
 .report-header { background:var(--gray2); border-radius:10px; padding:20px 24px; margin-bottom:20px; border:1px solid var(--gray3); display:flex; justify-content:space-between; align-items:center; }
 
-.report-brand { font-size:1.3rem; font-weight:700; margin-bottom:4px; }
+.report-brand { font-family: var(--font-display); font-size:2rem; font-weight:800; line-height:1; margin-bottom:6px; }
 
 .text-primary { color:var(--primary); }
 
@@ -101,3 +101,12 @@
   .grid-2col { grid-template-columns: 1fr; }
   .grid-3col { grid-template-columns: 1fr; }
 }
+
+/* Paleta del panel: el rojo queda para acciones, no para datos */
+.text-primary { color: var(--texto); }
+.revenue-amount { font-family: var(--font-display); font-size: 2.6rem; font-weight: 800; line-height: 1; color: var(--marquesina); }
+.bar-fill-info { background: var(--info); }
+.bar-fill-warning { background: var(--marquesina); }
+.bar-fill-primary { background: var(--verde); }
+.bar-fill-silver { background: var(--silver-dark); }
+.movie-revenue-label, .desglose-primary, .td-right-primary { color: var(--texto-2); }

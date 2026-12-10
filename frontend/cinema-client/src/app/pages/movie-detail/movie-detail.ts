@@ -6,12 +6,13 @@ import { MovieService } from '../../core/services/movie.service';
 import { ShowingService } from '../../core/services/showing.service';
 import { Movie } from '../../models/movie.model';
 import { Showing } from '../../models/showing.model';
-import { FechaPipe, HoraPipe } from '../../shared/pipes/formato';
+import { HoraPipe } from '../../shared/pipes/formato';
+import { PosterComponent } from '../../shared/poster/poster';
 
 @Component({
   selector: 'app-movie-detail',
   standalone: true,
-  imports: [FechaPipe, HoraPipe, CommonModule, RouterModule, NavbarComponent],
+  imports: [PosterComponent, HoraPipe, CommonModule, RouterModule, NavbarComponent],
   templateUrl: './movie-detail.html',
   styleUrl: './movie-detail.css'
 })
@@ -20,6 +21,8 @@ export class MovieDetailComponent implements OnInit {
   movie: Movie | null = null;
   showings: Showing[] = [];
   /** Funciones agrupadas por día y sala, como en la cartelera de un cine. */
+  /** Día elegido en la tira de fechas (por defecto el más próximo). */
+  diaSeleccionado = '';
   dias: { fecha: string; etiqueta: string; salas: { sala: string; precio: number; funciones: Showing[] }[] }[] = [];
   loading: boolean = true;
 
@@ -99,6 +102,22 @@ export class MovieDetailComponent implements OnInit {
         salas: [...porSala.entries()].map(([sala, fs]) => ({ sala, precio: Number(fs[0].price), funciones: fs })),
       };
     });
+    this.diaSeleccionado = this.dias[0]?.fecha ?? '';
+  }
+
+  get diaActual() {
+    return this.dias.find(d => d.fecha === this.diaSeleccionado);
+  }
+
+  /** Partes de la fecha para la tira de días: 'jue' y '10'. */
+  partesDia(fecha: string): { semana: string; numero: number; mes: string } {
+    const [y, m, d] = fecha.split('-').map(Number);
+    const f = new Date(y, m - 1, d);
+    return {
+      semana: f.toLocaleDateString('es-PE', { weekday: 'short' }).replace('.', ''),
+      numero: d,
+      mes: f.toLocaleDateString('es-PE', { month: 'short' }).replace('.', ''),
+    };
   }
 
   /** Aviso visual cuando quedan pocos asientos. */
@@ -110,17 +129,5 @@ export class MovieDetailComponent implements OnInit {
     this.router.navigate(['/checkout', showingId]);
   }
 
-  getMovieIcon(genre: string): string {
-    const icons: { [key: string]: string } = {
-      'Accion':          '💥',
-      'Animacion':       '🎨',
-      'Ciencia Ficcion': '🚀',
-      'Comedia':         '😂',
-      'Drama':           '🎭',
-      'Terror':          '👻',
-      'Romance':         '❤️',
-      'Thriller':        '🔪'
-    };
-    return icons[genre || ''] || '🎬';
-  }
+
 }

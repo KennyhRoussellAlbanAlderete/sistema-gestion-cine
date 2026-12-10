@@ -4,12 +4,13 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MovieService } from '../../core/services/movie.service';
 import { Movie } from '../../models/movie.model';
+import { PosterComponent } from '../../shared/poster/poster';
 import { EstadoPipe } from '../../shared/pipes/formato';
 
 @Component({
   selector: 'app-movies',
   standalone: true,
-  imports: [EstadoPipe, CommonModule, SidebarComponent, FormsModule],
+  imports: [PosterComponent, EstadoPipe, CommonModule, SidebarComponent, FormsModule],
   templateUrl: './movies.html',
   styleUrl: './movies.css'
 })

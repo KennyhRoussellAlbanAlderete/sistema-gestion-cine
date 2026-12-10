@@ -3,12 +3,15 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
+import { MovieService } from '../../core/services/movie.service';
+import { PosterComponent } from '../../shared/poster/poster';
+import { Movie } from '../../models/movie.model';
 import { LoginRequest, RegisterRequest } from '../../models/user.model';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
+  imports: [CommonModule, FormsModule, RouterModule, PosterComponent],
   templateUrl: './login.html',
   styleUrl: './login.css'
 })
@@ -35,14 +38,26 @@ export class LoginComponent {
 
   confirmPassword: string = '';
 
+  /** Pósters de la cartelera para el fondo (la cartelera es pública). */
+  muro: Movie[] = [];
+
   constructor(
     private authService: AuthService,
     private router: Router,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    movieService: MovieService
   ) {
     if (this.authService.isLoggedIn()) {
       this.router.navigate(['/home']);
     }
+    movieService.getActive().subscribe({
+      next: (movies) => {
+        // Se repite la cartelera hasta llenar el muro
+        this.muro = movies.length ? Array.from({ length: 18 }, (_, i) => movies[i % movies.length]) : [];
+        this.cdr.detectChanges();
+      },
+      error: () => {}
+    });
   }
 
   setTab(tab: string): void {

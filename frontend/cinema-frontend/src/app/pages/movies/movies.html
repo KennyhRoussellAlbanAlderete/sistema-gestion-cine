@@ -8,7 +8,7 @@
         <p>Gestión del catálogo de películas</p>
       </div>
       <button class="btn btn-success" (click)="openModal()">
-        <i class="ti ti-plus"></i> Nueva Película
+        <i class="ti ti-plus"></i> Nueva película
       </button>
     </div>
 
@@ -31,13 +31,13 @@
 <!-- TABLA -->
     <div class="card">
       <div class="card-header">
-        <h3><i class="ti ti-movie"></i> Lista de Películas</h3>
+        <h3><i class="ti ti-movie"></i> Películas</h3>
       </div>
       <div class="table-container">
         <table>
           <thead>
             <tr>
-              <th>Poster</th>
+              <th>Póster</th>
               <th>ID</th>
               <th>Título</th>
               <th>Género</th>
@@ -49,16 +49,7 @@
           </thead>
           <tbody>
             <tr *ngFor="let movie of movies">
-              <td>
-                <img *ngIf="movie.imageUrl"
-                     [src]="movie.imageUrl"
-                     [alt]="movie.title"
-                     class="movie-thumb"/>
-                <span *ngIf="!movie.imageUrl"
-                      class="movie-thumb-placeholder">
-                  🎬
-                </span>
-              </td>
+              <td class="td-poster"><app-poster [titulo]="movie.title" [genre]="movie.genre" [imagen]="movie.imageUrl" [mostrarTitulo]="false"></app-poster></td>
               <td>{{ movie.id }}</td>
               <td><strong>{{ movie.title }}</strong></td>
               <td>{{ movie.genre }}</td>
@@ -77,9 +68,8 @@
                         (click)="editMovie(movie)">
                   <i class="ti ti-edit"></i> Editar
                 </button>
-                <button class="btn btn-danger btn-sm"
-                        (click)="deleteMovie(movie.id)">
-                  <i class="ti ti-trash"></i> Eliminar
+                <button class="btn-icon-danger" (click)="deleteMovie(movie.id)" title="Eliminar" aria-label="Eliminar">
+                  <i class="ti ti-trash"></i>
                 </button>
               </td>
             </tr>
@@ -101,7 +91,7 @@
 <div class="modal-overlay" [ngClass]="{active: showModal}">
   <div class="modal">
     <div class="modal-header">
-      <h3>{{ isEditing ? 'Editar Película' : 'Nueva Película' }}</h3>
+      <h3>{{ isEditing ? 'Editar película' : 'Nueva película' }}</h3>
       <button class="modal-close" (click)="closeModal()">✕</button>
     </div>
 
@@ -165,7 +155,7 @@
     </div>
 
     <div class="modal-actions">
-      <button class="btn btn-danger" (click)="closeModal()">
+      <button class="btn btn-outline" (click)="closeModal()">
         <i class="ti ti-x"></i> Cancelar
       </button>
       <button class="btn btn-success" (click)="saveMovie()">

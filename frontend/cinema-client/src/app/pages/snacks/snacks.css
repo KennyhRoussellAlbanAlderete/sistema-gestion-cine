@@ -1,40 +1,77 @@
-.td-empty { text-align:center; color:var(--text-muted); }
-.header-actions { display:flex; gap:10px; }
-.snacks-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
-.snack-card { background:var(--gray2); border-radius:12px; border:1px solid var(--gray3); overflow:hidden; }
-.snack-img-area { height:160px; display:flex; align-items:center; justify-content:center; font-size:4rem; background:var(--gray3); }
-.snack-card-body { padding:14px; }
-.snack-card-name { font-size:1rem; font-weight:700; margin-bottom:4px; }
-.snack-card-desc { color:var(--text-muted); font-size:0.82rem; margin-bottom:10px; }
-.snack-card-price { color:var(--primary); font-size:1.1rem; font-weight:700; }
-.snack-card-footer { display:flex; justify-content:space-between; align-items:center; }
-.loading-state { text-align:center; padding:60px; color:var(--text-muted); }
-.loading-icon { font-size:2rem; display:block; margin-bottom:12px; }
+.dulceria { max-width: 1200px; margin: 0 auto; padding: 40px 40px 72px; }
+.encabezado { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 12px 28px; margin-bottom: 28px; }
+.categorias { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.categoria { background: none; border: none; border-bottom: 2px solid transparent; padding: 6px 0; color: var(--texto-2); font-size: 0.92rem; cursor: pointer; }
+.categoria:hover { color: var(--texto); }
+.categoria.activa { color: var(--texto); border-bottom-color: var(--marquesina); }
 
+.layout { display: grid; grid-template-columns: 1fr 320px; gap: 32px; align-items: start; }
+.productos { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 16px; }
+.vacio { color: var(--texto-2); }
 
-.snacks-layout { display:grid; grid-template-columns:1fr 300px; gap:24px; }
-.cart-price-right { margin-left:auto; }
-.loading-state { text-align:center; color:var(--text-muted); padding:40px; }
-.loading-icon { font-size:2rem; display:block; margin-bottom:12px; }
-.td-muted { color:var(--text-muted); font-size:0.78rem; }
-
-.cart-empty-msg { text-align:center; color:var(--text-muted); padding:20px 0; font-size:0.88rem; }
-.empty-icon { font-size:2rem; display:block; margin-bottom:8px; }
-
-
-.genre-filters {
-  margin-bottom: 28px;
-  padding-bottom: 4px;
-  border-bottom: 1px solid var(--gray3);
+.producto {
+  display: flex;
+  flex-direction: column;
+  padding: 18px;
+  background: var(--butaca);
+  border: 1px solid var(--butaca-2);
+  border-radius: 10px;
+  transition: border-color 0.15s;
 }
-
-/* ── Responsive ── */
-@media (max-width: 1100px) {
-  .snacks-grid { grid-template-columns: repeat(2, 1fr); }
+.producto.en-pedido { border-color: var(--marquesina); }
+.producto-icono {
+  width: 48px; height: 48px;
+  border-radius: 12px;
+  display: grid; place-items: center;
+  font-size: 1.5rem;
+  margin-bottom: 14px;
+  background: var(--butaca-2);
+  color: var(--texto);
 }
+.producto-icono[data-cat="BEBIDA"] { background: rgba(127,167,232,0.14); color: #9DBDF0; }
+.producto-icono[data-cat="COMIDA"] { background: rgba(242,179,61,0.14); color: var(--marquesina); }
+.producto-icono[data-cat="DULCE"]  { background: rgba(255,143,177,0.14); color: #FF9DBE; }
+.producto-icono[data-cat="COMBO"]  { background: rgba(76,195,138,0.14); color: var(--verde); }
+.producto-nombre { font-size: 1rem; font-weight: 600; }
+.producto-desc { color: var(--texto-2); font-size: 0.84rem; margin-top: 4px; line-height: 1.45; }
+.producto-pie { margin-top: auto; padding-top: 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.producto-precio { font-weight: 700; font-size: 1.05rem; }
+.cantidad { display: flex; align-items: center; gap: 10px; }
+.cantidad span { min-width: 1.2ch; text-align: center; font-weight: 600; }
+.cantidad button {
+  width: 32px; height: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--borde);
+  background: transparent;
+  color: var(--texto);
+  display: grid; place-items: center;
+  cursor: pointer;
+}
+.cantidad button:hover:not(:disabled) { border-color: var(--marquesina); color: var(--marquesina); }
+.cantidad button:disabled { opacity: 0.35; cursor: not-allowed; }
+
+.pedido {
+  position: sticky;
+  top: calc(var(--navbar-h) + 20px);
+  padding: 22px;
+  background: var(--butaca);
+  border: 1px solid var(--butaca-2);
+  border-radius: 12px;
+}
+.pedido h2 { font-family: var(--font-display); font-size: 1.6rem; font-weight: 800; line-height: 1; margin-bottom: 14px; }
+.pedido-vacio { color: var(--texto-2); font-size: 0.88rem; line-height: 1.5; margin-bottom: 18px; }
+.pedido-items { list-style: none; margin-bottom: 12px; }
+.pedido-items li { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--butaca-2); font-size: 0.9rem; }
+.item-cant { color: var(--texto-2); }
+.item-precio { font-weight: 600; }
+.pedido-total { display: flex; justify-content: space-between; font-weight: 700; font-size: 1.1rem; margin: 6px 0 18px; }
+.pedido-nota { color: var(--texto-2); font-size: 0.78rem; margin-top: 10px; text-align: center; }
+
 @media (max-width: 900px) {
-  .snacks-layout { grid-template-columns: 1fr; }
+  .dulceria { padding: 24px 16px 56px; }
+  .layout { grid-template-columns: 1fr; }
+  .pedido { position: static; }
 }
-@media (max-width: 560px) {
-  .snacks-grid { grid-template-columns: 1fr; }
+@media (max-width: 480px) {
+  .productos { grid-template-columns: 1fr; }
 }

@@ -1,190 +1,151 @@
-.section-subtitle { font-size:1rem; color:var(--text-muted); margin-bottom:14px; display:flex; align-items:center; gap:8px; }
+.mis-boletos { max-width: 860px; margin: 0 auto; padding: 40px 24px 72px; }
+.encabezado { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 28px; }
+.subtitulo { font-size: 1.05rem; font-weight: 600; margin: 8px 0 6px; }
+.nota { color: var(--texto-2); font-size: 0.88rem; line-height: 1.5; max-width: 62ch; margin-bottom: 18px; }
+.lista { display: flex; flex-direction: column; gap: 16px; margin-bottom: 40px; }
+.vacio { color: var(--texto-2); display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding: 8px 0; }
 
-.icon-success { color:#4caf7d; }
+/* ── Boleto de papel ── */
+.boleto {
+  --muesca: 12px;
+  display: grid;
+  grid-template-columns: 1fr 150px;
+  background: var(--boleto);
+  color: var(--tinta);
+  border-radius: 10px;
+  /* Muescas del corte perforado, arriba y abajo, del color del fondo */
+  -webkit-mask:
+    radial-gradient(circle var(--muesca) at calc(100% - 150px) 0, #0000 98%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--muesca) at calc(100% - 150px) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+          mask:
+    radial-gradient(circle var(--muesca) at calc(100% - 150px) 0, #0000 98%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--muesca) at calc(100% - 150px) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+}
+.boleto-cuerpo { padding: 22px 26px; min-width: 0; }
+.boleto-dia { color: var(--telon); font-weight: 700; font-size: 0.85rem; margin-bottom: 4px; }
+.boleto-pelicula {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 2.2rem;
+  line-height: 0.92;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.boleto-datos { display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 16px; }
+.boleto-datos dt { font-size: 0.72rem; opacity: 0.65; }
+.boleto-datos dd { font-weight: 600; font-size: 0.95rem; }
+.boleto-datos dd.grande { font-family: var(--font-display); font-size: 1.5rem; font-weight: 800; line-height: 1; }
 
-.tickets-mb { margin-bottom:30px; }
-
-.btn-mt { margin-top:8px; }
-
-.icon-primary { color:var(--primary); }
-
-.ticket-cancelled-body { opacity:0.6; }
-
-.ticket-seat-cancelled { color:var(--text-muted); }
-
-.badge-mt { margin-top:8px; }
-
-.section-meta-title { font-size:1rem; color:var(--text-muted); margin-bottom:8px; }
-
-/* ── QR hint en ticket card ── */
-.ticket-info { flex: 1; }
-.ticket-qr-hint {
+.boleto-talon {
+  border-left: 2px dashed rgba(42,31,28,0.28);
+  padding: 18px 14px;
   display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.talon-etiqueta { font-size: 0.72rem; opacity: 0.65; }
+.talon-asiento { font-family: var(--font-display); font-size: 3rem; font-weight: 900; line-height: 0.9; }
+.talon-qr {
+  margin-top: 10px;
+  display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin-top: 8px;
-  font-size: 0.75rem;
-  color: var(--text-muted);
+  padding: 8px 14px;
+  border-radius: 6px;
+  border: none;
+  background: var(--tinta);
+  color: var(--boleto);
+  font-weight: 600;
+  font-size: 0.85rem;
+  white-space: nowrap;
+  cursor: pointer;
 }
-.ticket-qr-hint i { color: var(--primary); font-size: 0.85rem; }
-.ticket-qr-btn { margin-bottom: 6px; }
+.talon-qr:hover { background: #000; }
 
-/* ── QR Modal ── */
-.qr-modal {
-  background: var(--gray1);
-  border-radius: 16px;
-  padding: 28px 24px;
+/* ── Dulcería ── */
+.pedidos { display: flex; flex-direction: column; gap: 10px; margin-bottom: 36px; }
+.pedido {
+  display: grid;
+  grid-template-columns: 44px 1fr auto;
+  gap: 16px;
+  align-items: center;
+  padding: 14px 16px;
+  background: var(--butaca);
+  border: 1px solid var(--butaca-2);
+  border-radius: 10px;
+}
+.pedido-icono { width: 44px; height: 44px; border-radius: 10px; background: var(--butaca-2); display: grid; place-items: center; font-size: 1.3rem; color: var(--marquesina); }
+.pedido-info { min-width: 0; }
+.pedido-info h3 { font-size: 0.95rem; font-weight: 600; }
+.pedido-info p { color: var(--texto-2); font-size: 0.85rem; margin-top: 2px; }
+.pedido-lado { display: flex; align-items: center; gap: 12px; }
+.pedido-total { font-weight: 600; }
+
+/* ── Historial ── */
+.historial-toggle {
+  display: flex; align-items: center; gap: 6px;
+  background: none; border: none; padding: 4px 0;
+  color: var(--texto-2); font-size: 0.95rem; font-weight: 600; cursor: pointer;
+}
+.historial-toggle:hover { color: var(--texto); }
+.historial { list-style: none; margin-top: 10px; border-top: 1px solid var(--butaca-2); }
+.historial li {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr auto;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--butaca-2);
+  font-size: 0.88rem;
+  color: var(--texto-2);
+}
+.h-pelicula { color: var(--texto); font-weight: 500; }
+.h-estado { font-size: 0.8rem; }
+.h-estado.cancelado { color: var(--danger); }
+
+/* ── QR ── */
+.qr-boleto {
+  position: relative;
   width: 100%;
   max-width: 340px;
-  border: 1px solid var(--gray3);
+  background: var(--boleto);
+  color: var(--tinta);
+  border-radius: 14px;
+  padding: 28px 24px 22px;
   text-align: center;
-  position: relative;
 }
-.qr-modal-close {
-  position: absolute;
-  top: 14px;
-  right: 14px;
-  background: var(--gray3);
-  border: none;
-  color: var(--text-muted);
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1rem;
-  transition: background 0.2s, color 0.2s;
-}
-.qr-modal-close:hover { background: var(--gray4); color: var(--white); }
-
-.qr-modal-header {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  margin-bottom: 4px;
-}
-.qr-modal-header i {
-  font-size: 1.3rem;
-  color: var(--primary);
-}
-.qr-modal-header h3 {
-  font-size: 1rem;
-  font-weight: 700;
-  margin: 0;
-  color: var(--white);
-}
-.qr-modal-movie {
-  font-size: 1.05rem;
-  font-weight: 600;
-  color: var(--primary);
-  margin-bottom: 10px;
-}
-.qr-modal-details {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 14px;
-  justify-content: center;
-  font-size: 0.78rem;
-  color: var(--text-muted);
-  margin-bottom: 20px;
-}
-.qr-modal-details i { font-size: 0.8rem; }
-
-.qr-code-wrap {
-  background: #ffffff;
-  border-radius: 10px;
-  padding: 12px;
-  display: inline-block;
-  margin-bottom: 16px;
-  box-shadow: 0 2px 12px rgba(0,0,0,0.3);
-}
-.qr-code-img {
-  width: 180px;
-  height: 180px;
-  display: block;
-  image-rendering: pixelated;
-}
-.qr-loading {
-  width: 180px;
-  height: 180px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 2rem;
-  color: #aaa;
-}
-
-.qr-ticket-id {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  background: var(--gray3);
-  border-radius: 8px;
-  padding: 8px 16px;
-  margin-bottom: 14px;
-  font-family: monospace;
-}
-.qr-id-label {
-  font-size: 0.72rem;
-  color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-.qr-id-value {
-  font-size: 1.2rem;
-  font-weight: 700;
-  color: var(--white);
-  letter-spacing: 1px;
-}
-
-.qr-instruction {
-  font-size: 0.78rem;
-  color: var(--text-muted);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  margin: 0;
-}
-.qr-instruction i { color: var(--primary); }
-
-.ticket-hint-muted { margin-top: 4px; }
-.ticket-hint-muted i { color: var(--text-muted); }
-
-.dia-chip {
-  display: inline-block;
-  background: var(--primary);
-  color: white;
-  font-size: 0.65rem;
-  font-weight: 700;
-  padding: 2px 8px;
-  border-radius: 20px;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  margin-right: 6px;
-  vertical-align: middle;
-}
-.historial-toggle {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin: 8px 0 14px;
-  background: none;
-  border: none;
-  color: var(--text-muted);
-  font-family: inherit;
-  font-size: 0.95rem;
-  font-weight: 600;
-  cursor: pointer;
-  padding: 4px 0;
-}
-.historial-toggle:hover { color: var(--white); }
+.qr-cerrar { position: absolute; top: 10px; right: 10px; background: none; border: none; color: var(--tinta); font-size: 1.2rem; cursor: pointer; padding: 6px; border-radius: 6px; }
+.qr-cerrar:hover { background: rgba(42,31,28,0.08); }
+.qr-pelicula { font-family: var(--font-display); font-weight: 900; font-size: 2rem; line-height: 0.92; text-transform: uppercase; padding: 0 18px; text-wrap: balance; }
+.qr-datos { font-size: 0.92rem; margin-top: 6px; }
+.qr-codigo { margin: 18px auto 10px; padding: 12px; background: #fff; border-radius: 10px; width: fit-content; }
+.qr-codigo img { display: block; width: 200px; height: 200px; image-rendering: pixelated; }
+.qr-numero { font-size: 0.95rem; }
+.qr-numero strong { font-family: var(--font-display); font-size: 1.6rem; font-weight: 900; margin-left: 4px; }
+.qr-ayuda { font-size: 0.78rem; opacity: 0.7; margin-top: 2px; }
 
 @media (max-width: 600px) {
-  .ticket-body { flex-direction: column; align-items: flex-start; gap: 12px; }
-  .ticket-right { flex-direction: row; align-items: center; gap: 12px; width: 100%; }
+  .mis-boletos { padding: 24px 16px 56px; }
+  .boleto { grid-template-columns: 1fr 104px; }
+  .boleto {
+    -webkit-mask:
+      radial-gradient(circle var(--muesca) at calc(100% - 104px) 0, #0000 98%, #000) top / 100% 51% no-repeat,
+      radial-gradient(circle var(--muesca) at calc(100% - 104px) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+            mask:
+      radial-gradient(circle var(--muesca) at calc(100% - 104px) 0, #0000 98%, #000) top / 100% 51% no-repeat,
+      radial-gradient(circle var(--muesca) at calc(100% - 104px) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+  }
+  .boleto-cuerpo { padding: 18px 16px; }
+  .boleto-pelicula { font-size: 1.7rem; }
+  .boleto-datos { gap: 6px 18px; }
+  .talon-asiento { font-size: 2.4rem; }
+  .talon-qr { padding: 8px 10px; }
+  .talon-qr i { display: none; }
+  .pedido { grid-template-columns: 40px 1fr; }
+  .pedido-lado { grid-column: 1 / -1; justify-content: space-between; }
+  .historial li { grid-template-columns: 1fr auto; gap: 2px 12px; }
+  .h-fecha, .h-asiento { grid-column: 1; }
+  .h-estado { grid-column: 2; grid-row: 1; }
 }

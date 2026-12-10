@@ -1,88 +1,66 @@
 <app-navbar></app-navbar>
 
 <div class="page-wrapper">
-  <div class="section" *ngIf="movie">
+  <div class="detalle" *ngIf="movie">
 
-    <!-- MOVIE HEADER -->
-    <div class="movie-hero">
-
-      <!-- POSTER -->
-      <div class="movie-poster movie-poster-detail">
-      <img *ngIf="movie.imageUrl"
-            [src]="movie.imageUrl"
-            [alt]="movie.title"
-            class="poster-img"/>
-      <span *ngIf="!movie.imageUrl">
-            {{ getMovieIcon(movie.genre) }}
-      </span>
-      </div>
-
-      <!-- INFO -->
-      <div class="movie-info-detail">
-        <div class="genre-wrap">
-          <span class="badge badge-info">{{ movie.genre }}</span>
-        </div>
-        <h1 class="movie-title-detail">
-          {{ movie.title }}
-        </h1>
-        <div class="movie-meta">
-          <span>
-            <i class="ti ti-clock"></i> {{ movie.duration }} minutos
-          </span>
-          <span>
-            <i class="ti ti-theater"></i> {{ movie.genre }}
-          </span>
-        </div>
-        <p class="movie-desc">
-          {{ movie.description }}
+    <section class="ficha">
+      <app-poster class="ficha-poster" [titulo]="movie.title" [genre]="movie.genre" [imagen]="movie.imageUrl"></app-poster>
+      <div class="ficha-info">
+        <a routerLink="/home" class="volver"><i class="ti ti-arrow-left"></i> Cartelera</a>
+        <h1 class="ficha-titulo">{{ movie.title }}</h1>
+        <p class="ficha-meta">
+          <span>{{ movie.genre }}</span>
+          <span>{{ movie.duration }} min</span>
         </p>
+        <p class="ficha-sinopsis" *ngIf="movie.description">{{ movie.description }}</p>
       </div>
-    </div>
+    </section>
 
-    <!-- FUNCIONES -->
-    <div class="section-header">
-      <div class="section-title">
-        <i class="ti ti-calendar-event"></i> Funciones Disponibles
+    <section class="funciones" aria-labelledby="titulo-funciones">
+      <h2 id="titulo-funciones" class="funciones-titulo">Elige tu función</h2>
+
+      <div *ngIf="loading" aria-hidden="true">
+        <div class="skeleton" style="height: 64px; max-width: 420px"></div>
+        <div class="skeleton" style="height: 90px; margin-top: 16px"></div>
       </div>
-    </div>
 
-    <div *ngIf="loading" class="empty-state">
-      <i class="ti ti-loader"></i>
-      <p>Cargando funciones...</p>
-    </div>
+      <ng-container *ngIf="!loading && dias.length > 0">
+        <div class="tira-dias" role="tablist" aria-label="Fecha de la función">
+          <button *ngFor="let dia of dias" type="button" role="tab" class="tira-dia"
+                  [class.activo]="dia.fecha === diaSeleccionado"
+                  [attr.aria-selected]="dia.fecha === diaSeleccionado"
+                  (click)="diaSeleccionado = dia.fecha">
+            <span class="tira-semana">{{ dia.etiqueta || partesDia(dia.fecha).semana }}</span>
+            <span class="tira-numero">{{ partesDia(dia.fecha).numero }}</span>
+            <span class="tira-mes">{{ partesDia(dia.fecha).mes }}</span>
+          </button>
+        </div>
 
-    <div class="showings-list" *ngIf="!loading">
-      <div class="dia-block" *ngFor="let dia of dias">
-        <h3 class="dia-titulo">
-          <span class="dia-etiqueta" *ngIf="dia.etiqueta">{{ dia.etiqueta }}</span>
-          {{ dia.fecha | fecha }}
-        </h3>
-        <div class="sala-row" *ngFor="let sala of dia.salas">
-          <div class="sala-info">
-            <span class="sala-nombre"><i class="ti ti-building"></i> {{ sala.sala }}</span>
-            <span class="sala-precio">S/&nbsp;{{ sala.precio | number:'1.2-2' }}</span>
-          </div>
-          <div class="horarios">
-            <button class="horario-chip" *ngFor="let f of sala.funciones"
-                    (click)="goToCheckout(f.id)"
-                    [attr.aria-label]="'Comprar función de las ' + (f.showTime | hora)">
-              <span class="horario-hora">{{ f.showTime | hora }}</span>
-              <span class="horario-asientos" [class.pocos]="pocosAsientos(f)">
-                {{ pocosAsientos(f) ? '¡Quedan ' + f.availableSeats + '!' : f.availableSeats + ' libres' }}
-              </span>
-            </button>
+        <div class="salas" *ngIf="diaActual as dia" role="tabpanel">
+          <div class="sala" *ngFor="let sala of dia.salas">
+            <div class="sala-info">
+              <h3 class="sala-nombre">{{ sala.sala }}</h3>
+              <span class="sala-precio">S/&nbsp;{{ sala.precio | number:'1.2-2' }} por persona</span>
+            </div>
+            <div class="horarios">
+              <button class="horario" *ngFor="let f of sala.funciones" type="button"
+                      (click)="goToCheckout(f.id)"
+                      [attr.aria-label]="'Comprar función de las ' + (f.showTime | hora) + ' en ' + sala.sala">
+                <span class="horario-hora">{{ f.showTime | hora }}</span>
+                <span class="horario-asientos" [class.pocos]="pocosAsientos(f)">
+                  {{ pocosAsientos(f) ? 'Quedan ' + f.availableSeats : f.availableSeats + ' libres' }}
+                </span>
+              </button>
+            </div>
           </div>
         </div>
-      </div>
+      </ng-container>
 
-      <div *ngIf="showings.length === 0" class="empty-state">
-        <i class="ti ti-calendar-off"></i>
-        <p>No hay funciones disponibles para esta película</p>
-        <a routerLink="/home" class="btn btn-outline">
-          <i class="ti ti-arrow-left"></i> Volver a cartelera
-        </a>
+      <div *ngIf="!loading && dias.length === 0" class="sin-funciones">
+        <p>Esta película no tiene funciones programadas por ahora.</p>
+        <a routerLink="/home" class="btn btn-outline">Ver otras películas</a>
       </div>
-    </div>
+    </section>
 
   </div>
 </div>

@@ -1,11 +1,14 @@
 <div class="auth-page">
+  <div class="muro" aria-hidden="true">
+    <app-poster *ngFor="let m of muro" [titulo]="m.title" [genre]="m.genre" [imagen]="m.imageUrl"></app-poster>
+  </div>
   <div class="auth-card">
 
     <div class="auth-logo auth-logo-padded">
       <h1>
         <span class="red">CINE</span><span class="silver">SYSTEM</span>
       </h1>
-      <p>Tu experiencia de cine comienza aquí</p>
+      <p>Compra tus entradas y elige tu butaca</p>
     </div>
 
     <!-- TABS -->
@@ -13,7 +16,7 @@
       <div class="auth-tab"
            [ngClass]="{active: activeTab === 'login'}"
            (click)="setTab('login')">
-        <i class="ti ti-login"></i> Iniciar Sesión
+        <i class="ti ti-login"></i> Iniciar sesión
       </div>
       <div class="auth-tab"
            [ngClass]="{active: activeTab === 'register'}"
@@ -56,7 +59,7 @@
                 (click)="login()"
                 [disabled]="loading">
           <i class="ti ti-login"></i>
-          {{ loading ? 'Iniciando sesión...' : 'Iniciar Sesión' }}
+          {{ loading ? 'Iniciando sesión...' : 'Iniciar sesión' }}
         </button>
       </div>
 
@@ -86,7 +89,7 @@
           </div>
         </div>
         <div class="form-group">
-          <label>Confirmar Contraseña</label>
+          <label>Confirmar contraseña</label>
           <input type="password"
                  [(ngModel)]="confirmPassword"
                  (keypress)="onEnter($event)"
@@ -96,7 +99,7 @@
                 (click)="register()"
                 [disabled]="loading">
           <i class="ti ti-user-plus"></i>
-          {{ loading ? 'Creando cuenta...' : 'Crear Cuenta' }}
+          {{ loading ? 'Creando cuenta...' : 'Crear cuenta' }}
         </button>
       </div>
 
