@@ -19,7 +19,7 @@
     </div>
 
     <!-- STATS -->
-    <div class="stats-grid" class="stats-grid stats-4col">
+    <div class="stats-grid stats-4col">
       <div class="stat-card">
         <div class="stat-icon"><i class="ti ti-list"></i></div>
         <div class="stat-info">
@@ -51,28 +51,28 @@
     </div>
 
     <!-- FILTROS -->
-    <div class="card" class="card filter-card">
+    <div class="card filter-card">
       <div class="filter-row">
-        <div class="form-group" class="form-group form-inline">
+        <div class="form-group form-inline">
           <label>Servicio</label>
           <select [(ngModel)]="filterService" (ngModelChange)="applyFilters()">
             <option value="">Todos</option>
             <option *ngFor="let s of services" [value]="s">{{ s }}</option>
           </select>
         </div>
-        <div class="form-group" class="form-group form-inline form-inline-sm">
+        <div class="form-group form-inline form-inline-sm">
           <label>Acción</label>
           <select [(ngModel)]="filterAction" (ngModelChange)="applyFilters()">
             <option value="">Todas</option>
             <option *ngFor="let a of actions" [value]="a">{{ a }}</option>
           </select>
         </div>
-        <div class="form-group" class="form-group form-inline form-inline-lg">
-          <label>Usuario</label>
+        <div class="form-group form-inline form-inline-lg">
+          <label>Buscar</label>
           <input type="text"
                  [(ngModel)]="filterUser"
                  (ngModelChange)="applyFilters()"
-                 placeholder="Buscar por usuario..."/>
+                 placeholder="Usuario, entidad o detalle..."/>
         </div>
         <button class="btn btn-outline" (click)="clearFilters()">
           <i class="ti ti-x"></i> Limpiar
@@ -93,7 +93,7 @@
 
       <div *ngIf="loading"
            class="loading-state">
-        <i class="ti ti-loader-2" class="loading-icon"></i>
+        <i class="loading-icon"></i>
         <p>Cargando registros...</p>
       </div>
 
@@ -112,7 +112,7 @@
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let log of filteredLogs">
+            <tr *ngFor="let log of tabla.visibles">
               <td>{{ log.id }}</td>
               <td>
                 <span class="service-badge"
@@ -140,14 +140,14 @@
             <tr *ngIf="filteredLogs.length === 0 && !loading">
               <td colspan="8"
                   class="td-empty">
-                <i class="ti ti-history"
-                   class="empty-icon"></i>
+                <i class="empty-icon"></i>
                 No hay registros de auditoría
               </td>
             </tr>
           </tbody>
         </table>
       </div>
+      <app-paginador [tabla]="tabla" *ngIf="!loading"></app-paginador>
     </div>
   </main>
 </div>

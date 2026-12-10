@@ -12,12 +12,13 @@ import { Showing } from '../../models/showing.model';
 import { User } from '../../models/user.model';
 import { SnackProduct, SnackOrder } from '../../models/snack.model';
 import { AuthService } from '../../core/services/auth.service';
+import { TablaPaginada, PaginadorComponent } from '../../shared/tabla/tabla';
 import { FechaPipe, HoraPipe, EstadoPipe } from '../../shared/pipes/formato';
 
 @Component({
   selector: 'app-tickets',
   standalone: true,
-  imports: [FechaPipe, HoraPipe, EstadoPipe, CommonModule, SidebarComponent, FormsModule],
+  imports: [PaginadorComponent, FechaPipe, HoraPipe, EstadoPipe, CommonModule, SidebarComponent, FormsModule],
   templateUrl: './tickets.html',
   styleUrl: './tickets.css'
 })
@@ -27,6 +28,16 @@ export class TicketsComponent implements OnInit {
 
 
   tickets: Ticket[] = [];
+  tabla = new TablaPaginada<Ticket>(
+    t => `${t.id} ${t.movieTitle} ${t.room} ${t.seat} ${t.username}`,
+    t => t.status);
+  readonly filtrosEstado = [
+    { valor: '', etiqueta: 'Todos' },
+    { valor: 'RESERVED', etiqueta: 'Reservados' },
+    { valor: 'ACTIVE', etiqueta: 'Activos' },
+    { valor: 'USED', etiqueta: 'Usados' },
+    { valor: 'CANCELLED', etiqueta: 'Cancelados' },
+  ];
   showings: Showing[] = [];
   users: User[] = [];
   clients: User[] = [];
@@ -92,10 +103,14 @@ export class TicketsComponent implements OnInit {
     this.ticketService.getAll().subscribe({
       next: (data) => {
         this.isLoading = false;
-        this.tickets = data;
+        this.tickets = [...data].sort((a, b) => b.id - a.id);
+        this.tabla.datos = this.tickets;
         this.cdr.detectChanges();
       },
-      error: () => this.showAlert('Error al cargar boletos', 'danger')
+      error: () => {
+        this.isLoading = false;
+        this.showAlert('Error al cargar boletos', 'danger');
+      }
     });
   }
 
@@ -294,6 +309,9 @@ export class TicketsComponent implements OnInit {
       return;
     }
 
+    const ticketIds: number[] = [];
+    let snackOrderId: number | null = null;
+    let ventaEnviada = false;
     try {
       // Obtener username del usuario seleccionado (requerido por ticket-service)
       const selectedUser = this.users.find(
@@ -304,8 +322,7 @@ export class TicketsComponent implements OnInit {
         return;
       }
 
-      // 1. Comprar boletos
-      const ticketIds: number[] = [];
+      // 1. Reservar boletos
       for (const seat of this.selectedSeats) {
         const ticket = await this.ticketService.purchase({
           showingId: this.ticketRequest.showingId,
@@ -317,7 +334,6 @@ export class TicketsComponent implements OnInit {
       }
 
       // 2. Crear orden dulcería si aplica
-      let snackOrderId: number | null = null;
       if (this.snackCart.length > 0) {
         const order = await this.snackService.createOrder({
           userId: this.ticketRequest.userId,
@@ -330,7 +346,8 @@ export class TicketsComponent implements OnInit {
         if (order) snackOrderId = order.id;
       }
 
-      // 3. Crear UNA SOLA venta
+      // 3. Crear UNA SOLA venta (si falla, sale-service ya revierte lo que alcanzó a activar)
+      ventaEnviada = true;
       await this.saleService.create({
         userId: this.ticketRequest.userId,
         username: selectedUser.username,
@@ -346,8 +363,20 @@ export class TicketsComponent implements OnInit {
       this.closeModal();
       this.loadTickets();
 
-    } catch (error) {
-      this.showAlert('Error al procesar la venta', 'danger');
+    } catch (error: any) {
+      // Si falló al reservar un asiento o crear el pedido, se liberan los asientos ya
+      // reservados en vez de dejarlos bloqueados hasta que expiren (15 min).
+      if (!ventaEnviada) {
+        for (const id of ticketIds) {
+          this.ticketService.cancel(id).subscribe({ error: () => {} });
+        }
+        if (snackOrderId) {
+          this.snackService.cancelOrder(snackOrderId).subscribe({ error: () => {} });
+        }
+      }
+      const detalle = error?.error?.message || error?.error?.error;
+      this.showAlert(detalle ? `No se pudo completar la venta: ${detalle}` : 'Error al procesar la venta', 'danger');
+      this.loadTickets();
     }
   }
 

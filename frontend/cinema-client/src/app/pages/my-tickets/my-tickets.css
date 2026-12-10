@@ -154,3 +154,37 @@
 
 .ticket-hint-muted { margin-top: 4px; }
 .ticket-hint-muted i { color: var(--text-muted); }
+
+.dia-chip {
+  display: inline-block;
+  background: var(--primary);
+  color: white;
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 20px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+.historial-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 14px;
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 4px 0;
+}
+.historial-toggle:hover { color: var(--white); }
+
+@media (max-width: 600px) {
+  .ticket-body { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .ticket-right { flex-direction: row; align-items: center; gap: 12px; width: 100%; }
+}

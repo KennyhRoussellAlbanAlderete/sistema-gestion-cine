@@ -1,6 +1,7 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { TablaPaginada, PaginadorComponent } from '../../shared/tabla/tabla';
 import { SidebarComponent } from '../../shared/sidebar/sidebar';
 import { AuditService } from '../../core/services/audit.service';
 import { AuditLog } from '../../models/audit.model';
@@ -8,7 +9,7 @@ import { AuditLog } from '../../models/audit.model';
 @Component({
   selector: 'app-audit',
   standalone: true,
-  imports: [CommonModule, FormsModule, SidebarComponent],
+  imports: [CommonModule, FormsModule, SidebarComponent, PaginadorComponent],
   templateUrl: './audit.html',
   styleUrl: './audit.css'
 })
@@ -16,6 +17,8 @@ export class AuditComponent implements OnInit {
 
   logs: AuditLog[] = [];
   filteredLogs: AuditLog[] = [];
+  /** Paginación sobre los registros ya filtrados (20 por página). */
+  tabla = new TablaPaginada<AuditLog>(() => '', () => '', 20);
   loading: boolean = false;
   alertMessage: string = '';
   alertType: string = '';
@@ -45,7 +48,7 @@ export class AuditComponent implements OnInit {
     this.loading = true;
     this.auditService.getAll().subscribe({
       next: (data) => {
-        this.logs = data;
+        this.logs = [...data].sort((a, b) => b.id - a.id);
         this.applyFilters();
         this.loading = false;
         this.cdr.detectChanges();
@@ -63,11 +66,14 @@ export class AuditComponent implements OnInit {
         log.service === this.filterService;
       const matchAction = !this.filterAction ||
         log.action === this.filterAction;
-      const matchUser = !this.filterUser ||
-        log.performedBy?.toLowerCase().includes(
-          this.filterUser.toLowerCase());
+      const q = this.filterUser.trim().toLowerCase();
+      const matchUser = !q ||
+        `${log.performedBy ?? ''} ${log.entity ?? ''} ${log.entityId ?? ''} ${log.details ?? ''}`
+          .toLowerCase().includes(q);
       return matchService && matchAction && matchUser;
     });
+    this.tabla.datos = this.filteredLogs;
+    this.tabla.reiniciar();
     this.cdr.detectChanges();
   }
 

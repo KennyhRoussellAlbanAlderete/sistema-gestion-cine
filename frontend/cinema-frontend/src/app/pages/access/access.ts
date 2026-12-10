@@ -1,40 +1,59 @@
-import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectorRef, ElementRef, ViewChild, inject } from '@angular/core';
 import { SidebarComponent } from '../../shared/sidebar/sidebar';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AccessService } from '../../core/services/access.service';
-import { TicketService } from '../../core/services/ticket.service';
 import { AuthService } from '../../core/services/auth.service';
-import { AccessLog, AccessRequest } from '../../models/access.model';
-import { Ticket } from '../../models/ticket.model';
+import { AccessLog } from '../../models/access.model';
 import { EstadoPipe } from '../../shared/pipes/formato';
+import { TablaPaginada, PaginadorComponent } from '../../shared/tabla/tabla';
+
+/** Resultado que se muestra a pantalla completa tras validar. */
+interface Resultado {
+  permitido: boolean;
+  titulo: string;
+  detalle: string;
+  log?: AccessLog;
+}
 
 @Component({
   selector: 'app-access',
   standalone: true,
-  imports: [EstadoPipe, CommonModule, SidebarComponent, FormsModule],
+  imports: [EstadoPipe, CommonModule, SidebarComponent, FormsModule, PaginadorComponent],
   templateUrl: './access.html',
   styleUrl: './access.css'
 })
-export class AccessComponent implements OnInit {
+export class AccessComponent implements OnInit, OnDestroy {
   /** Acciones destructivas solo para administradores (el backend también lo exige). */
   readonly esAdmin = inject(AuthService).isAdmin();
+  /** La cámara solo se ofrece donde el navegador sabe leer QR (Chrome en Android, por ejemplo). */
+  readonly camaraDisponible = typeof window !== 'undefined' && 'BarcodeDetector' in window
+    && !!navigator.mediaDevices?.getUserMedia;
 
+  @ViewChild('entrada') entrada?: ElementRef<HTMLInputElement>;
+  @ViewChild('video') video?: ElementRef<HTMLVideoElement>;
 
   logs: AccessLog[] = [];
-  tickets: Ticket[] = [];
-  showModal: boolean = false;
-  alertMessage: string = '';
-  alertType: string = '';
-  totalGranted: number = 0;
-  totalDenied: number = 0;
+  tabla = new TablaPaginada<AccessLog>(
+    l => `${l.ticketId} ${l.movieTitle} ${l.room} ${l.seat} ${l.username} ${l.validatedBy}`,
+    l => l.status);
+  readonly filtrosEstado = [
+    { valor: '', etiqueta: 'Todos' },
+    { valor: 'GRANTED', etiqueta: 'Permitidos' },
+    { valor: 'DENIED', etiqueta: 'Denegados' },
+  ];
 
-  accessRequest: AccessRequest = {
-    ticketId: 0, validatedBy: ''
-  };
-
-
+  alertMessage = '';
+  alertType = '';
   isLoading = false;
+
+  codigo = '';
+  validando = false;
+  resultado: Resultado | null = null;
+  escaneando = false;
+  private stream: MediaStream | null = null;
+  private temporizador?: ReturnType<typeof setTimeout>;
+  private bucleCamara?: ReturnType<typeof setInterval>;
 
   // ── Confirm modal ──
   showConfirm   = false;
@@ -55,8 +74,6 @@ export class AccessComponent implements OnInit {
 
   constructor(
     private accessService: AccessService,
-    private ticketService: TicketService,
-    private authService: AuthService,
     private cdr: ChangeDetectorRef
   ) {}
 
@@ -64,70 +81,144 @@ export class AccessComponent implements OnInit {
     this.loadLogs();
   }
 
+  ngOnDestroy(): void {
+    this.detenerCamara();
+    clearTimeout(this.temporizador);
+  }
+
+  get totalGranted(): number { return this.tabla.contar('GRANTED'); }
+  get totalDenied(): number { return this.tabla.contar('DENIED'); }
+
   loadLogs(): void {
-    this.isLoading = true;
+    this.isLoading = this.logs.length === 0;
     this.accessService.getAll().subscribe({
       next: (data) => {
         this.isLoading = false;
-        this.logs = data.reverse();
-        this.totalGranted = data.filter(l => l.status === 'GRANTED').length;
-        this.totalDenied = data.filter(l => l.status === 'DENIED').length;
+        this.logs = [...data].sort((a, b) => b.id - a.id);
+        this.tabla.datos = this.logs;
         this.cdr.detectChanges();
+        this.enfocar();
       },
-      error: () => this.showAlert('Error al cargar accesos', 'danger')
-    });
-  }
-
-  openModal(): void {
-    this.accessRequest.validatedBy = this.authService.getUsername();
-    this.accessRequest.ticketId = 0;
-    this.ticketIdInput = '';
-    this.showModal = true;
-  }
-
-  ticketIdInput: string = '';
-  isValidating  = false;
-  modalError    = '';
-  modalSuccess  = '';
-
-  onTicketIdInput(): void {
-    const n = parseInt(this.ticketIdInput, 10);
-    this.accessRequest.ticketId = isNaN(n) ? 0 : n;
-  }
-
-  closeModal(): void {
-    this.showModal    = false;
-    this.isValidating = false;
-    this.modalError   = '';
-    this.modalSuccess = '';
-    this.ticketIdInput = '';
-    this.accessRequest.ticketId = 0;
-  }
-
-  validateAccess(): void {
-    this.isValidating = true;
-    this.modalError   = '';
-    this.modalSuccess = '';
-    this.accessService.validate(this.accessRequest).subscribe({
-      next: (result) => {
-        this.isValidating = false;
-        if (result.status === 'GRANTED') {
-          this.modalSuccess = '✅ Acceso PERMITIDO — Boleto #' + this.accessRequest.ticketId;
-          setTimeout(() => {
-            this.closeModal();
-            this.loadLogs();
-          }, 1800);
-        } else {
-          this.modalError = '❌ Acceso DENEGADO: ' + (result.denialReason || 'Boleto no válido');
-        }
-        this.cdr.detectChanges();
-      },
-      error: (err) => {
-        this.isValidating = false;
-        this.modalError   = err?.error?.message || 'Boleto no encontrado o ya utilizado';
-        this.cdr.detectChanges();
+      error: () => {
+        this.isLoading = false;
+        this.showAlert('Error al cargar accesos', 'danger');
       }
     });
+  }
+
+  /**
+   * Acepta el número de boleto o el contenido del QR ("CINESYSTEM-TICKET-42"),
+   * así funciona igual con teclado, lector USB (que "teclea" el QR) o cámara.
+   */
+  private extraerId(texto: string): number | null {
+    const t = texto.trim();
+    const qr = /^CINESYSTEM-TICKET-(\d+)$/i.exec(t);
+    const n = Number(qr ? qr[1] : t);
+    return Number.isInteger(n) && n > 0 ? n : null;
+  }
+
+  validar(): void {
+    if (this.validando) return;
+    const id = this.extraerId(this.codigo);
+    if (id === null) {
+      this.mostrarResultado({
+        permitido: false,
+        titulo: 'Código no válido',
+        detalle: /CINESYSTEM-ORDER-/i.test(this.codigo)
+          ? 'Ese QR es de un pedido de dulcería, no de un boleto'
+          : 'Escanea el QR del boleto o escribe su número',
+      });
+      return;
+    }
+    this.validando = true;
+    this.accessService.validate({ ticketId: id, validatedBy: '' }).subscribe({
+      next: (log) => {
+        this.validando = false;
+        const permitido = log.status === 'GRANTED';
+        this.mostrarResultado({
+          permitido,
+          titulo: permitido ? 'Acceso permitido' : 'Acceso denegado',
+          detalle: permitido
+            ? `Boleto #${id}`
+            : (log.denialReason || 'Boleto no válido'),
+          log,
+        });
+        this.loadLogs();
+      },
+      error: (err) => {
+        this.validando = false;
+        this.mostrarResultado({
+          permitido: false,
+          titulo: err?.status === 404 ? 'Boleto no encontrado' : 'No se pudo validar',
+          detalle: err?.error?.message || `Boleto #${id}`,
+        });
+      }
+    });
+  }
+
+  private mostrarResultado(r: Resultado): void {
+    this.resultado = r;
+    this.codigo = '';
+    this.cdr.detectChanges();
+    clearTimeout(this.temporizador);
+    // El verde se cierra solo para pasar rápido al siguiente; el rojo dura más para leer el motivo.
+    this.temporizador = setTimeout(() => this.cerrarResultado(), r.permitido ? 2200 : 4500);
+  }
+
+  cerrarResultado(): void {
+    clearTimeout(this.temporizador);
+    this.resultado = null;
+    this.cdr.detectChanges();
+    if (this.escaneando) {
+      this.iniciarLectura();
+    } else {
+      this.enfocar();
+    }
+  }
+
+  private enfocar(): void {
+    setTimeout(() => this.entrada?.nativeElement.focus(), 0);
+  }
+
+  // ── Cámara (opcional) ──
+  async abrirCamara(): Promise<void> {
+    try {
+      this.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+      this.escaneando = true;
+      this.cdr.detectChanges();
+      const v = this.video!.nativeElement;
+      v.srcObject = this.stream;
+      await v.play();
+      this.iniciarLectura();
+    } catch {
+      this.detenerCamara();
+      this.showAlert('No se pudo abrir la cámara. Revisa los permisos del navegador.', 'danger');
+    }
+  }
+
+  private iniciarLectura(): void {
+    clearInterval(this.bucleCamara);
+    const detector = new (window as any).BarcodeDetector({ formats: ['qr_code'] });
+    this.bucleCamara = setInterval(async () => {
+      if (!this.video || this.validando || this.resultado) return;
+      try {
+        const codigos = await detector.detect(this.video.nativeElement);
+        if (codigos.length > 0) {
+          clearInterval(this.bucleCamara);
+          this.codigo = codigos[0].rawValue;
+          this.validar();
+        }
+      } catch { /* cuadro aún no disponible */ }
+    }, 300);
+  }
+
+  detenerCamara(): void {
+    clearInterval(this.bucleCamara);
+    this.stream?.getTracks().forEach(t => t.stop());
+    this.stream = null;
+    this.escaneando = false;
+    this.cdr.detectChanges();
+    this.enfocar();
   }
 
   deleteLog(id: number): void {
@@ -154,6 +245,7 @@ export class AccessComponent implements OnInit {
   showAlert(message: string, type: string): void {
     this.alertMessage = message;
     this.alertType = type;
+    this.cdr.detectChanges();
     setTimeout(() => {
       this.alertMessage = '';
       this.cdr.detectChanges();

@@ -18,8 +18,7 @@
     <!-- LOADING -->
     <div *ngIf="loading"
          class="loading-state">
-      <i class="ti ti-loader"
-         class="loading-icon"></i>
+      <i class="loading-icon"></i>
       Cargando reportes...
     </div>
 
@@ -49,7 +48,7 @@
       </div>
 
       <!-- STATS PRINCIPALES -->
-      <div class="stats-grid" class="stats-grid stats-mb">
+      <div class="stats-grid stats-mb">
         <div class="stat-card">
           <div class="stat-icon"><i class="ti ti-receipt"></i></div>
           <div class="stat-info">
@@ -107,7 +106,7 @@
             <div class="bar-item">
               <div class="bar-label-row">
                 <span>
-                  <i class="ti ti-ticket" class="icon-info"></i>
+                  <i class="icon-info"></i>
                   Solo Boletos
                 </span>
                 <strong>{{ ticketSales }}</strong>
@@ -122,8 +121,7 @@
             <div class="bar-item">
               <div class="bar-label-row">
                 <span>
-                  <i class="ti ti-shopping-cart"
-                     class="icon-warning"></i>
+                  <i class="icon-warning"></i>
                   Solo Dulcería
                 </span>
                 <strong>{{ snackSales }}</strong>
@@ -138,8 +136,7 @@
             <div>
               <div class="bar-label-row">
                 <span>
-                  <i class="ti ti-receipt"
-                     class="desglose-amount desglose-primary"></i>
+                  <i class="desglose-amount desglose-primary"></i>
                   Mixtas
                 </span>
                 <strong>{{ mixedSales }}</strong>
@@ -286,7 +283,7 @@
     <!-- ═══════════════════════════════════════════════════════
          REPORTE POR PERÍODO — usa procedimientos almacenados
          ═══════════════════════════════════════════════════════ -->
-    <div class="card" class="card period-card">
+    <div class="card period-card">
       <div class="card-header">
         <h3>
           <i class="ti ti-database"></i>
@@ -300,7 +297,7 @@
 
         <!-- Selector de fechas -->
         <div class="period-filters">
-          <div class="form-group" class="form-group form-inline">
+          <div class="form-group form-inline">
             <label>Desde</label>
             <input type="date" [(ngModel)]="periodoDesde"/>
           </div>

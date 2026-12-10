@@ -19,6 +19,8 @@ export class MovieDetailComponent implements OnInit {
 
   movie: Movie | null = null;
   showings: Showing[] = [];
+  /** Funciones agrupadas por día y sala, como en la cartelera de un cine. */
+  dias: { fecha: string; etiqueta: string; salas: { sala: string; precio: number; funciones: Showing[] }[] }[] = [];
   loading: boolean = true;
 
   constructor(
@@ -48,16 +50,60 @@ export class MovieDetailComponent implements OnInit {
   }
 
   loadShowings(): void {
-    this.showingService.getAll().subscribe({
+    this.showingService.getByMovie(this.movie!.id).subscribe({
       next: (showings) => {
-        this.showings = showings.filter(s =>
-          s.movieTitle === this.movie?.title &&
-          s.status === 'SCHEDULED' &&
-          s.availableSeats > 0);
+        const ahora = new Date();
+        this.showings = showings
+          .filter(s =>
+            s.status === 'SCHEDULED' &&
+            s.availableSeats > 0 &&
+            this.inicio(s) > ahora)
+          .sort((a, b) => this.inicio(a).getTime() - this.inicio(b).getTime());
+        this.agrupar();
+        this.loading = false;
+        this.cdr.detectChanges();
+      },
+      error: () => {
         this.loading = false;
         this.cdr.detectChanges();
       }
     });
+  }
+
+  private inicio(s: Showing): Date {
+    const [y, m, d] = String(s.showDate).split('-').map(Number);
+    const [hh, mm] = String(s.showTime).split(':').map(Number);
+    return new Date(y, m - 1, d, hh, mm);
+  }
+
+  private agrupar(): void {
+    const hoy = new Date();
+    const clave = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+    const manana = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() + 1);
+    const porDia = new Map<string, Showing[]>();
+    for (const s of this.showings) {
+      const lista = porDia.get(String(s.showDate)) ?? [];
+      lista.push(s);
+      porDia.set(String(s.showDate), lista);
+    }
+    this.dias = [...porDia.entries()].map(([fecha, funciones]) => {
+      const d = this.inicio(funciones[0]);
+      const etiqueta = clave(d) === clave(hoy) ? 'Hoy' : clave(d) === clave(manana) ? 'Mañana' : '';
+      const porSala = new Map<string, Showing[]>();
+      for (const f of funciones) {
+        porSala.set(f.room, [...(porSala.get(f.room) ?? []), f]);
+      }
+      return {
+        fecha,
+        etiqueta,
+        salas: [...porSala.entries()].map(([sala, fs]) => ({ sala, precio: Number(fs[0].price), funciones: fs })),
+      };
+    });
+  }
+
+  /** Aviso visual cuando quedan pocos asientos. */
+  pocosAsientos(s: Showing): boolean {
+    return s.availableSeats <= 10;
   }
 
   goToCheckout(showingId: number): void {

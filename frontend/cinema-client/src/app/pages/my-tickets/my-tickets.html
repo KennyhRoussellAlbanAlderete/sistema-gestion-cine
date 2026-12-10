@@ -26,7 +26,7 @@
       <!-- ACTIVOS -->
       <h3 class="section-subtitle">
         <i class="ti ti-circle-check icon-success"></i>
-        Boletos Activos ({{ activeTickets.length }})
+        Próximas funciones ({{ activeTickets.length }})
       </h3>
 
       <div class="tickets-list tickets-mb">
@@ -34,7 +34,10 @@
           <div class="ticket-accent"></div>
           <div class="ticket-body">
             <div class="ticket-info">
-              <div class="ticket-movie">{{ ticket.movieTitle }}</div>
+              <div class="ticket-movie">
+                <span class="dia-chip" *ngIf="etiquetaDia(ticket)">{{ etiquetaDia(ticket) }}</span>
+                {{ ticket.movieTitle }}
+              </div>
               <div class="ticket-detail">
                 <span><i class="ti ti-building"></i> {{ ticket.room }}</span>
                 <span><i class="ti ti-calendar"></i> {{ ticket.showDate | fecha }}</span>
@@ -64,22 +67,22 @@
 
         <div *ngIf="activeTickets.length === 0" class="empty-state">
           <i class="ti ti-ticket-off"></i>
-          <p>No tienes boletos activos</p>
+          <p>No tienes funciones próximas</p>
           <a routerLink="/home" class="btn btn-primary">
             <i class="ti ti-ticket"></i> Comprar boletos
           </a>
         </div>
       </div>
 
-      <!-- CANCELADOS -->
-      <ng-container *ngIf="cancelledTickets.length > 0">
-        <h3 class="section-meta-title">
-          <i class="ti ti-circle-x icon-primary"></i>
-          Boletos Cancelados ({{ cancelledTickets.length }})
-        </h3>
-        <div class="tickets-list">
-          <div class="ticket-card" *ngFor="let ticket of cancelledTickets">
-            <div class="ticket-accent cancelled"></div>
+      <!-- HISTORIAL: usados, cancelados y funciones pasadas -->
+      <ng-container *ngIf="historyTickets.length > 0">
+        <button class="historial-toggle" type="button" (click)="mostrarHistorial = !mostrarHistorial">
+          <i class="ti" [ngClass]="mostrarHistorial ? 'ti-chevron-down' : 'ti-chevron-right'"></i>
+          Historial ({{ historyTickets.length }})
+        </button>
+        <div class="tickets-list" *ngIf="mostrarHistorial">
+          <div class="ticket-card" *ngFor="let ticket of historyTickets">
+            <div class="ticket-accent" [class.cancelled]="ticket.status === 'CANCELLED'"></div>
             <div class="ticket-body ticket-cancelled-body">
               <div>
                 <div class="ticket-movie">{{ ticket.movieTitle }}</div>
@@ -91,14 +94,15 @@
               </div>
               <div class="ticket-right">
                 <div class="ticket-seat ticket-seat-cancelled">{{ ticket.seat }}</div>
-                <div class="ticket-price">S/&nbsp;{{ ticket.price | number:'1.2-2' }}</div>
-                <span class="badge badge-danger badge-mt">CANCELADO</span>
+                <span class="badge badge-mt"
+                      [ngClass]="ticket.status === 'CANCELLED' ? 'badge-danger' : 'badge-info'">
+                  {{ ticket.status === 'ACTIVE' ? 'Función pasada' : (ticket.status | estado) }}
+                </span>
               </div>
             </div>
           </div>
         </div>
       </ng-container>
-
 
       <!-- ÓRDENES DULCERÍA -->
       <ng-container *ngIf="snackOrders.length > 0">

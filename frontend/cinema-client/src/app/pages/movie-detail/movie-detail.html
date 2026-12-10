@@ -7,8 +7,7 @@
     <div class="movie-hero">
 
       <!-- POSTER -->
-      <div class="movie-poster"
-            class="movie-poster movie-poster-detail">
+      <div class="movie-poster movie-poster-detail">
       <img *ngIf="movie.imageUrl"
             [src]="movie.imageUrl"
             [alt]="movie.title"
@@ -53,35 +52,26 @@
     </div>
 
     <div class="showings-list" *ngIf="!loading">
-      <div class="showing-card"
-           *ngFor="let showing of showings">
-        <div class="showing-info">
-          <h4>
-            <i class="ti ti-building"></i> {{ showing.room }}
-          </h4>
-          <div class="showing-detail">
-            <span>
-              <i class="ti ti-calendar"></i>
-              {{ showing.showDate | fecha }}
-            </span>
-            <span>
-              <i class="ti ti-clock"></i>
-              {{ showing.showTime | hora }}
-            </span>
-            <span>
-              <i class="ti ti-armchair"></i>
-              {{ showing.availableSeats }} asientos disponibles
-            </span>
+      <div class="dia-block" *ngFor="let dia of dias">
+        <h3 class="dia-titulo">
+          <span class="dia-etiqueta" *ngIf="dia.etiqueta">{{ dia.etiqueta }}</span>
+          {{ dia.fecha | fecha }}
+        </h3>
+        <div class="sala-row" *ngFor="let sala of dia.salas">
+          <div class="sala-info">
+            <span class="sala-nombre"><i class="ti ti-building"></i> {{ sala.sala }}</span>
+            <span class="sala-precio">S/&nbsp;{{ sala.precio | number:'1.2-2' }}</span>
           </div>
-        </div>
-        <div class="showing-price">
-          <div class="price">S/&nbsp;{{ showing.price | number:'1.2-2' }}</div>
-          <div class="seats">por persona</div>
-          <button class="btn btn-primary"
-                  class="btn btn-primary btn-buy"
-                  (click)="goToCheckout(showing.id)">
-            <i class="ti ti-ticket"></i> Comprar
-          </button>
+          <div class="horarios">
+            <button class="horario-chip" *ngFor="let f of sala.funciones"
+                    (click)="goToCheckout(f.id)"
+                    [attr.aria-label]="'Comprar función de las ' + (f.showTime | hora)">
+              <span class="horario-hora">{{ f.showTime | hora }}</span>
+              <span class="horario-asientos" [class.pocos]="pocosAsientos(f)">
+                {{ pocosAsientos(f) ? '¡Quedan ' + f.availableSeats + '!' : f.availableSeats + ' libres' }}
+              </span>
+            </button>
+          </div>
         </div>
       </div>
 

@@ -166,7 +166,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
         this.selectedSeats = [];
         this.step = 1;
         this.showAlert(
-          'Tiempo agotado. Los asientos fueron liberados.', 'danger');
+          'Se acabó el tiempo. Vuelve a elegir tus asientos.', 'danger');
       }
     }, 1000);
   }
@@ -276,9 +276,11 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     if (!this.showing || this.processing) return;
     this.processing = true;
 
+    const ticketIds: number[] = [];
+    let snackOrderId: number | null = null;
+    let ventaEnviada = false;
     try {
-      // 1. Comprar todos los boletos
-      const ticketIds: number[] = [];
+      // 1. Reservar los asientos (el backend rechaza si alguien los tomó antes)
       for (const seat of this.selectedSeats) {
         const ticket = await this.ticketService.purchase({
           showingId: this.showing.id,
@@ -291,7 +293,6 @@ export class CheckoutComponent implements OnInit, OnDestroy {
 
       // 2. Crear orden de dulcería si aplica
       const username = this.authService.getUsername();
-      let snackOrderId: number | null = null;
       if (this.snackCart.length > 0) {
         const items: SnackOrderItemRequest[] = this.snackCart.map(c => ({
           productId: c.product.id,
@@ -305,7 +306,8 @@ export class CheckoutComponent implements OnInit, OnDestroy {
         if (order) snackOrderId = order.id;
       }
 
-      // 3. Crear UNA SOLA venta con todo
+      // 3. Crear UNA SOLA venta con todo (si falla, sale-service revierte lo que alcanzó a activar)
+      ventaEnviada = true;
       await this.saleService.create({
         userId: this.currentUserId,
         username: username,
@@ -324,9 +326,27 @@ export class CheckoutComponent implements OnInit, OnDestroy {
         this.router.navigate(['/my-tickets']);
       }, 2000);
 
-    } catch (error) {
+    } catch (error: any) {
       this.processing = false;
-      this.showAlert('Error al procesar la compra', 'danger');
+      // Libera lo que se alcanzó a reservar para no bloquear asientos 15 minutos.
+      if (!ventaEnviada) {
+        for (const id of ticketIds) {
+          this.ticketService.cancel(id).subscribe({ error: () => {} });
+        }
+        if (snackOrderId) {
+          this.snackService.cancelOrder(snackOrderId).subscribe({ error: () => {} });
+        }
+      }
+      const detalle = error?.error?.message;
+      if (error?.status === 409) {
+        // Alguien tomó un asiento mientras elegías: refresca el mapa y vuelve al paso 1.
+        this.showAlert(detalle || 'Uno de tus asientos acaba de ser ocupado. Elige otro.', 'danger');
+        this.selectedSeats = [];
+        this.step = 1;
+        this.loadOccupiedSeats(this.showing.id);
+      } else {
+        this.showAlert(detalle || 'No se pudo completar la compra. Inténtalo de nuevo.', 'danger');
+      }
       this.cdr.detectChanges();
     }
   }

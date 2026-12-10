@@ -75,7 +75,6 @@
             <i class="ti ti-shopping-cart"></i>
             Mi Pedido
             <span *ngIf="cartCount > 0"
-                  class="badge badge-danger"
                   class="cart-price-right">
               {{ cartCount }}
             </span>
@@ -83,8 +82,7 @@
 
           <div *ngIf="cart.length === 0"
                class="cart-empty-msg">
-            <i class="ti ti-shopping-cart-off"
-               class="empty-icon"></i>
+            <i class="empty-icon"></i>
             Tu carrito está vacío
           </div>
 

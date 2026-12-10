@@ -1,5 +1,6 @@
 export interface Showing {
   id: number;
+  movieId: number;
   movieTitle: string;
   room: string;
   showDate: string;

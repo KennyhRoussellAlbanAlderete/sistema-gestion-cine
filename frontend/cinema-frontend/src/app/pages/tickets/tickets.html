@@ -31,6 +31,20 @@
       <div class="card-header">
         <h3><i class="ti ti-ticket"></i> Lista de Boletos</h3>
       </div>
+      <div class="table-toolbar">
+        <div class="table-search">
+          <i class="ti ti-search"></i>
+          <input type="search" placeholder="Buscar por película, asiento, cliente o ID"
+                 [(ngModel)]="tabla.busqueda" (ngModelChange)="tabla.reiniciar()">
+        </div>
+        <div class="filter-chips">
+          <button type="button" class="filter-chip" *ngFor="let f of filtrosEstado"
+                  [class.active]="tabla.estado === f.valor"
+                  (click)="tabla.estado = f.valor; tabla.reiniciar()">
+            {{ f.etiqueta }}<span class="count" *ngIf="f.valor">{{ tabla.contar(f.valor) }}</span>
+          </button>
+        </div>
+      </div>
       <div class="table-container">
         <table>
           <thead>
@@ -48,7 +62,7 @@
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let ticket of tickets">
+            <tr *ngFor="let ticket of tabla.visibles">
               <td>{{ ticket.id }}</td>
               <td><strong>{{ ticket.movieTitle }}</strong></td>
               <td>{{ ticket.room }}</td>
@@ -64,26 +78,30 @@
                 </span>
               </td>
               <td>
-                <button *ngIf="ticket.status === 'ACTIVE' || ticket.status === 'RESERVED'"
-                        class="btn btn-warning btn-sm"
-                        (click)="cancelTicket(ticket.id)">
-                  <i class="ti ti-ban"></i> Cancelar
-                </button>
-                <button class="btn btn-danger btn-sm"
-                        (click)="deleteTicket(ticket.id)" *ngIf="esAdmin">
-                  <i class="ti ti-trash"></i> Eliminar
-                </button>
+                <div class="row-actions">
+                  <button *ngIf="ticket.status === 'ACTIVE' || ticket.status === 'RESERVED'"
+                          class="btn btn-warning btn-sm"
+                          (click)="cancelTicket(ticket.id)">
+                    <i class="ti ti-ban"></i> Cancelar
+                  </button>
+                  <button class="btn-icon-danger" *ngIf="esAdmin"
+                          (click)="deleteTicket(ticket.id)"
+                          title="Eliminar registro" aria-label="Eliminar registro">
+                    <i class="ti ti-trash"></i>
+                  </button>
+                </div>
               </td>
             </tr>
-            <tr *ngIf="tickets.length === 0">
+            <tr *ngIf="tabla.filtrados.length === 0">
               <td colspan="10"
                   class="td-empty">
-                No hay boletos registrados
+                {{ tickets.length === 0 ? 'No hay boletos registrados' : 'Ningún boleto coincide con la búsqueda' }}
               </td>
             </tr>
           </tbody>
         </table>
       </div>
+      <app-paginador [tabla]="tabla"></app-paginador>
     </div>
     </div><!-- /ngIf !isLoading -->
   </main>
@@ -91,7 +109,7 @@
 
 <!-- MODAL -->
 <div class="modal-overlay" [ngClass]="{active: showModal}">
-  <div class="modal" class="modal modal-lg">
+  <div class="modal modal-lg">
     <div class="modal-header">
       <h3><i class="ti ti-ticket"></i> Vender Boleto</h3>
       <button class="modal-close" (click)="closeModal()">✕</button>
@@ -152,7 +170,6 @@
             <label>Asientos seleccionados</label>
             <div class="selected-seats-box">
               <span *ngFor="let seat of selectedSeats"
-                    class="badge badge-danger"
                     class="badge badge-danger badge-clickable"
                     (click)="selectSeat(seat)">
                 {{ seat }} ✕
@@ -273,14 +290,13 @@
         </div>
 
         <!-- CARRITO -->
-        <div class="cart-panel" class="cart-panel cart-static">
+        <div class="cart-panel cart-static">
           <div class="cart-title">
             <i class="ti ti-shopping-cart"></i> Carrito
           </div>
           <div *ngFor="let item of snackCart" class="cart-item">
             <div>
-              <div class="cart-item-name"
-                   class="cart-item-name cart-name-sm">
+              <div class="cart-item-name cart-name-sm">
                 {{ item.product.name }}
               </div>
               <div class="cart-qty-label">
@@ -335,7 +351,7 @@
             </div>
             <div *ngFor="let seat of selectedSeats"
                  class="cart-item">
-              <span class="cart-item-name" class="cart-item-name item-sm">
+              <span class="cart-item-name item-sm">
                 Asiento {{ seat }}
               </span>
               <span class="cart-item-price item-sm">

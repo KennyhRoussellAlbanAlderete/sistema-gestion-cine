@@ -58,8 +58,7 @@
 
             <!-- GÉNERO BADGE -->
             <div class="genre-badge-wrap">
-              <span class="badge badge-info"
-                    class="badge badge-info badge-xs">
+              <span class="badge badge-info badge-xs">
                 {{ movie.genre }}
               </span>
             </div>
@@ -84,7 +83,6 @@
             </p>
             <a [routerLink]="['/movie', movie.id]"
                *ngIf="hasShowings(movie.title)"
-               class="btn btn-primary"
                class="btn btn-primary btn-hover-buy">
               <i class="ti ti-ticket"></i> Comprar
             </a>
@@ -100,8 +98,7 @@
         <div *ngIf="hasShowings(movie.title)"
              class="card-footer-active">
           <span class="showings-count">
-            <i class="ti ti-calendar-event"
-               class="icon-primary"></i>
+            <i class="icon-primary"></i>
             {{ getShowingCount(movie.title) }} función(es)
           </span>
           <a [routerLink]="['/movie', movie.id]"
@@ -112,8 +109,7 @@
         </div>
         <div *ngIf="!hasShowings(movie.title)"
              class="card-footer-inactive">
-          <i class="ti ti-calendar-off"
-             class="icon-muted-md"></i>
+          <i class="icon-muted-md"></i>
           <span class="meta-sm">
             Sin funciones disponibles
           </span>

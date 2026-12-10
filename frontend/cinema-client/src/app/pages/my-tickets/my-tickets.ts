@@ -28,7 +28,8 @@ export class MyTicketsComponent implements OnInit {
   snackOrders: SnackOrder[] = [];
   loadingOrders = false;
 
-  get activeOrders():    SnackOrder[] { return this.snackOrders.filter(o => o.status === 'PENDING' || o.status === 'ACTIVE' || o.status === 'COMPLETED'); }
+  // CONFIRMED = pedido pagado: antes quedaba fuera de la lista y "desaparecía" tras la compra.
+  get activeOrders():    SnackOrder[] { return this.snackOrders.filter(o => o.status === 'PENDING' || o.status === 'CONFIRMED'); }
   get cancelledOrders(): SnackOrder[] { return this.snackOrders.filter(o => o.status === 'CANCELLED'); }
 
   loadSnackOrders(): void {
@@ -117,8 +118,38 @@ export class MyTicketsComponent implements OnInit {
     });
   }
 
-  get activeTickets():    Ticket[] { return this.tickets.filter(t => t.status === 'ACTIVE'); }
-  get cancelledTickets(): Ticket[] { return this.tickets.filter(t => t.status === 'CANCELLED'); }
+  mostrarHistorial = false;
+
+  private inicio(t: Ticket): Date {
+    const [y, m, d] = String(t.showDate).split('-').map(Number);
+    const [hh, mm] = String(t.showTime).split(':').map(Number);
+    return new Date(y, m - 1, d, hh || 0, mm || 0);
+  }
+
+  /** Boletos pagados de funciones que aún no terminan (margen de 3 h), de la más próxima a la más lejana. */
+  get activeTickets(): Ticket[] {
+    const limite = Date.now() - 3 * 60 * 60 * 1000;
+    return this.tickets
+      .filter(t => t.status === 'ACTIVE' && this.inicio(t).getTime() > limite)
+      .sort((a, b) => this.inicio(a).getTime() - this.inicio(b).getTime());
+  }
+
+  /** Usados, cancelados y funciones ya pasadas, del más reciente al más antiguo. */
+  get historyTickets(): Ticket[] {
+    const proximos = new Set(this.activeTickets.map(t => t.id));
+    return this.tickets
+      .filter(t => !proximos.has(t.id) && t.status !== 'RESERVED')
+      .sort((a, b) => this.inicio(b).getTime() - this.inicio(a).getTime());
+  }
+
+  /** 'Hoy' / 'Mañana' para resaltar las funciones cercanas. */
+  etiquetaDia(t: Ticket): string {
+    const d = this.inicio(t);
+    const hoy = new Date();
+    const manana = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() + 1);
+    const mismoDia = (a: Date, b: Date) => a.toDateString() === b.toDateString();
+    return mismoDia(d, hoy) ? 'Hoy' : mismoDia(d, manana) ? 'Mañana' : '';
+  }
 
   // ── QR ──
   openQr(ticket: Ticket): void {

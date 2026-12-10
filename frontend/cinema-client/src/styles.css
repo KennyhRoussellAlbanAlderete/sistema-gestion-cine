@@ -341,8 +341,8 @@ a {
   width: 36px;
   height: 36px;
   border-radius: 6px 6px 2px 2px;
-  border: 1px solid var(--gray4);
-  background: var(--gray3);
+  border: 1px solid #4a4a4a;
+  background: #2f2f2f;
   cursor: pointer;
   transition: all 0.15s;
   font-size: 0.7rem;
@@ -352,15 +352,24 @@ a {
   color: var(--text-muted);
 }
 
-.seat:hover { border-color: var(--primary); background: rgba(227,0,27,0.1); }
-.seat.selected { background: var(--primary); border-color: var(--primary); color: white; }
+.seat:hover { border-color: var(--primary); background: rgba(227,0,27,0.18); color: var(--white); }
+.seat.selected {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: white;
+  font-weight: 700;
+  box-shadow: 0 0 0 2px rgba(227,0,27,0.35);
+}
+/* Ocupado: sin número, con ✕ y borde punteado para distinguirlo sin depender solo del color */
 .seat.occupied {
-  background: #2a2a2a;
-  border-color: #333;
+  background: #141414;
+  border: 1px dashed #3a3a3a;
   cursor: not-allowed;
-  opacity: 0.4;
+  font-size: 0;
   position: relative;
 }
+.seat.occupied:hover { background: #141414; border-color: #3a3a3a; }
+.seat.selected:hover { background: #c40018; border-color: #c40018; color: white; }
 .seat-legend {
   display: flex;
   gap: 20px;
@@ -370,8 +379,8 @@ a {
 
 .seat.occupied::after {
   content: '✕';
-  font-size: 0.7rem;
-  color: var(--primary);
+  font-size: 0.8rem;
+  color: #6b6b6b;
 }
 
 .legend-item {

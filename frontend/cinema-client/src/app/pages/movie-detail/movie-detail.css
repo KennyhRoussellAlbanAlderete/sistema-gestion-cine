@@ -22,3 +22,63 @@
   .movie-poster-detail { width: 100%; height: 200px; font-size: 4rem; }
   .movie-meta { flex-wrap: wrap; gap: 12px; }
 }
+
+/* ── Funciones agrupadas por día ── */
+.dia-block { margin-bottom: 18px; }
+.dia-titulo {
+  font-size: 1rem;
+  font-weight: 600;
+  text-transform: capitalize;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.dia-etiqueta {
+  background: var(--primary);
+  color: white;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 20px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.sala-row {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 14px 18px;
+  background: var(--gray2);
+  border: 1px solid var(--gray3);
+  border-radius: 10px;
+  margin-bottom: 10px;
+}
+.sala-info { display: flex; flex-direction: column; gap: 2px; min-width: 120px; }
+.sala-nombre { font-weight: 600; display: flex; align-items: center; gap: 6px; }
+.sala-precio { color: var(--text-muted); font-size: 0.82rem; }
+.horarios { display: flex; flex-wrap: wrap; gap: 10px; }
+.horario-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 96px;
+  padding: 8px 14px;
+  background: transparent;
+  border: 1px solid var(--gray4);
+  border-radius: 8px;
+  color: var(--white);
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: inherit;
+}
+.horario-chip:hover { border-color: var(--primary); background: rgba(227,0,27,0.12); }
+.horario-hora { font-weight: 700; font-size: 0.95rem; }
+.horario-asientos { font-size: 0.7rem; color: var(--text-muted); }
+.horario-asientos.pocos { color: #f5a623; font-weight: 600; }
+
+@media (max-width: 600px) {
+  .sala-row { flex-direction: column; align-items: flex-start; gap: 10px; padding: 12px 14px; }
+  .horario-chip { min-width: 88px; padding: 8px 10px; }
+}

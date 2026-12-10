@@ -40,12 +40,12 @@
     </div>
 
     <!-- CONTADOR -->
-    <div *ngIf="timerStarted && step < 3"
+    <div *ngIf="timerStarted"
          class="timer-card">
       <i class="ti ti-clock timer-clock-icon"
          [style.color]="timerColor"></i>
       <span class="timer-label">
-        Tiempo restante:
+        Completa tu compra en
       </span>
       <span class="timer-value"
             [style.color]="timerColor">
@@ -54,6 +54,17 @@
     </div>
 
     <!-- ===== PASO 1: ASIENTOS ===== -->
+    <!-- Barra fija en celular: el resumen queda debajo del mapa y fuera de la vista -->
+    <div class="mobile-cart-bar" *ngIf="step === 1 && selectedSeats.length > 0">
+      <div>
+        <div class="mobile-cart-seats">{{ selectedSeats.length }} asiento(s): {{ selectedSeats.join(', ') }}</div>
+        <div class="mobile-cart-total">S/&nbsp;{{ totalTicketsPrice | number:'1.2-2' }}</div>
+      </div>
+      <button class="btn btn-primary" (click)="goToStep2()">
+        Continuar <i class="ti ti-arrow-right"></i>
+      </button>
+    </div>
+
     <div *ngIf="step === 1">
       <div class="checkout-grid">
         <div>
@@ -139,16 +150,14 @@
               </span>
             </div>
 
-            <button class="btn btn-primary btn-block"
-                    class="btn btn-primary btn-block btn-mt"
+            <button class="btn btn-primary btn-block btn-mt"
                     (click)="goToStep2()"
                     [disabled]="selectedSeats.length === 0">
               <i class="ti ti-arrow-right"></i>
               Continuar
             </button>
 
-            <button class="btn btn-outline btn-block"
-                    class="btn btn-outline btn-block btn-mt-sm"
+            <button class="btn btn-outline btn-block btn-mt-sm"
                     *ngIf="selectedSeats.length > 0"
                     (click)="selectedSeats = []; clearTimer()">
               <i class="ti ti-x"></i> Limpiar
@@ -220,8 +229,7 @@
 
             <div *ngIf="snackCart.length === 0"
                  class="empty-hint">
-              <i class="ti ti-shopping-cart-off"
-                 class="loading-icon"></i>
+              <i class="loading-icon"></i>
               Sin productos
             </div>
 
@@ -232,23 +240,20 @@
               </span>
             </div>
 
-            <button class="btn btn-primary btn-block"
-                    class="btn btn-primary btn-block btn-mt"
+            <button class="btn btn-primary btn-block btn-mt"
                     (click)="goToStep3()"
                     [disabled]="snackCart.length === 0">
               <i class="ti ti-arrow-right"></i>
               Agregar y Continuar
             </button>
 
-            <button class="btn btn-outline btn-block"
-                    class="btn btn-outline btn-block btn-mt-sm"
+            <button class="btn btn-outline btn-block btn-mt-sm"
                     (click)="skipSnacks()">
               <i class="ti ti-arrow-right"></i>
               Continuar sin dulcería
             </button>
 
-            <button class="btn btn-outline btn-block"
-                    class="btn btn-outline btn-block btn-mt-sm"
+            <button class="btn btn-outline btn-block btn-mt-sm"
                     (click)="goBack()">
               <i class="ti ti-arrow-left"></i>
               Volver a asientos
@@ -327,8 +332,7 @@
             {{ processing ? 'Procesando...' : 'Confirmar Compra' }}
           </button>
 
-          <button class="btn btn-outline btn-block"
-                  class="btn btn-outline btn-block btn-mt-sm"
+          <button class="btn btn-outline btn-block btn-mt-sm"
                   (click)="goBack()"
                   [disabled]="processing">
             <i class="ti ti-arrow-left"></i> Volver

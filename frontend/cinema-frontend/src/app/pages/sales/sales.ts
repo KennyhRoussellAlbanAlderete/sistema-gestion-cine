@@ -10,13 +10,14 @@ import { Sale, SaleRequest } from '../../models/sale.model';
 import { User } from '../../models/user.model';
 import { Ticket } from '../../models/ticket.model';
 import { SnackOrder } from '../../models/snack.model';
-import { FechaPipe, HoraPipe, EstadoPipe, RolPipe } from '../../shared/pipes/formato';
+import { TablaPaginada, PaginadorComponent } from '../../shared/tabla/tabla';
+import { FechaPipe, HoraPipe, EstadoPipe } from '../../shared/pipes/formato';
 import { AuthService } from '../../core/services/auth.service';
 
 @Component({
   selector: 'app-sales',
   standalone: true,
-  imports: [FechaPipe, HoraPipe, EstadoPipe, RolPipe, CommonModule, SidebarComponent, FormsModule],
+  imports: [PaginadorComponent, FechaPipe, HoraPipe, EstadoPipe, CommonModule, SidebarComponent, FormsModule],
   templateUrl: './sales.html',
   styleUrl: './sales.css'
 })
@@ -26,6 +27,17 @@ export class SalesComponent implements OnInit {
 
 
   sales: Sale[] = [];
+  tabla = new TablaPaginada<Sale>(
+    v => `${v.id} ${v.username} ${v.cashierName}`,
+    v => v.status);
+  readonly filtrosEstado = [
+    { valor: '', etiqueta: 'Todas' },
+    { valor: 'COMPLETED', etiqueta: 'Completadas' },
+    { valor: 'CANCELLED', etiqueta: 'Anuladas' },
+  ];
+  /** Boletos reservados y pedidos pendientes de todos los clientes; se filtran por el cliente elegido. */
+  private ticketsReservados: Ticket[] = [];
+  private pedidosPendientes: SnackOrder[] = [];
   users: User[] = [];
   tickets: Ticket[] = [];
   snackOrders: SnackOrder[] = [];
@@ -85,10 +97,14 @@ export class SalesComponent implements OnInit {
     this.saleService.getAll().subscribe({
       next: (data) => {
         this.isLoading = false;
-        this.sales = data.reverse();
+        this.sales = [...data].sort((a, b) => b.id - a.id);
+        this.tabla.datos = this.sales;
         this.cdr.detectChanges();
       },
-      error: () => this.showAlert('Error al cargar ventas', 'danger')
+      error: () => {
+        this.isLoading = false;
+        this.showAlert('Error al cargar ventas', 'danger');
+      }
     });
   }
 
@@ -105,27 +121,27 @@ export class SalesComponent implements OnInit {
 
     this.userService.getAll().subscribe({
       next: (data) => {
-        this.users = data;
-        if (data.length > 0) {
-          this.saleRequest.userId = data[0].id;
-          this.saleRequest.cashierId = data[0].id;
+        // Solo clientes: el cajero es siempre quien inició sesión (lo toma el backend del token).
+        this.users = data.filter(u => u.role === 'CLIENT' || u.role === 'ROLE_CLIENT');
+        if (this.users.length > 0) {
+          this.saleRequest.userId = this.users[0].id;
         }
-        this.cdr.detectChanges();
+        this.onClienteChange();
       }
     });
 
     this.ticketService.getAll().subscribe({
       next: (data) => {
-        this.tickets = data.filter(t => t.status === 'ACTIVE');
-        this.cdr.detectChanges();
+        // sale-service solo cobra boletos RESERVADOS (los activos ya están pagados).
+        this.ticketsReservados = data.filter(t => t.status === 'RESERVED');
+        this.onClienteChange();
       }
     });
 
     this.snackService.getAllOrders().subscribe({
       next: (data) => {
-        this.snackOrders = data.filter(
-          o => o.status === 'COMPLETED');
-        this.cdr.detectChanges();
+        this.pedidosPendientes = data.filter(o => o.status === 'PENDING');
+        this.onClienteChange();
       }
     });
 
@@ -134,6 +150,17 @@ export class SalesComponent implements OnInit {
 
   closeModal(): void {
     this.showModal = false;
+  }
+
+  /** La venta debe ser de un solo cliente: muestra solo sus reservas y pedidos. */
+  onClienteChange(): void {
+    const cliente = this.users.find(u => Number(u.id) === Number(this.saleRequest.userId));
+    const nombre = cliente?.username;
+    this.tickets = this.ticketsReservados.filter(t => t.username === nombre);
+    this.snackOrders = this.pedidosPendientes.filter(o => o.username === nombre);
+    this.selectedTicketIds = [];
+    this.saleRequest.snackOrderId = null;
+    this.cdr.detectChanges();
   }
 
   toggleTicket(ticketId: number): void {
@@ -151,8 +178,8 @@ export class SalesComponent implements OnInit {
   }
 
   saveSale(): void {
-    if (!this.saleRequest.userId || !this.saleRequest.cashierId) {
-      this.showAlert('Selecciona usuario y cajero', 'danger');
+    if (!this.saleRequest.userId) {
+      this.showAlert('Selecciona un cliente', 'danger');
       return;
     }
 
@@ -165,16 +192,14 @@ export class SalesComponent implements OnInit {
 
     // Resolver username y cashierName (requeridos por sale-service)
     const user = this.users.find(u => Number(u.id) === Number(this.saleRequest.userId));
-    const cashier = this.users.find(u => Number(u.id) === Number(this.saleRequest.cashierId));
 
-    if (!user || !cashier) {
-      this.showAlert('Usuario o cajero inválido', 'danger');
+    if (!user) {
+      this.showAlert('Cliente inválido', 'danger');
       return;
     }
 
     this.saleRequest.ticketIds = this.selectedTicketIds;
     this.saleRequest.username = user.username;
-    this.saleRequest.cashierName = cashier.username;
 
     this.saleService.create(this.saleRequest).subscribe({
       next: () => {
@@ -182,7 +207,10 @@ export class SalesComponent implements OnInit {
         this.closeModal();
         this.loadSales();
       },
-      error: () => this.showAlert('Error al registrar venta', 'danger')
+      error: (err) => {
+        const detalle = err?.error?.message || err?.error?.error;
+        this.showAlert(detalle ? `No se pudo registrar: ${detalle}` : 'Error al registrar venta', 'danger');
+      }
     });
   }
 
