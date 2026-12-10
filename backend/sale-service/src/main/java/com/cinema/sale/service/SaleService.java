@@ -27,6 +27,9 @@ import java.util.Map;
 @Service
 public class SaleService {
 
+    /** Nombre del canal para las compras que hace el cliente desde la web. */
+    public static final String VENTA_WEB = "Venta web";
+
     public static final String COMPLETED = "COMPLETED";
     public static final String CANCELLED = "CANCELLED";
     private static final Logger log = LoggerFactory.getLogger(SaleService.class);
@@ -165,8 +168,11 @@ public class SaleService {
             Sale sale = new Sale();
             sale.setUserId(userId);
             sale.setUsername(username);
-            sale.setCashierId(actual.id());
-            sale.setCashierName(actual.username());
+            // Una compra hecha por el propio cliente no pasa por boletería: se registra como canal web,
+            // así los reportes por cajero no mezclan clientes con personal de caja.
+            boolean ventaWeb = !SecurityUtils.esPersonal();
+            sale.setCashierId(ventaWeb ? null : actual.id());
+            sale.setCashierName(ventaWeb ? VENTA_WEB : actual.username());
             sale.setTicketIds(new ArrayList<>(boletos));
             sale.setSnackOrderId(snackOrderId);
             sale.setTicketsTotal(ticketsTotal);

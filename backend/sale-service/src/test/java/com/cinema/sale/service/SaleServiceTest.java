@@ -62,7 +62,8 @@ class SaleServiceTest {
 
         assertEquals(new BigDecimal("57.00"), venta.getTotal());
         assertEquals(7, venta.getUserId());
-        assertEquals("cliente1", venta.getCashierName());
+        assertEquals(SaleService.VENTA_WEB, venta.getCashierName());
+        assertNull(venta.getCashierId());
         verify(tickets).activate(1);
         verify(tickets).activate(2);
         verify(snacks).confirmSnackOrder(9);

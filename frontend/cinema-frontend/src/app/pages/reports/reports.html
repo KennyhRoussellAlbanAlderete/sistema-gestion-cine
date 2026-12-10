@@ -46,12 +46,12 @@
       </div>
 
       <!-- STATS PRINCIPALES -->
-      <div class="stats-grid stats-mb">
+      <div class="stats-grid stats-3col-inline stats-mb">
         <div class="stat-card">
           <div class="stat-icon"><i class="ti ti-receipt"></i></div>
           <div class="stat-info">
             <h3>{{ totalSales }}</h3>
-            <p>Total de ventas</p>
+            <p>Ventas completadas</p>
           </div>
         </div>
         <div class="stat-card">
@@ -67,7 +67,7 @@
           </div>
           <div class="stat-info">
             <h3>{{ totalSnackOrders }}</h3>
-            <p>Pedidos de dulcería</p>
+            <p>Pedidos de dulcería pagados</p>
           </div>
         </div>
         <div class="stat-card">
@@ -85,10 +85,10 @@
           </div>
         </div>
         <div class="stat-card">
-          <div class="stat-icon"><i class="ti ti-cash"></i></div>
+          <div class="stat-icon"><i class="ti ti-armchair"></i></div>
           <div class="stat-info">
-            <h3>S/&nbsp;{{ totalRevenue | number:'1.2-2' }}</h3>
-            <p>Ingresos</p>
+            <h3>{{ ocupacionPct }}&nbsp;%</h3>
+            <p>Ocupación de salas</p>
           </div>
         </div>
       </div>
