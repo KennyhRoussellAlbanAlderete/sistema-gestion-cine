@@ -20,7 +20,11 @@ public interface SaleRepository extends JpaRepository<Sale, Integer> {
     @Query("SELECT COUNT(s) FROM Sale s WHERE s.status = 'COMPLETED'")
     Long getTotalSales();
 
-    /** Ventas completadas que incluyen alguno de estos boletos. */
-    @Query("SELECT DISTINCT s FROM Sale s JOIN s.ticketIds t WHERE t IN :ids AND s.status = 'COMPLETED'")
+    /**
+     * Ventas completadas que incluyen alguno de estos boletos, con todos sus boletos cargados:
+     * se usa desde el listener de Kafka, donde no hay sesión abierta para cargarlos después.
+     */
+    @Query("SELECT DISTINCT s FROM Sale s LEFT JOIN FETCH s.ticketIds WHERE s.status = 'COMPLETED' "
+            + "AND s.id IN (SELECT v.id FROM Sale v JOIN v.ticketIds t WHERE t IN :ids)")
     List<Sale> findCompletadasConBoletos(@Param("ids") Collection<Integer> ids);
 }
