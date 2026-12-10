@@ -1,0 +1,7 @@
+Fuentes incrustadas en los informes PDF del panel:
+
+- Big Shoulders Display (ExtraBold), de Patric King. Licencia SIL Open Font License 1.1.
+- Instrument Sans (Regular y SemiBold), de Instrument. Licencia SIL Open Font License 1.1.
+
+Ambas se distribuyen a través de @fontsource y pueden incluirse libremente en software y documentos.
+Texto de la licencia: https://openfontlicense.org

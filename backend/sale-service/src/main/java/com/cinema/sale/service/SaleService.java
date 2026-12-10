@@ -170,8 +170,9 @@ public class SaleService {
             sale.setUsername(username);
             // Una compra hecha por el propio cliente no pasa por boletería: se registra como canal web,
             // así los reportes por cajero no mezclan clientes con personal de caja.
+            // (cashier_id es obligatorio en la base: guarda quién registró la venta, aquí el propio cliente)
             boolean ventaWeb = !SecurityUtils.esPersonal();
-            sale.setCashierId(ventaWeb ? null : actual.id());
+            sale.setCashierId(actual.id());
             sale.setCashierName(ventaWeb ? VENTA_WEB : actual.username());
             sale.setTicketIds(new ArrayList<>(boletos));
             sale.setSnackOrderId(snackOrderId);

@@ -93,6 +93,7 @@ llamar POST /sales "$CLIENTE" "{\"ticketIds\":[$T1]}"
 esperar_estado "Paga la reserva" 200
 [ "$(jq -r .status <<<"$CUERPO")" = COMPLETED ] && ok "Venta COMPLETED" || mal "Venta: $CUERPO"
 awk -v a="$(jq -r .total <<<"$CUERPO")" -v b="$PRECIO" 'BEGIN{exit !(a+0==b+0)}' && ok "El total (S/ $PRECIO) lo calcula el servidor" || mal "Total incorrecto: $CUERPO"
+[ "$(jq -r .cashierName <<<"$CUERPO")" = "Venta web" ] && ok "La compra del cliente se registra como venta web" || mal "Canal: $CUERPO"
 
 llamar GET "/tickets/$T1" "$ADMIN"
 [ "$(jq -r .status <<<"$CUERPO")" = ACTIVE ] && ok "El boleto pasa a ACTIVE" || mal "Boleto: $CUERPO"
