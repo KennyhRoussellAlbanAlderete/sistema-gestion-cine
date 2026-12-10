@@ -16,13 +16,13 @@ done
 
 echo "Instalando procedimientos almacenados..."
 for archivo in /procedimientos/*.sql; do
-  mysql_cmd < "$archivo" > /dev/null
+  tr -d '\r' < "$archivo" | mysql_cmd > /dev/null
 done
 
 usuarios=$(mysql_cmd -N -e "SELECT COUNT(*) FROM db_auth.users")
 if [ "$usuarios" = "0" ]; then
   echo "Cargando datos de demostración..."
-  mysql_cmd < /demo/datos-demo.sql
+  tr -d '\r' < /demo/datos-demo.sql | mysql_cmd
   echo "Listo: usuarios, películas, funciones de los próximos 7 días y dulcería."
 else
   echo "La base ya tiene datos; no se carga la demo."

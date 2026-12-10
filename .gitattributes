@@ -1,0 +1,7 @@
+# Los scripts y archivos que se ejecutan dentro de contenedores Linux deben tener fin de línea LF,
+# aunque el repositorio se clone en Windows (Git convierte a CRLF por defecto).
+*.sh            text eol=lf
+Dockerfile      text eol=lf
+nginx.conf      text eol=lf
+*.sql           text eol=lf
+docker-compose.yml text eol=lf

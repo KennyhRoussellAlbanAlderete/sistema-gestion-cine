@@ -174,7 +174,8 @@ services:
   datos-demo:
     image: mysql:8.4
     restart: "no"
-    entrypoint: ["sh", "/cargar-datos.sh"]
+    # tr quita los CR por si el repositorio se clonó en Windows con fin de línea CRLF
+    entrypoint: ["sh", "-c", "tr -d '\\r' < /cargar-datos.sh | sh"]
     environment:
       MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-root123}
       DB_HOST: mysql
