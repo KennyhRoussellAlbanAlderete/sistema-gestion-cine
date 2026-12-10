@@ -88,7 +88,7 @@
                      title="Los boletos pagados se anulan anulando su venta">
                     Anular en Ventas
                   </a>
-                  <button class="btn-icon-danger" *ngIf="esAdmin"
+                  <button class="btn-icon-danger" *ngIf="esAdmin && ticket.status === 'CANCELLED'"
                           (click)="deleteTicket(ticket.id)"
                           title="Eliminar registro" aria-label="Eliminar registro">
                     <i class="ti ti-trash"></i>

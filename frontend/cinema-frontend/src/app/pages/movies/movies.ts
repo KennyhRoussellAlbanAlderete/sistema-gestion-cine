@@ -100,7 +100,7 @@ export class MoviesComponent implements OnInit {
           this.closeModal();
           this.loadMovies();
         },
-        error: () => this.showAlert('Error al actualizar', 'danger')
+        error: (err) => this.showAlert(err?.error?.error || 'Error al actualizar', 'danger')
       });
     } else {
       this.movieService.create(this.currentMovie).subscribe({
@@ -109,7 +109,7 @@ export class MoviesComponent implements OnInit {
           this.closeModal();
           this.loadMovies();
         },
-        error: () => this.showAlert('Error al crear película', 'danger')
+        error: (err) => this.showAlert(err?.error?.error || 'Error al crear película', 'danger')
       });
     }
   }
@@ -127,7 +127,7 @@ export class MoviesComponent implements OnInit {
         this.showAlert('Película eliminada correctamente', 'success');
         this.loadMovies();
       },
-      error: () => this.showAlert('Error al eliminar película', 'danger')
+      error: (err) => this.showAlert(err?.error?.error || 'Error al eliminar película', 'danger')
     });
   }
 

@@ -185,10 +185,11 @@ public class TicketService {
         return ticketRepository.save(ticket);
     }
 
+    /** Solo se eliminan boletos cancelados: uno vigente o usado pertenece a una venta o al historial de accesos. */
     public void deleteTicket(Integer id) {
         Ticket ticket = buscar(id);
-        if (RESERVED.equals(ticket.getStatus()) || ACTIVE.equals(ticket.getStatus())) {
-            liberarAsiento(ticket.getShowingId());
+        if (!CANCELLED.equals(ticket.getStatus())) {
+            throw new Errores.Conflicto("Solo se pueden eliminar boletos cancelados");
         }
         ticketRepository.delete(ticket);
         auditEventPublisher.publicar("Ticket", String.valueOf(id), "DELETE", SecurityUtils.nombreActual(),

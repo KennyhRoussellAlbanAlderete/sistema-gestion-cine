@@ -1,5 +1,6 @@
 package com.cinema.access.service;
 
+import com.cinema.common.web.Errores;
 import com.cinema.access.client.TicketClient;
 import com.cinema.access.dto.AccessRequestDTO;
 import com.cinema.access.dto.AccessResponseDTO;
@@ -68,7 +69,7 @@ public class AccessLogService {
         try {
             ticket = ticketClient.getTicket(request.getTicketId());
         } catch (FeignException.NotFound e) {
-            throw new RuntimeException(
+            throw new Errores.NoEncontrado(
                     "Boleto no encontrado con ID: " + request.getTicketId());
         } catch (Exception e) {
             throw new RuntimeException(

@@ -180,4 +180,12 @@ class TicketServiceTest {
         verify(showingClient, times(2)).releaseSeat(3);
         verify(audit, times(2)).publicar(anyString(), anyString(), eq("UPDATE"), eq("sistema"), anyString());
     }
+
+    @Test
+    void soloSeEliminanBoletosCancelados() {
+        SesionDePrueba.como(1, "admin", "ADMIN");
+        when(repo.findById(1)).thenReturn(Optional.of(boleto("ACTIVE", 7)));
+        assertThrows(Errores.Conflicto.class, () -> service.deleteTicket(1));
+        verify(repo, never()).delete(any());
+    }
 }

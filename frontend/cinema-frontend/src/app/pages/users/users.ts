@@ -138,12 +138,12 @@ export class UsersComponent implements OnInit {
     if (this.isEditing) {
       this.userService.update(this.editingId, this.currentUser).subscribe({
         next: () => { this.showAlert('Usuario actualizado correctamente', 'success'); this.closeModal(); this.loadUsers(); },
-        error: () => this.showAlert('Error al actualizar usuario', 'danger')
+        error: (err) => this.showAlert(err?.error?.error || 'Error al actualizar usuario', 'danger')
       });
     } else {
       this.userService.register(this.currentUser).subscribe({
         next: () => { this.showAlert('Usuario creado correctamente', 'success'); this.closeModal(); this.loadUsers(); },
-        error: () => this.showAlert('Error al crear usuario', 'danger')
+        error: (err) => this.showAlert(err?.error?.error || 'Error al crear usuario', 'danger')
       });
     }
   }
@@ -161,7 +161,7 @@ export class UsersComponent implements OnInit {
   _doDeleteUser(user: User): void {
     this.userService.delete(user.id).subscribe({
       next: () => { this.showAlert('Usuario eliminado correctamente', 'success'); this.loadUsers(); },
-      error: () => this.showAlert('Error al eliminar usuario', 'danger')
+      error: (err) => this.showAlert(err?.error?.error || 'Error al eliminar usuario', 'danger')
     });
   }
 

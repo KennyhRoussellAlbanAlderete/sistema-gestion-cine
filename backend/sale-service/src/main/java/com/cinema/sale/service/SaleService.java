@@ -15,6 +15,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Objects;
@@ -197,9 +200,13 @@ public class SaleService {
         List<Integer> boletos = sale.getTicketIds() == null ? List.of() : sale.getTicketIds();
         List<Integer> porCancelar = new ArrayList<>();
         for (Integer ticketId : boletos) {
-            Object estado = ticketClient.getTicket(ticketId).get("status");
+            Map<String, Object> ticket = ticketClient.getTicket(ticketId);
+            Object estado = ticket.get("status");
             if ("USED".equals(estado)) {
                 throw new Errores.Conflicto("No se puede anular: el boleto " + ticketId + " ya fue usado");
+            }
+            if (!"CANCELLED".equals(estado) && funcionYaEmpezo(ticket)) {
+                throw new Errores.Conflicto("No se puede anular: la función del boleto " + ticketId + " ya empezó");
             }
             if (!"CANCELLED".equals(estado)) {
                 porCancelar.add(ticketId);
@@ -218,8 +225,15 @@ public class SaleService {
         return saved;
     }
 
+    /**
+     * Solo se eliminan ventas anuladas: borrar una venta vigente haría desaparecer un cobro
+     * real y dejaría sus boletos pagados sin respaldo.
+     */
     public void deleteSale(Integer id) {
         Sale sale = getSaleById(id);
+        if (!CANCELLED.equals(sale.getStatus())) {
+            throw new Errores.Conflicto("Primero anula la venta; solo se eliminan ventas anuladas");
+        }
         saleRepository.delete(sale);
         auditEventPublisher.publicar("Sale", String.valueOf(id), "DELETE", SecurityUtils.nombreActual(),
                 "Venta eliminada - total S/" + sale.getTotal());
@@ -339,6 +353,18 @@ public class SaleService {
         }
 
         return dto;
+    }
+
+    /** true si la fecha y hora de la función ya pasaron; si no vienen en la respuesta, no bloquea. */
+    boolean funcionYaEmpezo(Map<String, Object> ticket) {
+        try {
+            LocalDateTime inicio = LocalDateTime.of(
+                    LocalDate.parse(String.valueOf(ticket.get("showDate"))),
+                    LocalTime.parse(String.valueOf(ticket.get("showTime"))));
+            return !inicio.isAfter(LocalDateTime.now());
+        } catch (RuntimeException e) {
+            return false;
+        }
     }
 
     private Integer toInteger(Object value) {

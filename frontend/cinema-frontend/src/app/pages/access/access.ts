@@ -150,7 +150,7 @@ export class AccessComponent implements OnInit, OnDestroy {
         this.mostrarResultado({
           permitido: false,
           titulo: err?.status === 404 ? 'Boleto no encontrado' : 'No se pudo validar',
-          detalle: err?.error?.message || `Boleto #${id}`,
+          detalle: err?.error?.error || `Boleto #${id}`,
         });
       }
     });
@@ -234,7 +234,7 @@ export class AccessComponent implements OnInit, OnDestroy {
         this.showAlert('Registro eliminado correctamente', 'success');
         this.loadLogs();
       },
-      error: () => this.showAlert('Error al eliminar', 'danger')
+      error: (err) => this.showAlert(err?.error?.error || 'Error al eliminar', 'danger')
     });
   }
 

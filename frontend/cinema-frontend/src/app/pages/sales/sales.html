@@ -91,7 +91,7 @@
                 <button *ngIf="sale.status === 'COMPLETED'" class="btn btn-warning btn-sm" (click)="cancelSale(sale.id)" title="Anular venta">
                   <i class="ti ti-ban"></i> Anular
                 </button>
-                <button *ngIf="esAdmin" class="btn-icon-danger" (click)="deleteSale(sale.id)"
+                <button *ngIf="esAdmin && sale.status === 'CANCELLED'" class="btn-icon-danger" (click)="deleteSale(sale.id)"
                         title="Eliminar registro" aria-label="Eliminar registro">
                   <i class="ti ti-trash"></i>
                 </button>

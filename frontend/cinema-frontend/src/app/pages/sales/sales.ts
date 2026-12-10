@@ -208,7 +208,7 @@ export class SalesComponent implements OnInit {
         this.loadSales();
       },
       error: (err) => {
-        const detalle = err?.error?.message || err?.error?.error;
+        const detalle = err?.error?.error;
         this.showAlert(detalle ? `No se pudo registrar: ${detalle}` : 'Error al registrar venta', 'danger');
       }
     });
@@ -281,7 +281,7 @@ export class SalesComponent implements OnInit {
         this.showAlert('Venta cancelada correctamente', 'success');
         this.loadSales();
       },
-      error: (err) => this.showAlert(err?.error?.message || 'Error al cancelar venta', 'danger')
+      error: (err) => this.showAlert(err?.error?.error || 'Error al cancelar venta', 'danger')
     });
   }
 
@@ -298,7 +298,7 @@ export class SalesComponent implements OnInit {
         this.showAlert('Venta eliminada correctamente', 'success');
         this.loadSales();
       },
-      error: () => this.showAlert('Error al eliminar venta', 'danger')
+      error: (err) => this.showAlert(err?.error?.error || 'Error al eliminar venta', 'danger')
     });
   }
 

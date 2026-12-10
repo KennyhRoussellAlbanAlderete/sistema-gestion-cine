@@ -11,6 +11,7 @@ import com.cinema.common.web.Errores;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Objects;
 
 @Service
 public class ShowingService {
@@ -82,6 +83,22 @@ public class ShowingService {
         if (data.getCapacity() < vendidos) {
             throw new Errores.ReglaNegocio("La capacidad no puede ser menor a los " + vendidos + " asientos ya vendidos");
         }
+        if (vendidos > 0) {
+            // Los boletos guardan película, sala, fecha y hora; cambiarlas dejaría boletos
+            // con datos falsos y el portero validaría contra una fecha que ya no es la real.
+            boolean cambiaProgramacion = !Objects.equals(showing.getMovieId(), data.getMovieId())
+                    || !Objects.equals(showing.getRoom(), data.getRoom())
+                    || !Objects.equals(showing.getShowDate(), data.getShowDate())
+                    || !Objects.equals(showing.getShowTime(), data.getShowTime());
+            if (cambiaProgramacion) {
+                throw new Errores.ReglaNegocio("La función ya tiene " + vendidos
+                        + " boleto(s) vendido(s): no se puede cambiar película, sala, fecha ni hora");
+            }
+            if ("CANCELLED".equals(data.getStatus()) && !"CANCELLED".equals(showing.getStatus())) {
+                throw new Errores.ReglaNegocio("La función tiene " + vendidos
+                        + " boleto(s) vendido(s): anula esas ventas antes de cancelarla");
+            }
+        }
         showing.setMovieId(data.getMovieId());
         showing.setMovieTitle(data.getMovieTitle());
         showing.setRoom(data.getRoom());
@@ -108,6 +125,11 @@ public class ShowingService {
 
     public void deleteShowing(Integer id) {
         Showing showing = getShowingById(id);
+        int vendidos = showing.getCapacity() - showing.getAvailableSeats();
+        if (vendidos > 0) {
+            throw new Errores.Conflicto("La función tiene " + vendidos
+                    + " boleto(s) vendido(s); no se puede eliminar");
+        }
         showingRepository.delete(showing);
         auditEventPublisher.publicar("Showing", String.valueOf(id),
                 "DELETE", currentUsername(),

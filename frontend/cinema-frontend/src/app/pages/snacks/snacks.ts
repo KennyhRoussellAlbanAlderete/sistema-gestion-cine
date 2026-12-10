@@ -129,7 +129,7 @@ export class SnacksComponent implements OnInit {
           this.closeProductModal();
           this.loadProducts();
         },
-        error: () => this.showAlert('Error al actualizar', 'danger')
+        error: (err) => this.showAlert(err?.error?.error || 'Error al actualizar', 'danger')
       });
     } else {
       this.snackService.createProduct(this.currentProduct).subscribe({
@@ -138,7 +138,7 @@ export class SnacksComponent implements OnInit {
           this.closeProductModal();
           this.loadProducts();
         },
-        error: () => this.showAlert('Error al crear producto', 'danger')
+        error: (err) => this.showAlert(err?.error?.error || 'Error al crear producto', 'danger')
       });
     }
   }
@@ -156,7 +156,7 @@ export class SnacksComponent implements OnInit {
         this.showAlert('Producto eliminado correctamente', 'success');
         this.loadProducts();
       },
-      error: () => this.showAlert('Error al eliminar', 'danger')
+      error: (err) => this.showAlert(err?.error?.error || 'Error al eliminar', 'danger')
     });
   }
 
@@ -235,7 +235,7 @@ export class SnacksComponent implements OnInit {
             'Orden creada, pero no se pudo registrar la venta', 'danger')
         });
       },
-      error: () => this.showAlert('Error al crear orden', 'danger')
+      error: (err) => this.showAlert(err?.error?.error || 'Error al crear orden', 'danger')
     });
   }
 
@@ -254,7 +254,7 @@ export class SnacksComponent implements OnInit {
         this.loadOrders();
         this.loadProducts();
       },
-      error: (err) => this.showAlert(err?.error?.message || 'Error al cancelar orden', 'danger')
+      error: (err) => this.showAlert(err?.error?.error || 'Error al cancelar orden', 'danger')
     });
   }
 
@@ -271,7 +271,7 @@ export class SnacksComponent implements OnInit {
         this.showAlert('Orden eliminada correctamente', 'success');
         this.loadOrders();
       },
-      error: () => this.showAlert('Error al eliminar orden', 'danger')
+      error: (err) => this.showAlert(err?.error?.error || 'Error al eliminar orden', 'danger')
     });
   }
 

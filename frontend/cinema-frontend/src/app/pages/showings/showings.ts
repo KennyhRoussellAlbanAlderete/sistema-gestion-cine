@@ -143,7 +143,7 @@ export class ShowingsComponent implements OnInit {
           this.closeModal();
           this.loadShowings();
         },
-        error: () => this.showAlert('Error al actualizar función', 'danger')
+        error: (err) => this.showAlert(err?.error?.error || 'Error al actualizar función', 'danger')
       });
     } else {
       this.showingService.create(data).subscribe({
@@ -152,7 +152,7 @@ export class ShowingsComponent implements OnInit {
           this.closeModal();
           this.loadShowings();
         },
-        error: () => this.showAlert('Error al crear función', 'danger')
+        error: (err) => this.showAlert(err?.error?.error || 'Error al crear función', 'danger')
       });
     }
   }
@@ -170,7 +170,7 @@ export class ShowingsComponent implements OnInit {
         this.showAlert('Función eliminada correctamente', 'success');
         this.loadShowings();
       },
-      error: () => this.showAlert('Error al eliminar función', 'danger')
+      error: (err) => this.showAlert(err?.error?.error || 'Error al eliminar función', 'danger')
     });
   }
 

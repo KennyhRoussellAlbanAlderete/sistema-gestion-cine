@@ -337,7 +337,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
           this.snackService.cancelOrder(snackOrderId).subscribe({ error: () => {} });
         }
       }
-      const detalle = error?.error?.message;
+      const detalle = error?.error?.error;
       if (error?.status === 409) {
         // Alguien tomó un asiento mientras elegías: refresca el mapa y vuelve al paso 1.
         this.showAlert(detalle || 'Uno de tus asientos acaba de ser ocupado. Elige otro.', 'danger');

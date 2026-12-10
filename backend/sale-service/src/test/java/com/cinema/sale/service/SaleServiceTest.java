@@ -16,6 +16,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -128,5 +129,34 @@ class SaleServiceTest {
 
         assertThrows(Errores.Conflicto.class, () -> service.cancelSale(4));
         verify(tickets, never()).cancel(anyInt());
+    }
+
+    @Test
+    void noSeAnulaUnaVentaSiLaFuncionYaEmpezo() {
+        SesionDePrueba.como(2, "cajero1", "CASHIER");
+        Sale venta = new Sale();
+        venta.setId(4);
+        venta.setStatus("COMPLETED");
+        venta.setTicketIds(List.of(1));
+        when(ventas.findById(4)).thenReturn(Optional.of(venta));
+        LocalDateTime haceUnaHora = LocalDateTime.now().minusHours(1);
+        when(tickets.getTicket(1)).thenReturn(Map.of("status", "ACTIVE", "userId", 7, "price", "10",
+                "showDate", haceUnaHora.toLocalDate().toString(),
+                "showTime", haceUnaHora.toLocalTime().withNano(0).toString()));
+
+        assertThrows(Errores.Conflicto.class, () -> service.cancelSale(4));
+        verify(tickets, never()).cancel(anyInt());
+    }
+
+    @Test
+    void soloSeEliminanVentasAnuladas() {
+        SesionDePrueba.como(1, "admin", "ADMIN");
+        Sale venta = new Sale();
+        venta.setId(4);
+        venta.setStatus("COMPLETED");
+        when(ventas.findById(4)).thenReturn(Optional.of(venta));
+
+        assertThrows(Errores.Conflicto.class, () -> service.deleteSale(4));
+        verify(ventas, never()).delete(any());
     }
 }

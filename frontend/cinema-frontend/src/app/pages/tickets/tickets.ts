@@ -375,7 +375,7 @@ export class TicketsComponent implements OnInit {
           this.snackService.cancelOrder(snackOrderId).subscribe({ error: () => {} });
         }
       }
-      const detalle = error?.error?.message || error?.error?.error;
+      const detalle = error?.error?.error;
       this.showAlert(detalle ? `No se pudo completar la venta: ${detalle}` : 'Error al procesar la venta', 'danger');
       this.loadTickets();
     }
@@ -395,7 +395,7 @@ export class TicketsComponent implements OnInit {
         this.showAlert('Boleto cancelado correctamente', 'success');
         this.loadTickets();
       },
-      error: (err) => this.showAlert(err?.error?.message || 'Error al cancelar boleto', 'danger')
+      error: (err) => this.showAlert(err?.error?.error || 'Error al cancelar boleto', 'danger')
     });
   }
 
@@ -412,7 +412,7 @@ export class TicketsComponent implements OnInit {
         this.showAlert('Boleto eliminado correctamente', 'success');
         this.loadTickets();
       },
-      error: () => this.showAlert('Error al eliminar boleto', 'danger')
+      error: (err) => this.showAlert(err?.error?.error || 'Error al eliminar boleto', 'danger')
     });
   }
 

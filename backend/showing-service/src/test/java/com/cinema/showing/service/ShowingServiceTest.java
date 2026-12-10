@@ -95,4 +95,20 @@ class ShowingServiceTest {
         Showing muyChica = funcion(LocalDate.now().plusDays(3), 10, 10);
         assertThrows(Errores.ReglaNegocio.class, () -> service.updateShowing(1, muyChica));
     }
+
+    @Test
+    void conBoletosVendidosNoSeMueveLaFuncionNiSeElimina() {
+        when(repo.findById(1)).thenReturn(Optional.of(funcion(LocalDate.now().plusDays(3), 100, 80)));
+
+        Showing otraHora = funcion(LocalDate.now().plusDays(3), 100, 80);
+        otraHora.setShowTime(LocalTime.of(21, 0));
+        assertThrows(Errores.ReglaNegocio.class, () -> service.updateShowing(1, otraHora));
+
+        Showing cancelada = funcion(LocalDate.now().plusDays(3), 100, 80);
+        cancelada.setStatus("CANCELLED");
+        assertThrows(Errores.ReglaNegocio.class, () -> service.updateShowing(1, cancelada));
+
+        assertThrows(Errores.Conflicto.class, () -> service.deleteShowing(1));
+        verify(repo, never()).delete(any());
+    }
 }

@@ -142,7 +142,7 @@ export class LoginComponent {
       },
       error: (err) => {
         this.loading = false;
-        const msg = err.error?.message || 'Código inválido o expirado';
+        const msg = err.error?.error || 'Código inválido o expirado';
         this.showForgotAlert(msg, 'danger');
       }
     });
