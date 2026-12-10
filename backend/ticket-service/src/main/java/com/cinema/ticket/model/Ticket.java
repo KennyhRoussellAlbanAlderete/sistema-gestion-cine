@@ -68,4 +68,8 @@ public class Ticket {
     public void prePersist() {
         this.createdAt = LocalDateTime.now();
     }
+
+    /** Por qué se canceló (por ejemplo "Función cancelada"); se muestra al cliente en su historial. */
+    @Column(length = 120)
+    private String motivoCancelacion;
 }

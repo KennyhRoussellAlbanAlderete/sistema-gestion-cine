@@ -60,8 +60,9 @@ public class TicketController {
     }
 
     @PutMapping("/{id}/cancel")
-    public Ticket cancelTicket(@PathVariable Integer id) {
-        return ticketService.cancelTicket(id);
+    public Ticket cancelTicket(@PathVariable Integer id,
+                               @RequestParam(value = "motivo", required = false) String motivo) {
+        return ticketService.cancelTicket(id, motivo);
     }
 
     @PutMapping("/{id}/use")

@@ -149,3 +149,18 @@
   .h-fecha, .h-asiento { grid-column: 1; }
   .h-estado { grid-column: 2; grid-row: 1; }
 }
+
+.aviso-cancelacion {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  border-radius: 10px;
+  background: rgba(242,179,61,0.1);
+  border: 1px solid rgba(242,179,61,0.35);
+  color: var(--texto);
+}
+.aviso-cancelacion i { color: var(--marquesina); font-size: 1.3rem; margin-top: 1px; }
+.aviso-cancelacion strong { display: block; font-size: 0.95rem; }
+.aviso-cancelacion span { color: var(--texto-2); font-size: 0.86rem; }

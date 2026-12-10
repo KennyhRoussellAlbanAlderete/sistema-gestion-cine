@@ -16,6 +16,7 @@ public class SaleResponseDTO {
     private String saleType;       // TICKET, SNACK o MIXED
     private BigDecimal total;
     private String status;
+    private String motivoAnulacion;
     private LocalDateTime createdAt;
 
     private List<SaleTicketDetail> tickets;

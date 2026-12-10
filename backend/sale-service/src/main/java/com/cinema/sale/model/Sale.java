@@ -57,4 +57,8 @@ public class Sale {
     public void prePersist() {
         this.createdAt = LocalDateTime.now();
     }
+
+    /** Motivo de la anulación cuando la hace el sistema (por ejemplo, "Función cancelada"). */
+    @Column(length = 120)
+    private String motivoAnulacion;
 }

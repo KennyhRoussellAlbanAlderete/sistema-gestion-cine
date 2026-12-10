@@ -151,7 +151,54 @@ ESTADO=$(curl -s -o /dev/null -w '%{http_code}' -X PUT "$API/tickets/$T1/activat
 llamar GET /audit
 esperar_estado "La auditoría exige sesión" 401
 
-paso "7. Kafka, reportes y cierre de sesión"
+paso "7. Programación automática"
+llamar GET /showings/programaciones "$ADMIN"
+[ "$(jq 'length' <<<"$CUERPO" 2>/dev/null)" -ge 12 ] 2>/dev/null && ok "La demo trae $(jq 'length' <<<"$CUERPO") programaciones" || mal "Programaciones: HTTP $ESTADO $CUERPO"
+llamar GET /showings/programaciones "$CLIENTE"
+esperar_estado "Un cliente no ve la programación" 403
+PLANTILLA="{\"movieId\":3,\"movieTitle\":\"Planeta Silencioso\",\"room\":\"Sala E2E 2\",\"dias\":[1,2,3,4,5,6,7],\"showTime\":\"21:45:00\",\"price\":20,\"capacity\":60,\"desde\":\"$HOY\",\"activa\":true}"
+llamar POST /showings/programaciones "$ADMIN" "$PLANTILLA"
+esperar_estado "El admin crea una programación diaria" 200
+llamar POST /showings/programaciones "$ADMIN" "$PLANTILLA"
+esperar_estado "No se pueden programar dos películas en la misma sala y hora" 409
+llamar POST /showings/programaciones/generar "$ADMIN"
+CREADAS=$(jq -r .creadas <<<"$CUERPO")
+[ "${CREADAS:-0}" -ge 6 ] 2>/dev/null && ok "Se generaron $CREADAS funciones de los próximos 7 días" || mal "Generación: HTTP $ESTADO $CUERPO"
+llamar POST /showings/programaciones/generar "$ADMIN"
+[ "$(jq -r .creadas <<<"$CUERPO")" = 0 ] && ok "Generar otra vez no duplica funciones" || mal "Duplicó funciones: $CUERPO"
+
+paso "8. Cancelación de una función"
+MANANA=$(date -d tomorrow +%F)
+llamar GET /showings
+FID2=$(jq -r --arg d "$MANANA" '[.[] | select(.room=="Sala E2E 2" and .showDate==$d)] | first | .id' <<<"$CUERPO")
+llamar POST /tickets "$CLIENTE" "{\"showingId\":$FID2,\"seat\":\"F9\"}"; T4=$(jq -r .id <<<"$CUERPO")
+llamar POST /snack-orders "$CLIENTE" '{"items":[{"productId":4,"quantity":2}]}'; PEDIDO2=$(jq -r .id <<<"$CUERPO")
+llamar POST /sales "$CLIENTE" "{\"ticketIds\":[$T4],\"snackOrderId\":$PEDIDO2}"; VENTA3=$(jq -r .id <<<"$CUERPO")
+esperar_estado "Un cliente compra boleto y dulcería para mañana" 200
+llamar POST /tickets "$CLIENTE2" "{\"showingId\":$FID2,\"seat\":\"F10\"}"; T5=$(jq -r .id <<<"$CUERPO")
+esperar_estado "Otro cliente deja una reserva sin pagar" 200
+llamar PUT "/showings/$FID2/cancel" "$ADMIN"
+[ "$(jq -r .status <<<"$CUERPO")" = CANCELLED ] && ok "El admin cancela la función" || mal "Cancelar función: HTTP $ESTADO $CUERPO"
+for i in $(seq 1 30); do
+  llamar GET "/sales/$VENTA3" "$ADMIN"
+  [ "$(jq -r .status <<<"$CUERPO")" = CANCELLED ] && break
+  sleep 1
+done
+[ "$(jq -r .status <<<"$CUERPO")" = CANCELLED ] && [ "$(jq -r .motivoAnulacion <<<"$CUERPO")" = "Función cancelada" ] \
+  && ok "sale-service anuló la venta por Kafka (motivo: Función cancelada)" || mal "Venta de la función cancelada: $CUERPO"
+llamar GET "/tickets/$T4" "$ADMIN"
+[ "$(jq -r .status <<<"$CUERPO")" = CANCELLED ] && [ "$(jq -r .motivoCancelacion <<<"$CUERPO")" = "Función cancelada" ] \
+  && ok "El boleto queda cancelado con el motivo para el cliente" || mal "Boleto pagado: $CUERPO"
+llamar GET "/tickets/$T5" "$ADMIN"
+[ "$(jq -r .status <<<"$CUERPO")" = CANCELLED ] && ok "La reserva sin pagar también se cancela" || mal "Reserva: $CUERPO"
+llamar GET "/snack-orders/$PEDIDO2" "$ADMIN"
+[ "$(jq -r .status <<<"$CUERPO")" = CANCELLED ] && ok "El pedido de dulcería de esa compra se anula" || mal "Pedido: $CUERPO"
+llamar POST /tickets "$CLIENTE" "{\"showingId\":$FID2,\"seat\":\"A1\"}"
+esperar_estado "Ya no se venden boletos para la función cancelada" 409
+llamar POST /showings/programaciones/generar "$ADMIN"
+[ "$(jq -r .creadas <<<"$CUERPO")" = 0 ] && ok "La programación no vuelve a crear la función cancelada" || mal "Recreó la función: $CUERPO"
+
+paso "9. Kafka, reportes y cierre de sesión"
 for i in $(seq 1 30); do
   llamar GET /audit "$ADMIN"
   n=$(jq 'length' <<<"$CUERPO" 2>/dev/null || echo 0)
@@ -170,7 +217,7 @@ for i in $(seq 1 15); do
 done
 esperar_estado "El token cerrado deja de servir en el gateway" 401
 
-paso "8. Frontends"
+paso "10. Frontends"
 for url in "$WEB/" "$WEB/movie/1" "$PANEL/" "$PANEL/dashboard"; do
   ESTADO=$(curl -s -o /tmp/e2e-html -w '%{http_code}' "$url")
   [ "$ESTADO" = 200 ] && grep -q '<app-root' /tmp/e2e-html && ok "$url" || mal "$url (HTTP $ESTADO)"

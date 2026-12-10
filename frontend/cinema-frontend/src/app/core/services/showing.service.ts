@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { Showing } from '../../models/showing.model';
+import { Programacion, Showing } from '../../models/showing.model';
 import { API_URL } from '../api';
 
 @Injectable({
@@ -42,5 +42,31 @@ export class ShowingService {
   delete(id: number): Observable<string> {
     return this.http.delete(`${this.apiUrl}/${id}`,
       { responseType: 'text' });
+  }
+
+  /** Cancela la función; sale-service anula sus ventas y reservas automáticamente. */
+  cancel(id: number): Observable<Showing> {
+    return this.http.put<Showing>(`${this.apiUrl}/${id}/cancel`, {});
+  }
+
+  getProgramaciones(): Observable<Programacion[]> {
+    return this.http.get<Programacion[]>(`${this.apiUrl}/programaciones`);
+  }
+
+  createProgramacion(p: Programacion): Observable<Programacion> {
+    return this.http.post<Programacion>(`${this.apiUrl}/programaciones`, p);
+  }
+
+  updateProgramacion(id: number, p: Programacion): Observable<Programacion> {
+    return this.http.put<Programacion>(`${this.apiUrl}/programaciones/${id}`, p);
+  }
+
+  deleteProgramacion(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/programaciones/${id}`);
+  }
+
+  /** Genera ya las funciones que faltan para los próximos días. */
+  generarFunciones(): Observable<{ creadas: number; finalizadas: number }> {
+    return this.http.post<{ creadas: number; finalizadas: number }>(`${this.apiUrl}/programaciones/generar`, {});
   }
 }

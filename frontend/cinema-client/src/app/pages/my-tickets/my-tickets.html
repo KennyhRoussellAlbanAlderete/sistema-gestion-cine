@@ -19,6 +19,15 @@
 
     <ng-container *ngIf="!loading">
 
+      <!-- Aviso cuando el cine canceló una función para la que el cliente tenía boletos -->
+      <div class="aviso-cancelacion" role="status" *ngFor="let t of funcionesCanceladas">
+        <i class="ti ti-alert-circle" aria-hidden="true"></i>
+        <div>
+          <strong>Se canceló la función de {{ t.movieTitle }}</strong>
+          <span>{{ t.showDate | fecha }}, {{ t.showTime | hora }}, {{ t.room }}. Tu compra se anuló y se te devolverá el importe.</span>
+        </div>
+      </div>
+
       <section aria-labelledby="t-proximas">
         <h2 id="t-proximas" class="subtitulo">Próximas funciones</h2>
         <p class="nota" *ngIf="activeTickets.length > 0">
@@ -91,7 +100,7 @@
             <span class="h-fecha">{{ ticket.showDate | fecha }}, {{ ticket.showTime | hora }}</span>
             <span class="h-asiento">{{ ticket.room }}, asiento {{ ticket.seat }}</span>
             <span class="h-estado" [class.cancelado]="ticket.status === 'CANCELLED'">
-              {{ ticket.status === 'ACTIVE' ? 'Función pasada' : (ticket.status | estado) }}
+              {{ ticket.status === 'ACTIVE' ? 'Función pasada' : (ticket.motivoCancelacion || (ticket.status | estado)) }}
             </span>
           </li>
         </ul>

@@ -1,0 +1,56 @@
+.header-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+.vistas { display: flex; gap: 24px; border-bottom: 1px solid var(--borde); margin-bottom: 20px; }
+.vista {
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  padding: 10px 0;
+  color: var(--texto-2);
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.vista:hover { color: var(--texto); }
+.vista.activa { color: var(--texto); border-bottom-color: var(--marquesina); }
+.vista-cuenta { background: var(--butaca-2); color: var(--texto-2); border-radius: 10px; padding: 1px 8px; font-size: 0.75rem; }
+
+.nota { color: var(--texto-2); font-size: 0.86rem; line-height: 1.5; max-width: 72ch; margin: 0 0 16px; }
+.texto-2 { color: var(--texto-2); font-size: 0.8rem; }
+
+.ocupacion { display: flex; align-items: center; gap: 8px; }
+.ocupacion-barra { width: 56px; height: 6px; border-radius: 3px; background: var(--butaca-2); overflow: hidden; }
+.ocupacion-barra span { display: block; height: 100%; background: var(--marquesina); }
+
+.dias { display: flex; gap: 3px; }
+.dia {
+  width: 20px; height: 20px;
+  border-radius: 4px;
+  display: grid; place-items: center;
+  font-size: 0.68rem; font-weight: 600;
+  background: var(--butaca-2);
+  color: var(--texto-2);
+  opacity: 0.45;
+}
+.dia.on { background: rgba(242,179,61,0.18); color: var(--marquesina); opacity: 1; }
+tr.pausada td { opacity: 0.6; }
+
+.dias-selector { display: flex; gap: 6px; flex-wrap: wrap; }
+.dia-btn {
+  width: 38px; height: 38px;
+  border-radius: 8px;
+  border: 1px solid var(--borde);
+  background: transparent;
+  color: var(--texto-2);
+  font-weight: 700;
+  cursor: pointer;
+}
+.dia-btn:hover { border-color: var(--texto-2); color: var(--texto); }
+.dia-btn.on { background: var(--marquesina); border-color: var(--marquesina); color: var(--tinta); }
+
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 600px) { .form-row { grid-template-columns: 1fr; } }

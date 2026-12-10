@@ -1,6 +1,7 @@
 package com.cinema.showing.service;
 
 import com.cinema.showing.kafka.AuditEventPublisher;
+import com.cinema.showing.kafka.FuncionCanceladaPublisher;
 import com.cinema.showing.model.Showing;
 import com.cinema.showing.repository.ShowingRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,6 +22,9 @@ public class ShowingService {
 
     @Autowired
     private AuditEventPublisher auditEventPublisher;
+
+    @Autowired
+    private FuncionCanceladaPublisher funcionCanceladaPublisher;
 
     private String currentUsername() {
         try {
@@ -74,6 +78,9 @@ public class ShowingService {
     @Transactional
     public Showing updateShowing(Integer id, Showing data) {
         Showing showing = getShowingById(id);
+        if ("CANCELLED".equals(data.getStatus()) && !"CANCELLED".equals(showing.getStatus())) {
+            return cancelarFuncion(id);
+        }
         validarHorario(data);
         if (showingRepository.existsByRoomAndShowDateAndShowTimeAndStatusNotAndIdNot(
                 data.getRoom(), data.getShowDate(), data.getShowTime(), "CANCELLED", id)) {
@@ -94,10 +101,6 @@ public class ShowingService {
                 throw new Errores.ReglaNegocio("La función ya tiene " + vendidos
                         + " boleto(s) vendido(s): no se puede cambiar película, sala, fecha ni hora");
             }
-            if ("CANCELLED".equals(data.getStatus()) && !"CANCELLED".equals(showing.getStatus())) {
-                throw new Errores.ReglaNegocio("La función tiene " + vendidos
-                        + " boleto(s) vendido(s): anula esas ventas antes de cancelarla");
-            }
         }
         showing.setMovieId(data.getMovieId());
         showing.setMovieTitle(data.getMovieTitle());
@@ -113,6 +116,29 @@ public class ShowingService {
         auditEventPublisher.publicar("Showing", String.valueOf(saved.getId()),
                 "UPDATE", currentUsername(),
                 "Función actualizada: " + saved.getMovieTitle());
+        return saved;
+    }
+
+    /**
+     * Cancela la función: deja de venderse y se publica el evento "funcion-cancelada" para que
+     * sale-service anule sus ventas y reservas (con reembolso) sin que nadie lo haga a mano.
+     */
+    @Transactional
+    public Showing cancelarFuncion(Integer id) {
+        Showing showing = getShowingById(id);
+        if ("CANCELLED".equals(showing.getStatus())) {
+            return showing;
+        }
+        if ("FINISHED".equals(showing.getStatus())) {
+            throw new Errores.ReglaNegocio("La función ya terminó; no se puede cancelar");
+        }
+        showing.setStatus("CANCELLED");
+        Showing saved = showingRepository.save(showing);
+        funcionCanceladaPublisher.publicar(saved);
+        int vendidos = saved.getCapacity() - saved.getAvailableSeats();
+        auditEventPublisher.publicar("Showing", String.valueOf(id), "UPDATE", currentUsername(),
+                "Función cancelada: " + saved.getMovieTitle() + " - " + saved.getRoom()
+                        + " (" + vendidos + " boleto(s) a anular)");
         return saved;
     }
 

@@ -32,7 +32,7 @@ public class SecurityConfig {
                 // Mapa de asientos público: solo devuelve los asientos ocupados, sin datos de clientes
                 .requestMatchers(HttpMethod.GET, "/api/tickets/showing/*/seats").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/tickets").hasAnyRole("ADMIN", "CASHIER", "DOORMAN")
-                .requestMatchers(HttpMethod.GET, "/api/tickets/showing/*").hasAnyRole("ADMIN", "CASHIER")
+                .requestMatchers(HttpMethod.GET, "/api/tickets/showing/*").hasAnyRole("ADMIN", "CASHIER", "INTERNAL")
                 .requestMatchers(HttpMethod.POST, "/api/tickets").hasAnyRole("CLIENT", "CASHIER", "ADMIN")
                 // Transiciones que solo dispara otro microservicio (venta y control de acceso)
                 .requestMatchers(HttpMethod.PUT, "/api/tickets/*/activate", "/api/tickets/*/use").hasRole("INTERNAL")

@@ -7,6 +7,7 @@ export interface Ticket {
   seat: string;
   price: number;
   status: string;
+  motivoCancelacion?: string | null;
   username: string;
   purchasedAt: string;
 }

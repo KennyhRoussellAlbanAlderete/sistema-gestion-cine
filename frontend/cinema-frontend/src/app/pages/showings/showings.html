@@ -5,171 +5,321 @@
     <div class="page-header">
       <div>
         <h1><i class="ti ti-calendar-event"></i> Funciones</h1>
-        <p>Gestión de funciones y proyecciones</p>
+        <p>Cartelera de los próximos días y programación automática</p>
       </div>
-      <button class="btn btn-success" (click)="openModal()">
-      <i class="ti ti-plus"></i> Nueva función
-      </button>
+      <div class="header-actions">
+        <ng-container *ngIf="vista === 'funciones'">
+          <button class="btn btn-success" (click)="openModal()">
+            <i class="ti ti-plus"></i> Función suelta
+          </button>
+        </ng-container>
+        <ng-container *ngIf="vista === 'programacion'">
+          <button class="btn btn-outline" (click)="generar()" [disabled]="generando">
+            <i class="ti ti-refresh"></i> {{ generando ? 'Generando…' : 'Generar ahora' }}
+          </button>
+          <button class="btn btn-success" (click)="nuevaProgramacion()">
+            <i class="ti ti-plus"></i> Nueva programación
+          </button>
+        </ng-container>
+      </div>
     </div>
 
-    <!-- ALERTA -->
-    <div *ngIf="alertMessage"
-         class="alert"
-         [ngClass]="'alert-' + alertType">
+    <div *ngIf="alertMessage" class="alert" [ngClass]="'alert-' + alertType">
       {{ alertMessage }}
     </div>
 
-    
-    <!-- Loading state -->
-    <div *ngIf="isLoading" class="loading-state">
-      <i class="ti ti-loader loading-icon"></i>
-      <p>Cargando funciones...</p>
-    </div>
+    <nav class="vistas" aria-label="Secciones">
+      <button type="button" class="vista" [class.activa]="vista === 'funciones'" (click)="vista = 'funciones'">
+        Funciones
+      </button>
+      <button type="button" class="vista" [class.activa]="vista === 'programacion'" (click)="vista = 'programacion'">
+        Programación automática <span class="vista-cuenta">{{ programaciones.length }}</span>
+      </button>
+    </nav>
 
-    <!-- Content -->
-    <div *ngIf="!isLoading">
-<!-- TABLA -->
-    <div class="card">
-      <div class="table-container">
-        <table>
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Película</th>
-              <th>Sala</th>
-              <th>Fecha</th>
-              <th>Hora</th>
-              <th>Asientos</th>
-              <th>Precio</th>
-              <th>Estado</th>
-              <th>Acciones</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let showing of showings">
-              <td>{{ showing.id }}</td>
-              <td><strong>{{ showing.movieTitle }}</strong></td>
-              <td>{{ showing.room }}</td>
-              <td>{{ showing.showDate | fecha }}</td>
-              <td>{{ showing.showTime | hora }}</td>
-              <td>
-                <span class="badge badge-info">
-                  {{ showing.availableSeats }}/{{ showing.capacity }}
-                </span>
-              </td>
-              <td>S/&nbsp;{{ showing.price | number:'1.2-2' }}</td>
-              <td>
-                <span class="badge"
-                      [ngClass]="getBadgeClass(showing.status)">
-                  {{ showing.status | estado }}
-                </span>
-              </td>
-              <td>
-                <button class="btn btn-warning btn-sm" (click)="editShowing(showing)">
-                <i class="ti ti-edit"></i> Editar
-                </button>
-                <button class="btn-icon-danger" (click)="deleteShowing(showing.id)" title="Eliminar" aria-label="Eliminar">
-                  <i class="ti ti-trash"></i>
-                </button>
-              </td>
-            </tr>
-            <tr *ngIf="showings.length === 0">
-              <td colspan="9"
-                  class="td-empty">
-                No hay funciones registradas
-              </td>
-            </tr>
-          </tbody>
-        </table>
+    <!-- ═════════════ FUNCIONES ═════════════ -->
+    <ng-container *ngIf="vista === 'funciones'">
+      <div *ngIf="isLoading" class="loading-state">
+        <i class="ti ti-loader loading-icon"></i>
+        <p>Cargando funciones...</p>
       </div>
-    </div>
-    </div><!-- /ngIf !isLoading -->
+
+      <div class="card" *ngIf="!isLoading">
+        <div class="table-toolbar">
+          <div class="table-search">
+            <i class="ti ti-search"></i>
+            <input type="search" placeholder="Buscar por película, sala o fecha"
+                   [(ngModel)]="tabla.busqueda" (ngModelChange)="tabla.reiniciar()">
+          </div>
+          <div class="filter-chips">
+            <button type="button" class="filter-chip" *ngFor="let f of filtrosEstado"
+                    [class.active]="tabla.estado === f.valor"
+                    (click)="tabla.estado = f.valor; tabla.reiniciar()">
+              {{ f.etiqueta }}<span class="count" *ngIf="f.valor">{{ tabla.contar(f.valor) }}</span>
+            </button>
+          </div>
+        </div>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Película</th>
+                <th>Sala</th>
+                <th>Fecha</th>
+                <th>Hora</th>
+                <th>Vendidos</th>
+                <th>Precio</th>
+                <th>Estado</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let showing of tabla.visibles">
+                <td><strong>{{ showing.movieTitle }}</strong></td>
+                <td>{{ showing.room }}</td>
+                <td>{{ showing.showDate | fecha }}</td>
+                <td>{{ showing.showTime | hora }}</td>
+                <td>
+                  <div class="ocupacion">
+                    <div class="ocupacion-barra">
+                      <span [style.width.%]="vendidos(showing) / showing.capacity * 100"></span>
+                    </div>
+                    {{ vendidos(showing) }}/{{ showing.capacity }}
+                  </div>
+                </td>
+                <td>S/&nbsp;{{ showing.price | number:'1.2-2' }}</td>
+                <td>
+                  <span class="badge" [ngClass]="getBadgeClass(showing.status)">
+                    {{ showing.status | estado }}
+                  </span>
+                </td>
+                <td>
+                  <div class="row-actions">
+                    <ng-container *ngIf="showing.status === 'SCHEDULED'">
+                      <button class="btn btn-outline btn-sm" (click)="editShowing(showing)">
+                        <i class="ti ti-edit"></i> Editar
+                      </button>
+                      <button class="btn btn-warning btn-sm" (click)="cancelShowing(showing)">
+                        <i class="ti ti-ban"></i> Cancelar
+                      </button>
+                    </ng-container>
+                    <button class="btn-icon-danger" *ngIf="vendidos(showing) === 0"
+                            (click)="deleteShowing(showing)" title="Eliminar" aria-label="Eliminar">
+                      <i class="ti ti-trash"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              <tr *ngIf="tabla.filtrados.length === 0">
+                <td colspan="8" class="td-empty">
+                  {{ showings.length === 0 ? 'No hay funciones. Crea una programación para generarlas solas.' : 'Ninguna función coincide con el filtro' }}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <app-paginador [tabla]="tabla"></app-paginador>
+      </div>
+    </ng-container>
+
+    <!-- ═════════════ PROGRAMACIÓN AUTOMÁTICA ═════════════ -->
+    <ng-container *ngIf="vista === 'programacion'">
+      <p class="nota">
+        Cada programación crea sola las funciones de los próximos 7 días; el sistema revisa cada hora y
+        da por terminadas las funciones que ya pasaron. Si cancelas una función generada, no se vuelve a crear.
+      </p>
+
+      <div class="card">
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Película</th>
+                <th>Sala</th>
+                <th>Días</th>
+                <th>Hora</th>
+                <th>Precio</th>
+                <th>Vigencia</th>
+                <th>Estado</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let p of programaciones" [class.pausada]="!p.activa">
+                <td><strong>{{ p.movieTitle }}</strong></td>
+                <td>{{ p.room }}</td>
+                <td>
+                  <div class="dias" [attr.aria-label]="textoDias(p.dias)" [title]="textoDias(p.dias)">
+                    <span *ngFor="let d of diasSemana" class="dia" [class.on]="p.dias.includes(d.n)">{{ d.corto }}</span>
+                  </div>
+                </td>
+                <td>{{ p.showTime | hora }}</td>
+                <td>S/&nbsp;{{ p.price | number:'1.2-2' }}</td>
+                <td class="td-wrap">
+                  Desde {{ p.desde | fecha }}<br>
+                  <span class="texto-2">{{ p.hasta ? 'hasta ' : 'sin fecha de fin' }}{{ p.hasta ? (p.hasta | fecha) : '' }}</span>
+                </td>
+                <td>
+                  <span class="badge" [ngClass]="p.activa ? 'badge-success' : 'badge-info'">
+                    {{ p.activa ? 'Activa' : 'Pausada' }}
+                  </span>
+                </td>
+                <td>
+                  <div class="row-actions">
+                    <button class="btn btn-outline btn-sm" (click)="editarProgramacion(p)">
+                      <i class="ti ti-edit"></i> Editar
+                    </button>
+                    <button class="btn btn-outline btn-sm" (click)="alternarActiva(p)">
+                      <i class="ti" [ngClass]="p.activa ? 'ti-player-pause' : 'ti-player-play'"></i>
+                      {{ p.activa ? 'Pausar' : 'Activar' }}
+                    </button>
+                    <button class="btn-icon-danger" (click)="eliminarProgramacion(p)" title="Eliminar" aria-label="Eliminar">
+                      <i class="ti ti-trash"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              <tr *ngIf="programaciones.length === 0">
+                <td colspan="8" class="td-empty">
+                  Aún no hay programaciones. Crea una para que las funciones se generen solas.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </ng-container>
   </main>
 </div>
 
-<!-- MODAL -->
+<!-- MODAL: función suelta -->
 <div class="modal-overlay" [ngClass]="{active: showModal}">
   <div class="modal">
     <div class="modal-header">
-      <h3>{{ isEditing ? 'Editar función' : 'Nueva función' }}</h3>
-      <button class="modal-close" (click)="closeModal()">✕</button>
+      <h3>{{ isEditing ? 'Editar función' : 'Función suelta' }}</h3>
+      <button class="modal-close" (click)="closeModal()" aria-label="Cerrar">✕</button>
     </div>
+    <p class="nota" *ngIf="!isEditing">Para funciones que se repiten cada semana, usa Programación automática.</p>
+    <p class="nota" *ngIf="isEditing && vendidos(currentShowing) > 0">
+      Ya tiene {{ vendidos(currentShowing) }} boleto(s) vendido(s): solo puedes cambiar el precio y la capacidad.
+    </p>
 
     <div class="form-group">
       <label>Película</label>
       <select [(ngModel)]="selectedMovieId">
-        <option *ngFor="let movie of movies"
-                [value]="movie.id">
-          {{ movie.title }}
-        </option>
+        <option *ngFor="let movie of movies" [value]="movie.id">{{ movie.title }}</option>
       </select>
     </div>
-
-    <div class="form-group">
-      <label>Sala</label>
-      <select [(ngModel)]="currentShowing.room">
-        <option value="Sala 1">Sala 1</option>
-        <option value="Sala 2">Sala 2</option>
-        <option value="Sala 3">Sala 3</option>
-        <option value="Sala 4">Sala 4</option>
-        <option value="Sala VIP">Sala VIP</option>
-      </select>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Sala</label>
+        <select [(ngModel)]="currentShowing.room">
+          <option *ngFor="let s of salas" [value]="s">{{ s }}</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Capacidad</label>
+        <input type="number" [(ngModel)]="currentShowing.capacity" min="1" max="500"/>
+      </div>
     </div>
-
-    <div class="form-group">
-      <label>Fecha</label>
-      <input type="date"
-             [(ngModel)]="currentShowing.showDate"/>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Fecha</label>
+        <input type="date" [(ngModel)]="currentShowing.showDate"/>
+      </div>
+      <div class="form-group">
+        <label>Hora</label>
+        <input type="time" [(ngModel)]="currentShowing.showTime"/>
+      </div>
     </div>
-
-    <div class="form-group">
-      <label>Hora</label>
-      <input type="time"
-             [(ngModel)]="currentShowing.showTime"/>
-    </div>
-
-    <div class="form-group">
-      <label>Capacidad</label>
-      <input type="number"
-             [(ngModel)]="currentShowing.capacity"
-             placeholder="Ej: 100"/>
-    </div>
-
     <div class="form-group">
       <label>Precio (S/)</label>
-      <input type="number"
-             [(ngModel)]="currentShowing.price"
-             placeholder="Ej: 15.00"
-             step="0.50"/>
-    </div>
-
-    <div class="form-group" *ngIf="isEditing">
-      <label>Estado</label>
-      <select [(ngModel)]="currentShowing.status">
-        <option value="SCHEDULED">Programada</option>
-        <option value="CANCELLED">Cancelada</option>
-        <option value="FINISHED">Finalizada</option>
-      </select>
+      <input type="number" [(ngModel)]="currentShowing.price" step="0.50" min="0"/>
     </div>
 
     <div class="modal-actions">
-      <button class="btn btn-outline"
-              (click)="closeModal()">Cancelar</button>
-      <button class="btn btn-success"
-              (click)="saveShowing()">Guardar</button>
+      <button class="btn btn-outline" (click)="closeModal()">Cerrar</button>
+      <button class="btn btn-success" (click)="saveShowing()">Guardar</button>
     </div>
   </div>
 </div>
 
-<!-- ── Confirm Modal ── -->
+<!-- MODAL: programación -->
+<div class="modal-overlay" [ngClass]="{active: showModalProg}">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>{{ prog.id ? 'Editar programación' : 'Nueva programación' }}</h3>
+      <button class="modal-close" (click)="showModalProg = false" aria-label="Cerrar">✕</button>
+    </div>
+    <p class="nota" *ngIf="prog.id">Los cambios se aplican a las funciones que se generen desde ahora; las ya creadas no cambian.</p>
+
+    <div class="form-group">
+      <label>Película</label>
+      <select [(ngModel)]="prog.movieId">
+        <option *ngFor="let movie of movies" [ngValue]="movie.id">{{ movie.title }}</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Sala</label>
+        <select [(ngModel)]="prog.room">
+          <option *ngFor="let s of salas" [value]="s">{{ s }}</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Hora</label>
+        <input type="time" [(ngModel)]="prog.showTime"/>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Días de la semana</label>
+      <div class="dias-selector" role="group" aria-label="Días de la semana">
+        <button type="button" *ngFor="let d of diasSemana" class="dia-btn"
+                [class.on]="prog.dias.includes(d.n)" [attr.aria-pressed]="prog.dias.includes(d.n)"
+                [attr.aria-label]="d.largo" [title]="d.largo"
+                (click)="alternarDia(d.n)">{{ d.corto }}</button>
+      </div>
+      <small class="form-hint">{{ prog.dias.length ? textoDias(prog.dias) : 'Elige al menos un día' }}</small>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Precio (S/)</label>
+        <input type="number" [(ngModel)]="prog.price" step="0.50" min="0"/>
+      </div>
+      <div class="form-group">
+        <label>Capacidad</label>
+        <input type="number" [(ngModel)]="prog.capacity" min="1" max="500"/>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Desde</label>
+        <input type="date" [(ngModel)]="prog.desde"/>
+      </div>
+      <div class="form-group">
+        <label>Hasta (opcional)</label>
+        <input type="date" [(ngModel)]="prog.hasta"/>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-outline" (click)="showModalProg = false">Cerrar</button>
+      <button class="btn btn-success" (click)="guardarProgramacion()">Guardar y generar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Confirmación ── -->
 <div class="confirm-overlay" [ngClass]="{active: showConfirm}">
   <div class="confirm-modal">
     <i class="ti {{ confirmIcon }} confirm-icon danger"></i>
     <p class="confirm-title">{{ confirmTitle }}</p>
     <p class="confirm-message">{{ confirmMsg }}</p>
     <div class="confirm-actions">
-      <button class="btn btn-outline" (click)="closeConfirm()">Cancelar</button>
-      <button class="btn btn-danger"  (click)="runConfirm()">Confirmar</button>
+      <button class="btn btn-outline" (click)="closeConfirm()">Volver</button>
+      <button class="btn btn-danger" (click)="runConfirm()">{{ confirmBoton }}</button>
     </div>
   </div>
 </div>

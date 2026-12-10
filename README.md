@@ -22,6 +22,7 @@ panel admin      (Angular + nginx) ─┘   :8080       ├─► showing-servic
 Kafka:  auditoria-eventos  (todos → audit-service)
         venta-completada   (sale → ticket)
         token-revocado     (auth → api-gateway)
+        funcion-cancelada  (showing → sale: anulación automática)
 ```
 
 Cada servicio tiene su propia base de datos MySQL. El módulo **`cinema-common`** reúne lo que antes
@@ -52,7 +53,15 @@ estaba copiado en cada servicio: validación del JWT, roles, comunicación inter
 6. **Anulación:** anular una venta cancela sus boletos (libera los asientos) y devuelve el stock de dulcería.
    Lo pagado solo se anula anulando su venta, y no después de que empezó la función.
 7. **Integridad:** una función con boletos vendidos no cambia de película, sala, fecha ni hora, ni se
-   cancela o elimina; una película con funciones no se elimina (se desactiva).
+   elimina; una película con funciones no se elimina (se desactiva).
+8. **Programación automática:** el administrador define plantillas (película, sala, días de la semana,
+   hora, precio, vigencia) y `showing-service` genera solo las funciones de los próximos 7 días; cada
+   hora completa las que falten y da por terminadas las que ya pasaron. Nunca duplica ni recrea una
+   función cancelada.
+9. **Cancelación de una función:** `showing-service` publica `funcion-cancelada` en Kafka y
+   `sale-service` anula automáticamente las ventas de esa función (con su dulcería) y las reservas sin
+   pagar. El cliente ve el aviso en *Mis boletos*. Si alguien ya había entrado a la sala, esa venta queda
+   para revisión manual.
 
 ## Seguridad
 
@@ -141,7 +150,8 @@ roles en el registro, bloqueo del código de recuperación, validación del JWT 
 ```
 
 Recorre el flujo real a través de nginx, gateway, microservicios, MySQL y Kafka: compra, intento de doble
-reserva, pago, entrada a la sala, dulcería, venta en boletería y anulación, permisos, auditoría por Kafka,
+reserva, pago, entrada a la sala, dulcería, venta en boletería y anulación, permisos, programación
+automática, cancelación de una función con anulación automática de sus ventas, auditoría por Kafka,
 reportes con procedimientos almacenados y cierre de sesión.
 
 GitHub Actions corre ambas en cada push: compila los 11 módulos, construye los dos frontends, levanta el

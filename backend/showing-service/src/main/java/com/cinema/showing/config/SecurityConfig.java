@@ -29,6 +29,8 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 // Los reenvíos internos a /error no llevan el JWT: no deben pedir autenticación otra vez
                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+                // Las plantillas de programación son internas de la administración
+                .requestMatchers("/api/showings/programaciones", "/api/showings/programaciones/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.GET, "/api/showings", "/api/showings/**").permitAll()
                 // Solo ticket-service (llamada interna) reserva o libera asientos
                 .requestMatchers(HttpMethod.PUT, "/api/showings/*/reserve-seat", "/api/showings/*/release-seat")

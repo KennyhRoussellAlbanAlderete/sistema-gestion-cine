@@ -24,6 +24,7 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -159,5 +160,42 @@ class SaleServiceTest {
 
         assertThrows(Errores.Conflicto.class, () -> service.deleteSale(4));
         verify(ventas, never()).delete(any());
+    }
+
+    @Test
+    void alCancelarseLaFuncionSeAnulanSusVentasYReservas() {
+        SesionDePrueba.limpiar();   // el aviso llega por Kafka, sin usuario
+        when(tickets.getByShowing(50)).thenReturn(List.of(
+                Map.of("id", 1, "status", "ACTIVE"), Map.of("id", 2, "status", "ACTIVE"),
+                Map.of("id", 3, "status", "RESERVED"), Map.of("id", 5, "status", "CANCELLED")));
+        Sale venta = new Sale();
+        venta.setId(4);
+        venta.setStatus("COMPLETED");
+        venta.setTicketIds(List.of(1, 2));
+        venta.setSnackOrderId(9);
+        venta.setTotal(new BigDecimal("57.00"));
+        when(ventas.findCompletadasConBoletos(List.of(1, 2))).thenReturn(List.of(venta));
+        when(tickets.getTicket(1)).thenReturn(boleto("ACTIVE", 7, "18.50"));
+        when(tickets.getTicket(2)).thenReturn(boleto("ACTIVE", 7, "18.50"));
+        when(snacks.getSnackOrder(9)).thenReturn(Map.of("status", "CONFIRMED"));
+
+        assertEquals(1, service.anularPorFuncionCancelada(50));
+
+        verify(tickets).cancelarConMotivo(3, "Función cancelada");
+        verify(tickets).cancelarConMotivo(1, "Función cancelada");
+        verify(tickets).cancelarConMotivo(2, "Función cancelada");
+        verify(tickets, never()).cancelarConMotivo(eq(5), any());
+        verify(snacks).cancelSnackOrder(9);
+        assertEquals("CANCELLED", venta.getStatus());
+        assertEquals("Función cancelada", venta.getMotivoAnulacion());
+    }
+
+    @Test
+    void siNoHayBoletosPagadosNoSeTocanLasVentas() {
+        SesionDePrueba.limpiar();
+        when(tickets.getByShowing(50)).thenReturn(List.of(Map.of("id", 3, "status", "CANCELLED")));
+
+        assertEquals(0, service.anularPorFuncionCancelada(50));
+        verify(ventas, never()).findCompletadasConBoletos(any());
     }
 }

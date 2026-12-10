@@ -152,6 +152,11 @@ public class TicketService {
     }
 
     public Ticket cancelTicket(Integer id) {
+        return cancelTicket(id, null);
+    }
+
+    /** El motivo solo lo fija otro microservicio (por ejemplo, al cancelarse la función). */
+    public Ticket cancelTicket(Integer id, String motivo) {
         Ticket ticket = buscar(id);
         SecurityUtils.verificarPropietario(ticket.getUserId());
 
@@ -169,9 +174,13 @@ public class TicketService {
                     : "Los boletos pagados solo se anulan en boletería");
         }
 
+        if (motivo != null && !motivo.isBlank() && SecurityUtils.esInterno()) {
+            ticket.setMotivoCancelacion(motivo.length() > 120 ? motivo.substring(0, 120) : motivo);
+        }
         Ticket saved = cancelar(ticket);
         auditEventPublisher.publicar("Ticket", String.valueOf(saved.getId()), "UPDATE",
-                SecurityUtils.nombreActual(), "Boleto cancelado: asiento " + saved.getSeat());
+                SecurityUtils.nombreActual(), "Boleto cancelado: asiento " + saved.getSeat()
+                        + (saved.getMotivoCancelacion() != null ? " (" + saved.getMotivoCancelacion() + ")" : ""));
         return saved;
     }
 

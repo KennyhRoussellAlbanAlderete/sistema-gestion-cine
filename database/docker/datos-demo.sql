@@ -49,6 +49,22 @@ plantilla AS (
 SELECT p.movie_id, p.movie_title, p.room, CURDATE() + INTERVAL dias.d DAY, p.show_time, 80, 80, p.price, 'SCHEDULED'
 FROM dias CROSS JOIN plantilla p;
 
+-- Programación automática: con estas plantillas showing-service genera solo, cada hora,
+-- las funciones que falten para los próximos 7 días. Así la demo nunca se queda sin cartelera.
+INSERT INTO programaciones (movie_id, movie_title, room, dias, show_time, price, capacity, desde, hasta, activa) VALUES
+(1, 'Horizonte Rojo',        'Sala 1',   '1,2,3,4,5,6,7', '15:30:00', 18.50, 80, CURDATE() - INTERVAL 1 DAY, NULL, true),
+(2, 'La Última Estación',    'Sala 1',   '1,2,3,4,5,6,7', '18:00:00', 18.50, 80, CURDATE() - INTERVAL 1 DAY, NULL, true),
+(1, 'Horizonte Rojo',        'Sala 1',   '1,2,3,4,5,6,7', '20:30:00', 18.50, 80, CURDATE() - INTERVAL 1 DAY, NULL, true),
+(5, 'El Faro',               'Sala 1',   '5,6',           '23:15:00', 16.00, 80, CURDATE() - INTERVAL 1 DAY, NULL, true),
+(3, 'Planeta Silencioso',    'Sala 2',   '1,2,3,4,5,6,7', '15:30:00', 18.50, 80, CURDATE() - INTERVAL 1 DAY, NULL, true),
+(4, 'Risas en Barranco',     'Sala 2',   '1,2,3,4,5,6,7', '18:00:00', 18.50, 80, CURDATE() - INTERVAL 1 DAY, NULL, true),
+(3, 'Planeta Silencioso',    'Sala 2',   '1,2,3,4,5,6,7', '20:30:00', 18.50, 80, CURDATE() - INTERVAL 1 DAY, NULL, true),
+(6, 'Aventura en los Andes', 'Sala 3',   '6,7',           '15:30:00', 15.00, 80, CURDATE() - INTERVAL 1 DAY, NULL, true),
+(6, 'Aventura en los Andes', 'Sala 3',   '1,2,3,4,5,6,7', '18:00:00', 15.00, 80, CURDATE() - INTERVAL 1 DAY, NULL, true),
+(4, 'Risas en Barranco',     'Sala 3',   '1,2,3,4,5,6,7', '20:30:00', 18.50, 80, CURDATE() - INTERVAL 1 DAY, NULL, true),
+(5, 'El Faro',               'Sala VIP', '1,2,3,4,5,6,7', '18:00:00', 28.00, 80, CURDATE() - INTERVAL 1 DAY, NULL, true),
+(2, 'La Última Estación',    'Sala VIP', '1,2,3,4,5,6,7', '20:30:00', 28.00, 80, CURDATE() - INTERVAL 1 DAY, NULL, true);
+
 USE db_snacks;
 INSERT INTO snack_products (name, description, price, stock, category, status, image_url) VALUES
 ('Canchita grande',   'Canchita salada recién hecha, balde de 170 g', 16.00, 300, 'COMIDA', 'ACTIVE', NULL),

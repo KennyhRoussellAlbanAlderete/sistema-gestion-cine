@@ -142,6 +142,20 @@ export class MyTicketsComponent implements OnInit {
       .sort((a, b) => this.inicio(b).getTime() - this.inicio(a).getTime());
   }
 
+  /** Funciones canceladas por el cine que aún no ocurrían: una sola alerta por función. */
+  get funcionesCanceladas(): Ticket[] {
+    const vistos = new Set<string>();
+    return this.tickets
+      .filter(t => t.status === 'CANCELLED' && t.motivoCancelacion === 'Función cancelada'
+        && this.inicio(t).getTime() > Date.now() - 24 * 60 * 60 * 1000)
+      .filter(t => {
+        const clave = `${t.movieTitle}|${t.showDate}|${t.showTime}`;
+        if (vistos.has(clave)) return false;
+        vistos.add(clave);
+        return true;
+      });
+  }
+
   /** 'Hoy' / 'Mañana' para resaltar las funciones cercanas. */
   etiquetaDia(t: Ticket): string {
     const d = this.inicio(t);

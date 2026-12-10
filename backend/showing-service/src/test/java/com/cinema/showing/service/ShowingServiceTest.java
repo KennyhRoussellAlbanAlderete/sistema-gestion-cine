@@ -2,6 +2,7 @@ package com.cinema.showing.service;
 
 import com.cinema.common.web.Errores;
 import com.cinema.showing.kafka.AuditEventPublisher;
+import com.cinema.showing.kafka.FuncionCanceladaPublisher;
 import com.cinema.showing.model.Showing;
 import com.cinema.showing.repository.ShowingRepository;
 import org.junit.jupiter.api.Test;
@@ -24,6 +25,7 @@ class ShowingServiceTest {
 
     @Mock ShowingRepository repo;
     @Mock AuditEventPublisher audit;
+    @Mock FuncionCanceladaPublisher cancelaciones;
     @InjectMocks ShowingService service;
 
     private static Showing funcion(LocalDate fecha, int capacidad, int disponibles) {
@@ -104,11 +106,33 @@ class ShowingServiceTest {
         otraHora.setShowTime(LocalTime.of(21, 0));
         assertThrows(Errores.ReglaNegocio.class, () -> service.updateShowing(1, otraHora));
 
-        Showing cancelada = funcion(LocalDate.now().plusDays(3), 100, 80);
-        cancelada.setStatus("CANCELLED");
-        assertThrows(Errores.ReglaNegocio.class, () -> service.updateShowing(1, cancelada));
-
         assertThrows(Errores.Conflicto.class, () -> service.deleteShowing(1));
         verify(repo, never()).delete(any());
+    }
+
+    @Test
+    void cancelarUnaFuncionConVentasAvisaParaAnularlas() {
+        Showing f = funcion(LocalDate.now().plusDays(1), 100, 70);
+        when(repo.findById(1)).thenReturn(Optional.of(f));
+        when(repo.save(any())).thenAnswer(i -> i.getArgument(0));
+
+        Showing cancelada = service.cancelarFuncion(1);
+
+        assertEquals("CANCELLED", cancelada.getStatus());
+        verify(cancelaciones).publicar(cancelada);
+    }
+
+    @Test
+    void cancelarDesdeElFormularioUsaElMismoFlujoYNoRepiteElAviso() {
+        Showing f = funcion(LocalDate.now().plusDays(1), 100, 70);
+        when(repo.findById(1)).thenReturn(Optional.of(f));
+        when(repo.save(any())).thenAnswer(i -> i.getArgument(0));
+        Showing datos = funcion(LocalDate.now().plusDays(1), 100, 70);
+        datos.setStatus("CANCELLED");
+
+        service.updateShowing(1, datos);
+        service.cancelarFuncion(1);   // segunda vez: ya está cancelada
+
+        verify(cancelaciones, times(1)).publicar(any());
     }
 }

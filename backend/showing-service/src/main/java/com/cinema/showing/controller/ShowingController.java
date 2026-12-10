@@ -63,6 +63,12 @@ public class ShowingController {
         return ResponseEntity.ok(showingService.updateShowing(id, showing));
     }
 
+    // PUT - Cancelar función: anula automáticamente sus ventas y reservas
+    @PutMapping("/{id}/cancel")
+    public ResponseEntity<Showing> cancelShowing(@PathVariable Integer id) {
+        return ResponseEntity.ok(showingService.cancelarFuncion(id));
+    }
+
     // DELETE - Eliminar función
     @DeleteMapping("/{id}")
     public ResponseEntity<String> deleteShowing(@PathVariable Integer id) {

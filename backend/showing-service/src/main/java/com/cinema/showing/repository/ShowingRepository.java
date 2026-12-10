@@ -45,4 +45,16 @@ public interface ShowingRepository extends JpaRepository<Showing, Integer> {
             where s.id = :id and s.availableSeats < s.capacity
             """)
     int liberarAsiento(@Param("id") Integer id);
+
+    /** Cualquier función en esa sala y horario, incluso cancelada: el generador no la vuelve a crear. */
+    boolean existsByRoomAndShowDateAndShowTime(String room, LocalDate showDate, LocalTime showTime);
+
+    /** Las funciones programadas que empezaron antes del corte pasan a FINISHED. */
+    @Modifying(clearAutomatically = true)
+    @Query("""
+            update Showing s set s.status = 'FINISHED'
+            where s.status = 'SCHEDULED'
+              and (s.showDate < :fecha or (s.showDate = :fecha and s.showTime < :hora))
+            """)
+    int finalizarAnterioresA(@Param("fecha") LocalDate fecha, @Param("hora") LocalTime hora);
 }

@@ -233,6 +233,78 @@ public class SaleService {
     }
 
     /**
+     * Llamado al recibir "funcion-cancelada": anula las ventas que incluyen boletos de esa función
+     * (con su dulcería, que era para esa función) y cancela las reservas que aún no se pagaron.
+     * Es idempotente: si el evento llega dos veces, la segunda no cambia nada.
+     *
+     * @return cuántas ventas se anularon
+     */
+    public int anularPorFuncionCancelada(Integer showingId) {
+        String motivo = "Función cancelada";
+        List<Map<String, Object>> boletos = ticketClient.getByShowing(showingId);
+        List<Integer> pagados = new ArrayList<>();
+        for (Map<String, Object> b : boletos) {
+            Integer id = toInteger(b.get("id"));
+            if ("RESERVED".equals(b.get("status"))) {
+                ticketClient.cancelarConMotivo(id, motivo);
+            } else if ("ACTIVE".equals(b.get("status"))) {
+                pagados.add(id);
+            }
+        }
+        if (pagados.isEmpty()) {
+            return 0;
+        }
+        int anuladas = 0;
+        RuntimeException primerError = null;
+        for (Sale venta : saleRepository.findCompletadasConBoletos(pagados)) {
+            try {
+                if (anularPorSistema(venta, motivo)) {
+                    anuladas++;
+                }
+            } catch (RuntimeException e) {
+                // Se sigue con las demás; al relanzar, Kafka reintenta y las ya anuladas se omiten.
+                log.error("No se pudo anular la venta {} de la función cancelada {}: {}", venta.getId(), showingId, e.getMessage());
+                if (primerError == null) primerError = e;
+            }
+        }
+        if (primerError != null) {
+            throw primerError;
+        }
+        return anuladas;
+    }
+
+    /** @return false si la venta necesita revisión manual (alguien ya entró a la sala con ella). */
+    private boolean anularPorSistema(Sale venta, String motivo) {
+        List<Integer> ids = venta.getTicketIds() == null ? List.of() : venta.getTicketIds();
+        Map<Integer, Object> estados = new java.util.LinkedHashMap<>();
+        for (Integer ticketId : ids) {
+            estados.put(ticketId, ticketClient.getTicket(ticketId).get("status"));
+        }
+        if (estados.containsValue("USED")) {
+            // Si la función se cancela cuando ya había gente en la sala, la devolución la decide una persona.
+            auditEventPublisher.publicar("Sale", String.valueOf(venta.getId()), "UPDATE", "sistema",
+                    "Función cancelada con boletos ya usados: la venta requiere revisión manual");
+            log.warn("Venta {} no anulada automáticamente: tiene boletos ya usados", venta.getId());
+            return false;
+        }
+        estados.forEach((ticketId, estado) -> {
+            if ("ACTIVE".equals(estado) || "RESERVED".equals(estado)) {
+                ticketClient.cancelarConMotivo(ticketId, motivo);
+            }
+        });
+        if (venta.getSnackOrderId() != null
+                && !"CANCELLED".equals(snackClient.getSnackOrder(venta.getSnackOrderId()).get("status"))) {
+            snackClient.cancelSnackOrder(venta.getSnackOrderId());
+        }
+        venta.setStatus(CANCELLED);
+        venta.setMotivoAnulacion(motivo);
+        saleRepository.save(venta);
+        auditEventPublisher.publicar("Sale", String.valueOf(venta.getId()), "UPDATE", "sistema",
+                "Venta anulada automáticamente (" + motivo + ") - total S/" + venta.getTotal());
+        return true;
+    }
+
+    /**
      * Solo se eliminan ventas anuladas: borrar una venta vigente haría desaparecer un cobro
      * real y dejaría sus boletos pagados sin respaldo.
      */
@@ -273,6 +345,7 @@ public class SaleService {
         dto.setCashierName(sale.getCashierName());
         dto.setTotal(sale.getTotal());
         dto.setStatus(sale.getStatus());
+        dto.setMotivoAnulacion(sale.getMotivoAnulacion());
         dto.setCreatedAt(sale.getCreatedAt());
 
         // Detalle de boletos (vía Feign a ticket-service)

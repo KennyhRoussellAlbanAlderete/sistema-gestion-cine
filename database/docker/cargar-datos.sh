@@ -5,7 +5,7 @@ set -e
 
 mysql_cmd() { mysql -h "${DB_HOST:-mysql}" -uroot -p"${MYSQL_ROOT_PASSWORD}" --default-character-set=utf8mb4 "$@"; }
 
-for tabla in db_auth.users db_movies.movies db_showings.showings db_snacks.snack_products db_sales.sales db_access.access_logs; do
+for tabla in db_auth.users db_movies.movies db_showings.showings db_showings.programaciones db_snacks.snack_products db_sales.sales db_access.access_logs; do
   intentos=0
   until mysql_cmd -N -e "SELECT 1 FROM $tabla LIMIT 1" >/dev/null 2>&1; do
     intentos=$((intentos + 1))
