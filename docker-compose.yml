@@ -16,6 +16,10 @@ x-backend: &backend
     KAFKA_BOOTSTRAP: kafka:9092
     JWT_SECRET: ${JWT_SECRET:-cinema-secret-key-super-segura-2024-desarrollo-servicios-web}
     INTERNAL_API_KEY: ${INTERNAL_API_KEY:-clave-interna-solo-desarrollo}
+    # Descubrimiento rápido: sin esto un servicio recién levantado tarda ~1 min en ser visible
+    EUREKA_CLIENT_REGISTRYFETCHINTERVALSECONDS: 5
+    EUREKA_INSTANCE_LEASERENEWALINTERVALINSECONDS: 5
+    SPRING_CLOUD_LOADBALANCER_CACHE_TTL: 5s
   depends_on: &backend-deps
     mysql: { condition: service_healthy }
     kafka: { condition: service_healthy }

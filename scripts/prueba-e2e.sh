@@ -31,6 +31,14 @@ esperar_estado() { # descripcion esperado
 login() { llamar POST /auth/login "" "{\"username\":\"$1\",\"password\":\"cinema123\"}"; }
 
 paso "1. Esperando a que el sistema esté listo"
+EUREKA=${EUREKA:-http://localhost:8761}
+for i in $(seq 1 90); do
+  apps=$(curl -s -H 'Accept: application/json' "$EUREKA/eureka/apps" | jq '.applications.application | length' 2>/dev/null || echo 0)
+  [ "${apps:-0}" -ge 9 ] && break
+  sleep 5
+done
+[ "${apps:-0}" -ge 9 ] && ok "Los 9 servicios están registrados en Eureka" || mal "Solo $apps servicios registrados en Eureka"
+sleep 15   # margen para que cada servicio refresque su copia del registro
 for i in $(seq 1 90); do
   login admin
   [ "$ESTADO" = 200 ] && break

@@ -71,10 +71,8 @@ public class AccessLogService {
         } catch (FeignException.NotFound e) {
             throw new Errores.NoEncontrado(
                     "Boleto no encontrado con ID: " + request.getTicketId());
-        } catch (Exception e) {
-            throw new RuntimeException(
-                    "No se pudo conectar con el servicio de boletos: " + e.getMessage());
         }
+        // Otros errores de Feign (servicio caído, tiempo agotado) los traduce FeignExceptionAdvice a 502.
 
         // 2. Construir el registro con los datos del boleto (desnormalización)
         String validador = SecurityUtils.nombreActual(); // el portero autenticado, no el body

@@ -1,10 +1,11 @@
 package com.cinema.auth.security;
 
+import com.cinema.common.security.RespuestasSeguridad;
+import jakarta.servlet.DispatcherType;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
@@ -14,7 +15,6 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 @Configuration
@@ -61,6 +61,8 @@ public class SecurityConfig {
             .csrf(csrf -> csrf.disable())
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
+                // Los reenvíos internos a /error no llevan el JWT: no deben pedir autenticación otra vez
+                .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                 // El registro es público, pero el rol lo decide el servidor (ver AuthService.register)
                 .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/register",
                         "/api/auth/forgot-password", "/api/auth/reset-password").permitAll()
@@ -68,7 +70,9 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.DELETE, "/api/auth/users/**").hasRole("ADMIN")
                 // Ver o editar un usuario concreto: admin, o el propio usuario (se valida en el controlador)
                 .anyRequest().authenticated())
-            .exceptionHandling(e -> e.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
+            .exceptionHandling(e -> e
+                .authenticationEntryPoint(RespuestasSeguridad.noAutenticado())
+                .accessDeniedHandler(RespuestasSeguridad.accesoDenegado()))
             .authenticationProvider(authenticationProvider())
             .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
