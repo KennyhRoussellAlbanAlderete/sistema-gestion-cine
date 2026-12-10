@@ -74,7 +74,7 @@
               </div>
 
               <div class="order-right">
-                <div class="order-total">S/ {{ order.total }}</div>
+                <div class="order-total">S/&nbsp;{{ order.total | number:'1.2-2' }}</div>
                 <div class="order-number-badge">#{{ order.id }}</div>
                 <span class="badge badge-warning">EN ESPERA</span>
                 <button class="btn btn-primary btn-sm order-qr-btn"

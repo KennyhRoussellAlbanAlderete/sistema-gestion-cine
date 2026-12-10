@@ -27,3 +27,14 @@
   padding-bottom: 4px;
   border-bottom: 1px solid var(--gray3);
 }
+
+/* ── Responsive ── */
+@media (max-width: 1100px) {
+  .snacks-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 900px) {
+  .snacks-layout { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .snacks-grid { grid-template-columns: 1fr; }
+}

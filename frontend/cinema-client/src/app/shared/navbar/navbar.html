@@ -3,6 +3,12 @@
     <span class="red">CINE</span><span class="silver">SYSTEM</span>
   </a>
 
+  <button class="navbar-toggle" type="button" (click)="menuAbierto = !menuAbierto"
+          [attr.aria-expanded]="menuAbierto" aria-label="Abrir menú">
+    <i class="ti" [ngClass]="menuAbierto ? 'ti-x' : 'ti-menu-2'"></i>
+  </button>
+
+  <div class="navbar-menu" [class.open]="menuAbierto" (click)="menuAbierto = false">
   <div class="navbar-links">
     <a class="nav-link" routerLink="/home" routerLinkActive="active">
       <i class="ti ti-home"></i> Inicio
@@ -35,6 +41,7 @@
         <i class="ti ti-logout"></i> Salir
       </button>
     </ng-container>
+  </div>
   </div>
 </nav>
 

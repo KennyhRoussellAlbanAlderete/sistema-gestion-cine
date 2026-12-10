@@ -5,11 +5,12 @@ import { FormsModule } from '@angular/forms';
 import { UserService } from '../../core/services/user.service';
 import { AuthService } from '../../core/services/auth.service';
 import { User, RegisterRequest } from '../../models/user.model';
+import { RolPipe } from '../../shared/pipes/formato';
 
 @Component({
   selector: 'app-users',
   standalone: true,
-  imports: [CommonModule, SidebarComponent, FormsModule],
+  imports: [RolPipe, CommonModule, SidebarComponent, FormsModule],
   templateUrl: './users.html',
   styleUrl: './users.css'
 })

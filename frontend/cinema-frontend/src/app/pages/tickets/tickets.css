@@ -84,3 +84,9 @@
 .seat-btn { width:24px; height:24px; border-radius:4px; font-size:0.65rem; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:all 0.2s; font-weight:600; }
 
 .seat-btn { width:24px; height:24px; border-radius:3px 3px 2px 2px; border:1px solid var(--gray4); display:flex; align-items:center; justify-content:center; font-size:0.6rem; transition:all 0.15s; }
+
+/* ── Responsive ── */
+@media (max-width: 700px) {
+  .step1-grid, .step2-grid { grid-template-columns: 1fr; }
+  .snack-grid-modal { grid-template-columns: 1fr; }
+}

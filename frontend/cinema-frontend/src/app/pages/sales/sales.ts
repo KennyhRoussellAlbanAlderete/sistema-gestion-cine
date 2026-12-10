@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 import { SidebarComponent } from '../../shared/sidebar/sidebar';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -10,15 +10,20 @@ import { Sale, SaleRequest } from '../../models/sale.model';
 import { User } from '../../models/user.model';
 import { Ticket } from '../../models/ticket.model';
 import { SnackOrder } from '../../models/snack.model';
+import { FechaPipe, HoraPipe, EstadoPipe, RolPipe } from '../../shared/pipes/formato';
+import { AuthService } from '../../core/services/auth.service';
 
 @Component({
   selector: 'app-sales',
   standalone: true,
-  imports: [CommonModule, SidebarComponent, FormsModule],
+  imports: [FechaPipe, HoraPipe, EstadoPipe, RolPipe, CommonModule, SidebarComponent, FormsModule],
   templateUrl: './sales.html',
   styleUrl: './sales.css'
 })
 export class SalesComponent implements OnInit {
+  /** Acciones destructivas solo para administradores (el backend también lo exige). */
+  readonly esAdmin = inject(AuthService).isAdmin();
+
 
   sales: Sale[] = [];
   users: User[] = [];

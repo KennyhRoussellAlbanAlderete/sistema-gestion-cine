@@ -62,11 +62,11 @@
           <div class="showing-detail">
             <span>
               <i class="ti ti-calendar"></i>
-              {{ showing.showDate }}
+              {{ showing.showDate | fecha }}
             </span>
             <span>
               <i class="ti ti-clock"></i>
-              {{ showing.showTime }}
+              {{ showing.showTime | hora }}
             </span>
             <span>
               <i class="ti ti-armchair"></i>
@@ -75,7 +75,7 @@
           </div>
         </div>
         <div class="showing-price">
-          <div class="price">S/ {{ showing.price }}</div>
+          <div class="price">S/&nbsp;{{ showing.price | number:'1.2-2' }}</div>
           <div class="seats">por persona</div>
           <button class="btn btn-primary"
                   class="btn btn-primary btn-buy"

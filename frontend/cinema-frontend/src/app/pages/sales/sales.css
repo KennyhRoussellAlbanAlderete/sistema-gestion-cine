@@ -99,3 +99,6 @@
 .receipt-total { display:flex; justify-content:space-between; font-size:1.1rem; font-weight:700; }
 
 .receipt-footer { text-align:center; margin-top:20px; color:#666; font-size:0.78rem; }
+
+/* ── Responsive ── */
+@media (max-width: 700px) { .detail-meta { grid-template-columns: 1fr; } }

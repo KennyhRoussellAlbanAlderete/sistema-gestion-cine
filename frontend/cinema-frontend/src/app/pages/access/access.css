@@ -139,3 +139,6 @@
   font-weight: 600;
 }
 .modal-result-error i { font-size: 1.3rem; }
+
+/* ── Responsive ── */
+@media (max-width: 900px) { .stats-3col { grid-template-columns: 1fr; } }

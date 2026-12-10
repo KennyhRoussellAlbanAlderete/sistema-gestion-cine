@@ -79,23 +79,33 @@
     <div class="splash-bar-track">
       <div class="splash-bar-fill"></div>
     </div>
-    <span class="splash-version">v1.0 · DAWII 4697 · CIBERTEC 2026</span>
   </div>
 
   <app-root></app-root>
 
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
   <script>
-    // Ocultar splash cuando Angular termine de cargar
-    window.addEventListener('load', function () {
-      setTimeout(function () {
-        var splash = document.getElementById('splash');
-        if (splash) splash.classList.add('hidden');
-        setTimeout(function () {
-          if (splash) splash.remove();
-        }, 650);
-      }, 1500);
-    });
+    // La portada solo se muestra en la primera carga de la sesión y se retira apenas
+    // Angular dibuja la página (mínimo 600 ms para que la animación no parpadee).
+    (function () {
+      var splash = document.getElementById('splash');
+      if (!splash) return;
+      if (sessionStorage.getItem('splashVisto')) { splash.remove(); return; }
+      sessionStorage.setItem('splashVisto', '1');
+      var inicio = Date.now();
+      var ocultar = function () {
+        splash.classList.add('hidden');
+        setTimeout(function () { splash.remove(); }, 650);
+      };
+      var revisar = setInterval(function () {
+        var root = document.querySelector('app-root');
+        if (root && root.children.length > 0 && Date.now() - inicio >= 600) {
+          clearInterval(revisar);
+          ocultar();
+        }
+      }, 50);
+      setTimeout(function () { clearInterval(revisar); ocultar(); }, 4000); // por si algo falla
+    })();
   </script>
 </body>
 </html>

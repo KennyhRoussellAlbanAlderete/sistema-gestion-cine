@@ -11,7 +11,7 @@
         <h2 class="profile-name">
           {{ username }}
         </h2>
-        <span class="badge badge-info">{{ role }}</span>
+        <span class="badge badge-info">{{ role | rol }}</span>
       </div>
       <button class="btn btn-danger" (click)="logout()">
         <i class="ti ti-logout"></i> Cerrar Sesión
@@ -54,7 +54,7 @@
         <div class="stat-inner">
           <i class="ti ti-cash stat-icon icon-gold"></i>
           <div>
-            <div class="stat-num"> S/ {{ totalSpent.toFixed(2) }} </div>
+            <div class="stat-num"> S/&nbsp;{{ totalSpent.toFixed(2) }} </div>
             <div class="profile-stat-label"> Total Gastado </div>
           </div>
         </div>
@@ -112,7 +112,7 @@
                 <div class="sale-title-row">
                   <span class="sale-id"> Compra #{{ sale.id }} </span>
                   <span class="badge" [ngClass]="getSaleTypeBadge(sale.saleType)"> {{ sale.saleType }} </span>
-                  <span class="badge" [ngClass]="getStatusBadge(sale.status)"> {{ sale.status }} </span>
+                  <span class="badge" [ngClass]="getStatusBadge(sale.status)"> {{ sale.status | estado }} </span>
                 </div>
                 <div class="sale-meta">
                   <span> <i class="ti ti-calendar"></i> {{ sale.createdAt | date:'dd/MM/yyyy HH:mm' }} </span>
@@ -123,7 +123,7 @@
             </div>
             <div class="sale-right">
               <div class="history-amount-wrap">
-                <div class="sale-total"> S/ {{ sale.total }} </div>
+                <div class="sale-total"> S/&nbsp;{{ sale.total | number:'1.2-2' }} </div>
               </div>
               <i class="ti sale-chevron" [ngClass]="isSaleExpanded(sale.id) ? 'ti-chevron-up' : 'ti-chevron-down'"></i>
             </div>
@@ -140,10 +140,10 @@
                 <div>
                   <div class="activity-title"> {{ ticket.movieTitle }} </div>
                   <div class="detail-row-sub">
-                    <i class="ti ti-building"></i> {{ ticket.room }} | <i class="ti ti-calendar"></i> {{ ticket.showDate }} {{ ticket.showTime }} | <i class="ti ti-armchair"></i> Asiento <strong>{{ ticket.seat }}</strong>
+                    <i class="ti ti-building"></i> {{ ticket.room }} | <i class="ti ti-calendar"></i> {{ ticket.showDate | fecha }} {{ ticket.showTime | hora }} | <i class="ti ti-armchair"></i> Asiento <strong>{{ ticket.seat }}</strong>
                   </div>
                 </div>
-                <span class="detail-price"> S/ {{ ticket.price }} </span>
+                <span class="detail-price"> S/&nbsp;{{ ticket.price | number:'1.2-2' }} </span>
               </div>
             </div>
 
@@ -159,15 +159,15 @@
                       <span class="activity-icon">🍿</span>
                       <div>
                         <div class="activity-title"> {{ item.productName }} </div>
-                        <div class="history-date"> {{ item.quantity }} x S/ {{ item.unitPrice }} </div>
+                        <div class="history-date"> {{ item.quantity }} x S/&nbsp;{{ item.unitPrice | number:'1.2-2' }} </div>
                       </div>
                     </div>
-                    <span class="detail-snack-price"> S/ {{ item.subtotal }} </span>
+                    <span class="detail-snack-price"> S/&nbsp;{{ item.subtotal | number:'1.2-2' }} </span>
                   </div>
                 </div>
                 <div *ngIf="!snack.items || snack.items.length === 0" class="detail-row detail-row-snack">
                   <span class="detail-order-label"> Orden #{{ snack.snackOrderId }} </span>
-                  <span class="detail-order-price"> S/ {{ snack.total }} </span>
+                  <span class="detail-order-price"> S/&nbsp;{{ snack.total | number:'1.2-2' }} </span>
                 </div>
               </div>
             </div>

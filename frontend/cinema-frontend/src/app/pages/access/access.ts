@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 import { SidebarComponent } from '../../shared/sidebar/sidebar';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -7,15 +7,19 @@ import { TicketService } from '../../core/services/ticket.service';
 import { AuthService } from '../../core/services/auth.service';
 import { AccessLog, AccessRequest } from '../../models/access.model';
 import { Ticket } from '../../models/ticket.model';
+import { EstadoPipe } from '../../shared/pipes/formato';
 
 @Component({
   selector: 'app-access',
   standalone: true,
-  imports: [CommonModule, SidebarComponent, FormsModule],
+  imports: [EstadoPipe, CommonModule, SidebarComponent, FormsModule],
   templateUrl: './access.html',
   styleUrl: './access.css'
 })
 export class AccessComponent implements OnInit {
+  /** Acciones destructivas solo para administradores (el backend también lo exige). */
+  readonly esAdmin = inject(AuthService).isAdmin();
+
 
   logs: AccessLog[] = [];
   tickets: Ticket[] = [];

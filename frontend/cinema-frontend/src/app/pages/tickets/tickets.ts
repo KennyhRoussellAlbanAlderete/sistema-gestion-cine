@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 import { SidebarComponent } from '../../shared/sidebar/sidebar';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -12,15 +12,19 @@ import { Showing } from '../../models/showing.model';
 import { User } from '../../models/user.model';
 import { SnackProduct, SnackOrder } from '../../models/snack.model';
 import { AuthService } from '../../core/services/auth.service';
+import { FechaPipe, HoraPipe, EstadoPipe } from '../../shared/pipes/formato';
 
 @Component({
   selector: 'app-tickets',
   standalone: true,
-  imports: [CommonModule, SidebarComponent, FormsModule],
+  imports: [FechaPipe, HoraPipe, EstadoPipe, CommonModule, SidebarComponent, FormsModule],
   templateUrl: './tickets.html',
   styleUrl: './tickets.css'
 })
 export class TicketsComponent implements OnInit {
+  /** Acciones destructivas solo para administradores (el backend también lo exige). */
+  readonly esAdmin = inject(AuthService).isAdmin();
+
 
   tickets: Ticket[] = [];
   showings: Showing[] = [];

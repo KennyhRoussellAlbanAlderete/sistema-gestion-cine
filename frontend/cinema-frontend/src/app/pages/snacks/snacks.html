@@ -11,7 +11,7 @@
         <button class="btn btn-info" (click)="openOrderModal()">
         <i class="ti ti-plus"></i> Nueva Orden
         </button>
-        <button class="btn btn-success" (click)="openProductModal()">
+        <button *ngIf="esAdmin" class="btn btn-success" (click)="openProductModal()">
         <i class="ti ti-plus"></i> Nuevo Producto
         </button>
       </div>
@@ -60,7 +60,7 @@
                   {{ product.category }}
                 </span>
               </td>
-              <td>S/ {{ product.price }}</td>
+              <td>S/&nbsp;{{ product.price | number:'1.2-2' }}</td>
               <td>
                 <span class="badge"
                       [ngClass]="getStockBadge(product.stock)">
@@ -70,14 +70,14 @@
               <td>
                 <span class="badge"
                       [ngClass]="getBadgeClass(product.status)">
-                  {{ product.status }}
+                  {{ product.status | estado }}
                 </span>
               </td>
               <td>
-                <button class="btn btn-warning btn-sm" (click)="editProduct(product)">
+                <button *ngIf="esAdmin" class="btn btn-warning btn-sm" (click)="editProduct(product)">
                 <i class="ti ti-edit"></i> Editar
                 </button>
-                <button class="btn btn-danger btn-sm" (click)="deleteProduct(product.id)">
+                <button *ngIf="esAdmin" class="btn btn-danger btn-sm" (click)="deleteProduct(product.id)">
                 <i class="ti ti-trash"></i> Eliminar
                 </button>
               </td>
@@ -114,20 +114,17 @@
             <tr *ngFor="let order of orders">
               <td>{{ order.id }}</td>
               <td>{{ order.username }}</td>
-              <td>S/ {{ order.total }}</td>
+              <td>S/&nbsp;{{ order.total | number:'1.2-2' }}</td>
               <td>
                 <span class="badge"
                       [ngClass]="getBadgeClass(order.status)">
-                  {{ order.status }}
+                  {{ order.status | estado }}
                 </span>
               </td>
               <td>{{ order.createdAt | date:'dd/MM/yyyy HH:mm' }}</td>
               <td>
                 <button *ngIf="order.status !== 'CANCELLED'"class="btn btn-warning btn-sm"(click)="cancelOrder(order.id)">
                 <i class="ti ti-ban"></i> Cancelar
-                </button>
-                <button class="btn btn-danger btn-sm" (click)="deleteOrder(order.id)">
-                <i class="ti ti-trash"></i> Eliminar
                 </button>
               </td>
             </tr>
@@ -238,7 +235,7 @@
                 class="qty-input-field">
           <option *ngFor="let product of products"
                   [ngValue]="product.id">
-            {{ product.name }} - S/{{ product.price }}
+            {{ product.name }} - S/{{ product.price | number:'1.2-2' }}
           </option>
         </select>
         <input type="number" min="1"

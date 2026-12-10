@@ -37,26 +37,27 @@
               <div class="ticket-movie">{{ ticket.movieTitle }}</div>
               <div class="ticket-detail">
                 <span><i class="ti ti-building"></i> {{ ticket.room }}</span>
-                <span><i class="ti ti-calendar"></i> {{ ticket.showDate }}</span>
-                <span><i class="ti ti-clock"></i> {{ ticket.showTime }}</span>
+                <span><i class="ti ti-calendar"></i> {{ ticket.showDate | fecha }}</span>
+                <span><i class="ti ti-clock"></i> {{ ticket.showTime | hora }}</span>
               </div>
               <!-- Indicación QR -->
               <div class="ticket-qr-hint">
                 <i class="ti ti-qrcode"></i>
                 Muestra tu QR al portero para ingresar a la sala
               </div>
+              <div class="ticket-qr-hint ticket-hint-muted">
+                <i class="ti ti-info-circle"></i>
+                ¿Necesitas anularlo? Acércate a boletería antes de la función
+              </div>
             </div>
             <div class="ticket-right">
               <div class="ticket-seat">{{ ticket.seat }}</div>
-              <div class="ticket-price">S/ {{ ticket.price }}</div>
+              <div class="ticket-price">S/&nbsp;{{ ticket.price | number:'1.2-2' }}</div>
               <button class="btn btn-primary btn-sm ticket-qr-btn"
                       (click)="openQr(ticket)">
                 <i class="ti ti-qrcode"></i> Ver QR
               </button>
-              <button class="btn btn-danger btn-sm btn-mt"
-                      (click)="cancelTicket(ticket.id)">
-                <i class="ti ti-ban"></i> Cancelar
-              </button>
+              <!-- Los boletos pagados se anulan en boletería (regla del backend) -->
             </div>
           </div>
         </div>
@@ -84,13 +85,13 @@
                 <div class="ticket-movie">{{ ticket.movieTitle }}</div>
                 <div class="ticket-detail">
                   <span><i class="ti ti-building"></i> {{ ticket.room }}</span>
-                  <span><i class="ti ti-calendar"></i> {{ ticket.showDate }}</span>
-                  <span><i class="ti ti-clock"></i> {{ ticket.showTime }}</span>
+                  <span><i class="ti ti-calendar"></i> {{ ticket.showDate | fecha }}</span>
+                  <span><i class="ti ti-clock"></i> {{ ticket.showTime | hora }}</span>
                 </div>
               </div>
               <div class="ticket-right">
                 <div class="ticket-seat ticket-seat-cancelled">{{ ticket.seat }}</div>
-                <div class="ticket-price">S/ {{ ticket.price }}</div>
+                <div class="ticket-price">S/&nbsp;{{ ticket.price | number:'1.2-2' }}</div>
                 <span class="badge badge-danger badge-mt">CANCELADO</span>
               </div>
             </div>
@@ -125,9 +126,9 @@
                 </div>
               </div>
               <div class="ticket-right">
-                <div class="ticket-price">S/ {{ order.total }}</div>
+                <div class="ticket-price">S/&nbsp;{{ order.total | number:'1.2-2' }}</div>
                 <span class="badge" [ngClass]="order.status === 'CANCELLED' ? 'badge-danger' : 'badge-warning'">
-                  {{ order.status }}
+                  {{ order.status | estado }}
                 </span>
                 <button class="btn btn-primary btn-sm ticket-qr-btn"
                         (click)="openOrderQr(order)">
@@ -160,8 +161,8 @@
       <div class="qr-modal-movie">{{ qrTicket.movieTitle }}</div>
       <div class="qr-modal-details">
         <span><i class="ti ti-building"></i> {{ qrTicket.room }}</span>
-        <span><i class="ti ti-calendar"></i> {{ qrTicket.showDate }}</span>
-        <span><i class="ti ti-clock"></i> {{ qrTicket.showTime }}</span>
+        <span><i class="ti ti-calendar"></i> {{ qrTicket.showDate | fecha }}</span>
+        <span><i class="ti ti-clock"></i> {{ qrTicket.showTime | hora }}</span>
         <span><i class="ti ti-armchair"></i> Asiento {{ qrTicket.seat }}</span>
       </div>
     </ng-container>

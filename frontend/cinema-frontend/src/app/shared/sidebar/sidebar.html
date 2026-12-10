@@ -1,4 +1,14 @@
-<aside class="sidebar">
+<!-- Barra superior solo en celular/tablet -->
+<header class="mobile-topbar">
+  <button class="mobile-toggle" type="button" (click)="menuAbierto = !menuAbierto"
+          [attr.aria-expanded]="menuAbierto" aria-label="Abrir menú">
+    <i class="ti" [ngClass]="menuAbierto ? 'ti-x' : 'ti-menu-2'"></i>
+  </button>
+  <span class="mobile-brand"><span class="red">CINE</span><span class="silver">SYSTEM</span></span>
+</header>
+<div class="sidebar-backdrop" [class.visible]="menuAbierto" (click)="menuAbierto = false"></div>
+
+<aside class="sidebar" [class.open]="menuAbierto">
   <div class="sidebar-header">
     <h2>
       <span class="red">CINE</span><span class="silver">SYSTEM</span>
@@ -6,7 +16,7 @@
     <p>Panel Administrativo</p>
   </div>
 
-  <nav class="sidebar-nav">
+  <nav class="sidebar-nav" (click)="menuAbierto = false">
 
     <!-- ── ADMIN ── -->
     <ng-container *ngIf="isAdmin">
@@ -82,7 +92,7 @@
       <div class="user-avatar">{{ avatar }}</div>
       <div class="user-details">
         <p>{{ username }}</p>
-        <small>{{ role }}</small>
+        <small>{{ role | rol }}</small>
       </div>
     </div>
     <button class="btn btn-danger btn-sm btn-logout-full"

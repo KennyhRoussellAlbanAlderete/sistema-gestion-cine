@@ -8,11 +8,12 @@ import { TicketService } from '../../core/services/ticket.service';
 import { AuthService } from '../../core/services/auth.service';
 import { UserService } from '../../core/services/user.service';
 import { Ticket } from '../../models/ticket.model';
+import { FechaPipe, HoraPipe, EstadoPipe } from '../../shared/pipes/formato';
 
 @Component({
   selector: 'app-my-tickets',
   standalone: true,
-  imports: [CommonModule, NavbarComponent, RouterModule],
+  imports: [FechaPipe, HoraPipe, EstadoPipe, CommonModule, NavbarComponent, RouterModule],
   templateUrl: './my-tickets.html',
   styleUrl: './my-tickets.css'
 })

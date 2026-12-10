@@ -98,3 +98,9 @@
   font-size: 0.95rem;
   margin: 0;
 }
+
+/* ── Responsive ── */
+@media (max-width: 900px) {
+  .profile-grid { grid-template-columns: 1fr; }
+  .profile-stats-grid { grid-template-columns: repeat(2, 1fr); }
+}

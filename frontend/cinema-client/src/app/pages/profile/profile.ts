@@ -6,11 +6,12 @@ import { NavbarComponent } from '../../shared/navbar/navbar';
 import { AuthService } from '../../core/services/auth.service';
 import { UserService } from '../../core/services/user.service';
 import { SaleService, ClientSale } from '../../core/services/sale.service';
+import { FechaPipe, HoraPipe, EstadoPipe, RolPipe } from '../../shared/pipes/formato';
 
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, NavbarComponent],
+  imports: [FechaPipe, HoraPipe, EstadoPipe, RolPipe, CommonModule, FormsModule, RouterModule, NavbarComponent],
   templateUrl: './profile.html',
   styleUrl: './profile.css'
 })

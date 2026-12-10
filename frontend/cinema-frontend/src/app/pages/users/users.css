@@ -27,3 +27,6 @@
 .search-narrow { max-width:360px; }
 
 .count-mt { margin-top:8px; }
+
+/* ── Responsive ── */
+@media (max-width: 900px) { .stats-4col { grid-template-columns: repeat(2, 1fr); } }

@@ -12,11 +12,12 @@ import { SaleService } from '../../core/services/sale.service';
 import { CheckoutService } from '../../core/services/checkout.service';
 import { Showing } from '../../models/showing.model';
 import { SnackProduct, SnackOrderItemRequest } from '../../models/snack.model';
+import { FechaPipe, HoraPipe } from '../../shared/pipes/formato';
 
 @Component({
   selector: 'app-checkout',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule, NavbarComponent],
+  imports: [FechaPipe, HoraPipe, CommonModule, RouterModule, FormsModule, NavbarComponent],
   templateUrl: './checkout.html',
   styleUrl: './checkout.css'
 })

@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 import { SidebarComponent } from '../../shared/sidebar/sidebar';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -9,15 +9,20 @@ import { SnackProduct, SnackOrder,
          SnackOrderRequest,
          SnackOrderItemRequest } from '../../models/snack.model';
 import { User } from '../../models/user.model';
+import { EstadoPipe } from '../../shared/pipes/formato';
+import { AuthService } from '../../core/services/auth.service';
 
 @Component({
   selector: 'app-snacks',
   standalone: true,
-  imports: [CommonModule, SidebarComponent, FormsModule],
+  imports: [EstadoPipe, CommonModule, SidebarComponent, FormsModule],
   templateUrl: './snacks.html',
   styleUrl: './snacks.css'
 })
 export class SnacksComponent implements OnInit {
+  /** Acciones destructivas solo para administradores (el backend también lo exige). */
+  readonly esAdmin = inject(AuthService).isAdmin();
+
 
   products: SnackProduct[] = [];
   orders: SnackOrder[] = [];

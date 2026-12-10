@@ -17,6 +17,8 @@ export class NavbarComponent implements OnInit {
   avatar: string = '';
 
   showLogoutConfirm = false;
+  /** Menú desplegable en celular. */
+  menuAbierto = false;
 
   constructor(
     private authService: AuthService,

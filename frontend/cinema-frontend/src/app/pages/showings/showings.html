@@ -50,18 +50,18 @@
               <td>{{ showing.id }}</td>
               <td><strong>{{ showing.movieTitle }}</strong></td>
               <td>{{ showing.room }}</td>
-              <td>{{ showing.showDate }}</td>
-              <td>{{ showing.showTime }}</td>
+              <td>{{ showing.showDate | fecha }}</td>
+              <td>{{ showing.showTime | hora }}</td>
               <td>
                 <span class="badge badge-info">
                   {{ showing.availableSeats }}/{{ showing.capacity }}
                 </span>
               </td>
-              <td>S/ {{ showing.price }}</td>
+              <td>S/&nbsp;{{ showing.price | number:'1.2-2' }}</td>
               <td>
                 <span class="badge"
                       [ngClass]="getBadgeClass(showing.status)">
-                  {{ showing.status }}
+                  {{ showing.status | estado }}
                 </span>
               </td>
               <td>

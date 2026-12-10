@@ -95,3 +95,9 @@
 
 .td-empty { text-align:center; color:var(--text-muted); }
 .bar-fill-silver { background:var(--silver); }
+
+/* ── Responsive ── */
+@media (max-width: 900px) {
+  .grid-2col { grid-template-columns: 1fr; }
+  .grid-3col { grid-template-columns: 1fr; }
+}

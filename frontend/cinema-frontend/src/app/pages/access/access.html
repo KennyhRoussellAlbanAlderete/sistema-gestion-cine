@@ -86,7 +86,7 @@
               <td>
                 <span class="badge"
                       [ngClass]="getBadgeClass(log.status)">
-                  {{ log.status }}
+                  {{ log.status | estado }}
                 </span>
               </td>
               <td class="td-reason">
@@ -94,7 +94,7 @@
               </td>
               <td>
                 <button class="btn btn-danger btn-sm"
-                        (click)="deleteLog(log.id)">
+                        (click)="deleteLog(log.id)" *ngIf="esAdmin">
                   <i class="ti ti-trash"></i> Eliminar
                 </button>
               </td>

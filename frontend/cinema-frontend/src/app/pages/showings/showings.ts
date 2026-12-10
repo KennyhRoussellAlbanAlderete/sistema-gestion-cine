@@ -6,11 +6,12 @@ import { ShowingService } from '../../core/services/showing.service';
 import { MovieService } from '../../core/services/movie.service';
 import { Showing } from '../../models/showing.model';
 import { Movie } from '../../models/movie.model';
+import { FechaPipe, HoraPipe, EstadoPipe } from '../../shared/pipes/formato';
 
 @Component({
   selector: 'app-showings',
   standalone: true,
-  imports: [CommonModule, SidebarComponent, FormsModule],
+  imports: [FechaPipe, HoraPipe, EstadoPipe, CommonModule, SidebarComponent, FormsModule],
   templateUrl: './showings.html',
   styleUrl: './showings.css'
 })

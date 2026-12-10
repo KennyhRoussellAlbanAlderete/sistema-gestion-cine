@@ -6,11 +6,12 @@ import { MovieService } from '../../core/services/movie.service';
 import { ShowingService } from '../../core/services/showing.service';
 import { Movie } from '../../models/movie.model';
 import { Showing } from '../../models/showing.model';
+import { FechaPipe, HoraPipe } from '../../shared/pipes/formato';
 
 @Component({
   selector: 'app-movie-detail',
   standalone: true,
-  imports: [CommonModule, RouterModule, NavbarComponent],
+  imports: [FechaPipe, HoraPipe, CommonModule, RouterModule, NavbarComponent],
   templateUrl: './movie-detail.html',
   styleUrl: './movie-detail.css'
 })

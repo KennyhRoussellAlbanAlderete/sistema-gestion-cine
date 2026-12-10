@@ -151,3 +151,6 @@
   margin: 0;
 }
 .qr-instruction i { color: var(--primary); }
+
+.ticket-hint-muted { margin-top: 4px; }
+.ticket-hint-muted i { color: var(--text-muted); }

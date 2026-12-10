@@ -10,11 +10,12 @@ import { SaleService } from '../../core/services/sale.service';
 import { Sale } from '../../models/sale.model';
 import { Showing } from '../../models/showing.model';
 import { forkJoin } from 'rxjs';
+import { HoraPipe, EstadoPipe } from '../../shared/pipes/formato';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, RouterModule, SidebarComponent, DatePipe],
+  imports: [HoraPipe, EstadoPipe, CommonModule, RouterModule, SidebarComponent, DatePipe],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css'
 })
@@ -48,7 +49,9 @@ export class DashboardComponent implements OnInit {
 
   loadStats(): void {
     this.isLoading = true;
-    const todayStr = this.today.toISOString().split('T')[0];
+    // Fecha LOCAL: toISOString() usa UTC y en Lima, desde las 7 p. m., devolvía el día siguiente.
+    const t = new Date();
+    const todayStr = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
 
     forkJoin({
       movies:   this.movieService.getAll(),

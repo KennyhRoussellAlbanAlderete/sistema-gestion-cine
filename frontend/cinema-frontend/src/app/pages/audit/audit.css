@@ -28,3 +28,6 @@
 .td-empty { text-align:center; color:var(--text-muted); padding:40px; }
 
 .empty-icon { font-size:2rem; display:block; margin-bottom:8px; }
+
+/* ── Responsive ── */
+@media (max-width: 900px) { .stats-4col { grid-template-columns: repeat(2, 1fr); } }

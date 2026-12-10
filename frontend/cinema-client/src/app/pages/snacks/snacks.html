@@ -48,7 +48,7 @@
             <div class="snack-desc">{{ product.description }}</div>
 
             <div class="snack-footer">
-              <div class="snack-price">S/ {{ product.price }}</div>
+              <div class="snack-price">S/&nbsp;{{ product.price | number:'1.2-2' }}</div>
               <div class="snack-qty">
                 <button class="qty-btn"
                         (click)="removeFromCart(product)"
@@ -96,14 +96,14 @@
               </div>
             </div>
             <span class="cart-item-price">
-              S/ {{ (item.product.price * item.quantity).toFixed(2) }}
+              S/&nbsp;{{ (item.product.price * item.quantity).toFixed(2) }}
             </span>
           </div>
 
           <div class="cart-total" *ngIf="cart.length > 0">
             <span>Total</span>
             <span class="cart-total-price">
-              S/ {{ cartTotal.toFixed(2) }}
+              S/&nbsp;{{ cartTotal.toFixed(2) }}
             </span>
           </div>
 

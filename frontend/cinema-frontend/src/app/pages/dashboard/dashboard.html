@@ -28,18 +28,18 @@
           <div class="revenue-label">
             <i class="ti ti-calendar-day"></i> Ingresos hoy
           </div>
-          <div class="revenue-amount">S/ {{ revenueToday | number:'1.2-2' }}</div>
+          <div class="revenue-amount">S/&nbsp;{{ revenueToday | number:'1.2-2' }}</div>
         </div>
         <div class="revenue-card revenue-month">
           <div class="revenue-label">
             <i class="ti ti-calendar-month"></i> Ingresos del mes
           </div>
-          <div class="revenue-amount">S/ {{ revenueMonth | number:'1.2-2' }}</div>
+          <div class="revenue-amount">S/&nbsp;{{ revenueMonth | number:'1.2-2' }}</div>
         </div>
       </div>
 
       <!-- STATS GRID -->
-      <div class="stats-grid" style="grid-template-columns:repeat(4,1fr)">
+      <div class="stats-grid stats-4col-inline">
         <div class="stat-card">
           <div class="stat-icon"><i class="ti ti-movie"></i></div>
           <div class="stat-info">
@@ -98,10 +98,10 @@
                       {{ sale.saleType }}
                     </span>
                   </td>
-                  <td><strong class="price-highlight">S/ {{ sale.total | number:'1.2-2' }}</strong></td>
+                  <td><strong class="price-highlight">S/&nbsp;{{ sale.total | number:'1.2-2' }}</strong></td>
                   <td>
                     <span class="badge" [ngClass]="getStatusBadge(sale.status)">
-                      {{ sale.status }}
+                      {{ sale.status | estado }}
                     </span>
                   </td>
                 </tr>
@@ -134,11 +134,11 @@
               <tbody>
                 <tr *ngFor="let show of todayShowings">
                   <td>{{ show.movieTitle }}</td>
-                  <td>{{ show.showTime }}</td>
+                  <td>{{ show.showTime | hora }}</td>
                   <td>{{ show.room }}</td>
                   <td>
                     <span class="badge" [ngClass]="getStatusBadge(show.status)">
-                      {{ show.status }}
+                      {{ show.status | estado }}
                     </span>
                   </td>
                 </tr>

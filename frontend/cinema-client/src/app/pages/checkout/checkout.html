@@ -67,10 +67,10 @@
                   <i class="ti ti-building"></i> {{ showing.room }}
                 </span>
                 <span>
-                  <i class="ti ti-calendar"></i> {{ showing.showDate }}
+                  <i class="ti ti-calendar"></i> {{ showing.showDate | fecha }}
                 </span>
                 <span>
-                  <i class="ti ti-clock"></i> {{ showing.showTime }}
+                  <i class="ti ti-clock"></i> {{ showing.showTime | hora }}
                 </span>
               </div>
             </div>
@@ -96,18 +96,15 @@
 
               <div class="seat-legend">
                 <div class="legend-item">
-                  <div class="legend-box"
-                       class="legend-box legend-avail"></div>
+                  <div class="legend-box legend-avail"></div>
                   Disponible
                 </div>
                 <div class="legend-item">
-                  <div class="legend-box"
-                       class="timer-bar-fill"></div>
+                  <div class="legend-box legend-sel"></div>
                   Seleccionado
                 </div>
                 <div class="legend-item">
-                  <div class="legend-box"
-                       class="legend-box-occ"></div>
+                  <div class="legend-box legend-box-occ"></div>
                   Ocupado
                 </div>
               </div>
@@ -126,7 +123,7 @@
                  class="cart-item">
               <span class="cart-item-name">Asiento {{ seat }}</span>
               <span class="cart-item-price">
-                S/ {{ showing.price }}
+                S/&nbsp;{{ showing.price | number:'1.2-2' }}
               </span>
             </div>
 
@@ -138,7 +135,7 @@
             <div class="cart-total" *ngIf="selectedSeats.length > 0">
               <span>Subtotal</span>
               <span class="cart-total-price">
-                S/ {{ totalTicketsPrice.toFixed(2) }}
+                S/&nbsp;{{ totalTicketsPrice.toFixed(2) }}
               </span>
             </div>
 
@@ -182,7 +179,7 @@
             <div class="snack-name">{{ product.name }}</div>
             <div class="snack-desc">{{ product.description }}</div>
             <div class="snack-footer">
-              <div class="snack-price">S/ {{ product.price }}</div>
+              <div class="snack-price">S/&nbsp;{{ product.price | number:'1.2-2' }}</div>
               <div class="snack-qty">
                 <button class="qty-btn"
                         (click)="removeSnack(product)"
@@ -217,7 +214,7 @@
                 </div>
               </div>
               <span class="cart-item-price">
-                S/ {{ (item.product.price * item.quantity).toFixed(2) }}
+                S/&nbsp;{{ (item.product.price * item.quantity).toFixed(2) }}
               </span>
             </div>
 
@@ -231,7 +228,7 @@
             <div class="cart-total" *ngIf="snackCart.length > 0">
               <span>Subtotal</span>
               <span class="cart-total-price">
-                S/ {{ snackTotal.toFixed(2) }}
+                S/&nbsp;{{ snackTotal.toFixed(2) }}
               </span>
             </div>
 
@@ -280,7 +277,7 @@
                 {{ showing.movieTitle }} — Asiento {{ seat }}
               </span>
               <span class="cart-item-price">
-                S/ {{ showing.price }}
+                S/&nbsp;{{ showing.price | number:'1.2-2' }}
               </span>
             </div>
           </div>
@@ -296,7 +293,7 @@
                 {{ item.product.name }} x{{ item.quantity }}
               </span>
               <span class="cart-item-price">
-                S/ {{ (item.product.price * item.quantity).toFixed(2) }}
+                S/&nbsp;{{ (item.product.price * item.quantity).toFixed(2) }}
               </span>
             </div>
           </div>
@@ -307,18 +304,18 @@
               <span class="text-muted-inline">
                 Subtotal boletos
               </span>
-              <span>S/ {{ totalTicketsPrice.toFixed(2) }}</span>
+              <span>S/&nbsp;{{ totalTicketsPrice.toFixed(2) }}</span>
             </div>
             <div class="cart-item" *ngIf="snackCart.length > 0">
               <span class="text-muted-inline">
                 Subtotal dulcería
               </span>
-              <span>S/ {{ snackTotal.toFixed(2) }}</span>
+              <span>S/&nbsp;{{ snackTotal.toFixed(2) }}</span>
             </div>
             <div class="cart-total">
               <span>TOTAL</span>
               <span class="cart-total-price">
-                S/ {{ grandTotal.toFixed(2) }}
+                S/&nbsp;{{ grandTotal.toFixed(2) }}
               </span>
             </div>
           </div>

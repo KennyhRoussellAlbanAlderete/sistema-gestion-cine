@@ -2,11 +2,12 @@ import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
+import { RolPipe } from '../pipes/formato';
 
 @Component({
   selector: 'app-sidebar',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [RolPipe, CommonModule, RouterModule],
   templateUrl: './sidebar.html',
   styleUrl: './sidebar.css'
 })
@@ -68,6 +69,9 @@ export class SidebarComponent implements OnInit, OnDestroy {
       this.tokenWarning   = this.tokenTimeLeft < 300;
     } catch { this.tokenTimeLeft = 0; }
   }
+
+  /** Menú lateral desplegable en celular. */
+  menuAbierto = false;
 
   openLogoutConfirm(): void  { this.showLogoutConfirm = true; }
   closeLogoutConfirm(): void { this.showLogoutConfirm = false; }

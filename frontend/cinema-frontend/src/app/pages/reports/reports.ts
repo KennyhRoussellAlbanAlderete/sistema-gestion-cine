@@ -10,11 +10,12 @@ import { UserService } from '../../core/services/user.service';
 import { Sale } from '../../models/sale.model';
 import { forkJoin, Subscription } from 'rxjs';
 import jsPDF from 'jspdf';
+import { FechaPipe, EstadoPipe } from '../../shared/pipes/formato';
 
 @Component({
   selector: 'app-reports',
   standalone: true,
-  imports: [CommonModule, FormsModule, SidebarComponent],
+  imports: [FechaPipe, EstadoPipe, CommonModule, FormsModule, SidebarComponent],
   templateUrl: './reports.html',
   styleUrl: './reports.css'
 })
@@ -1067,7 +1068,7 @@ export class ReportsComponent implements OnInit, OnDestroy {
         pdf.text(this.reportDate, pageW - margin, pageH - 4, { align: 'right' });
       }
 
-      const fileName = `reporte-cinesystem-${new Date().toISOString().slice(0,10)}.pdf`;
+      const fileName = `reporte-cinesystem-${new Date().toLocaleDateString('en-CA')}.pdf`;
       pdf.save(fileName);
 
     } catch (error) {
