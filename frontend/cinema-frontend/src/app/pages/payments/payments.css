@@ -5,5 +5,5 @@
 
 .sub { font-size: 0.75rem; color: var(--texto-2); margin-top: 2px; white-space: nowrap; }
 .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.nota { max-width: 260px; white-space: normal; color: var(--texto-2); font-size: 0.82rem; line-height: 1.35; }
+.nota { min-width: 220px; max-width: 300px; white-space: normal; color: var(--texto-2); font-size: 0.82rem; line-height: 1.35; }
 .badge-muted { background: transparent; border: 1px solid var(--borde); color: var(--texto-2); }

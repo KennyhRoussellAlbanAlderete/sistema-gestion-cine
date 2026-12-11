@@ -89,15 +89,15 @@
 /* El sello: el único movimiento de la pantalla, cuando se resuelve el pago */
 .sello {
   position: absolute;
-  right: 18px;
-  top: 64px;
-  padding: 6px 14px;
+  left: 88px;
+  bottom: 46px;
+  padding: 4px 12px;
   border: 4px solid var(--telon);
   border-radius: 6px;
   color: var(--telon);
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: 2rem;
+  font-size: 1.6rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   transform: rotate(-9deg);

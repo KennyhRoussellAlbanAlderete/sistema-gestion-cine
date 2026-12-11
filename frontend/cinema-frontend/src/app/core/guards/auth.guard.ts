@@ -3,7 +3,7 @@ import { CanActivateFn, Router, ActivatedRouteSnapshot } from '@angular/router';
 import { AuthService } from '../services/auth.service';
 
 const ROLE_ROUTES: Record<string, string[]> = {
-  ROLE_ADMIN:   ['dashboard','movies','showings','tickets','snacks','access','users','sales','reports','audit'],
+  ROLE_ADMIN:   ['dashboard','movies','showings','tickets','snacks','access','users','sales','payments','reports','audit'],
   ROLE_CASHIER: ['tickets','snacks','sales'],
   ROLE_DOORMAN: ['access'],
 };

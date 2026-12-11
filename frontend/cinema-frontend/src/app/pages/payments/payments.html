@@ -76,7 +76,6 @@
                 <th class="num">Monto</th>
                 <th>Medio</th>
                 <th>Estado</th>
-                <th>Venta</th>
                 <th>Nota</th>
                 <th></th>
               </tr>
@@ -94,8 +93,10 @@
                   {{ p.metodo || '—' }}
                   <div class="sub" *ngIf="p.pagoExternoId" [title]="'Referencia en la pasarela'">{{ p.pagoExternoId }}</div>
                 </td>
-                <td><span class="badge" [ngClass]="badge(p.estado)">{{ p.estado | estado }}</span></td>
-                <td>{{ p.saleId ? p.saleId : '—' }}</td>
+                <td>
+                  <span class="badge" [ngClass]="badge(p.estado)">{{ p.estado | estado }}</span>
+                  <div class="sub" *ngIf="p.saleId">Venta {{ p.saleId }}</div>
+                </td>
                 <td class="nota">{{ nota(p) }}</td>
                 <td>
                   <button class="btn btn-outline btn-sm" *ngIf="puedeReintentar(p)" (click)="reintentar(p)"
@@ -105,7 +106,7 @@
                 </td>
               </tr>
               <tr *ngIf="tabla.filtrados.length === 0">
-                <td colspan="9" class="td-empty">
+                <td colspan="8" class="td-empty">
                   {{ pagos.length === 0 ? 'Todavía no hay pagos en línea. Aparecen cuando un cliente compra desde la web.' : 'Ningún pago coincide con el filtro' }}
                 </td>
               </tr>
