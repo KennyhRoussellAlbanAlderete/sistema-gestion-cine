@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CineSystem · Demo en vivo</title>
+  <meta name="description" content="Demo del Sistema de Gestión de Cine: web de clientes con compra y pago, y panel administrativo. Proyecto de Kennyh Alban Alderete.">
+  <style>
+    @font-face { font-family: 'Big Shoulders Display Variable'; font-style: normal; font-display: swap; font-weight: 100 900;
+      src: url(fuentes/big-shoulders-display-latin-wght-normal.woff2) format('woff2-variations'); }
+    @font-face { font-family: 'Instrument Sans Variable'; font-style: normal; font-display: swap; font-weight: 400 700;
+      src: url(fuentes/instrument-sans-latin-wght-normal.woff2) format('woff2-variations'); }
+    :root {
+      --sala-0: #100C14; --sala: #16111B; --butaca: #1F1925; --borde: #3A3042;
+      --telon: #C8102E; --marquesina: #F2B33D; --boleto: #F3E9D2; --tinta: #2A1F1C;
+      --texto: #F2ECF4; --texto-2: #B3A9BB;
+      --display: 'Big Shoulders Display Variable', 'Arial Narrow', sans-serif;
+      --cuerpo: 'Instrument Sans Variable', system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--sala-0); color: var(--texto); font: 400 16px/1.6 var(--cuerpo); }
+    a { color: inherit; }
+    .contenedor { width: min(1040px, 100% - 40px); margin: 0 auto; }
+
+    header { padding: 72px 0 40px; }
+    .marca { display: flex; align-items: center; gap: 10px; font: 800 1.05rem/1 var(--display); letter-spacing: .04em; text-transform: uppercase; }
+    .marca::before { content: ''; width: 14px; height: 16px; border-radius: 4px 4px 2px 2px; background: var(--telon); }
+    h1 { font: 800 clamp(3rem, 8vw, 5.6rem)/.92 var(--display); margin: 28px 0 20px; max-width: 12ch; }
+    .bajada { color: var(--texto-2); font-size: 1.08rem; max-width: 62ch; margin: 0; }
+
+    /* Las entradas: el único elemento llamativo de la página */
+    .entradas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin: 20px 0 64px; }
+    .entrada {
+      display: grid; grid-template-columns: 1fr auto; text-decoration: none; color: var(--tinta);
+      background: var(--boleto); border-radius: 12px; position: relative; overflow: hidden;
+      transition: transform .15s ease;
+    }
+    .entrada:hover { transform: translateY(-3px); }
+    .entrada:focus-visible { outline: 3px solid var(--marquesina); outline-offset: 4px; }
+    .entrada-cuerpo { padding: 26px 26px 24px; }
+    .entrada-tipo { font-size: .8rem; font-weight: 600; color: var(--telon); }
+    .entrada h2 { font: 800 clamp(1.8rem, 7vw, 2.3rem)/1 var(--display); text-transform: uppercase; margin: 6px 0 12px; }
+    .entrada p { margin: 0 0 18px; font-size: .95rem; color: rgba(42,31,28,.78); }
+    .credenciales { display: flex; gap: 22px; flex-wrap: wrap; font-size: .82rem; }
+    .credenciales span { display: block; color: rgba(42,31,28,.6); }
+    .credenciales strong { font-size: .98rem; }
+    .talon {
+      display: flex; align-items: center; justify-content: center; width: 64px;
+      /* girado 180°: este borde queda a la izquierda del talón */
+      border-right: 2px dashed rgba(42,31,28,.28); position: relative;
+      font: 800 1.15rem/1 var(--display); text-transform: uppercase; writing-mode: vertical-rl; transform: rotate(180deg);
+    }
+    .entrada::before, .entrada::after {
+      content: ''; position: absolute; right: 53px; width: 22px; height: 22px; border-radius: 50%; background: var(--sala-0);
+    }
+    .entrada::before { top: -11px; } .entrada::after { bottom: -11px; }
+
+    section { padding: 8px 0 48px; }
+    h3 { font: 800 1.7rem/1.1 var(--display); margin: 0 0 18px; }
+    .columnas { display: grid; grid-template-columns: 1.15fr 1fr; gap: 48px; border-top: 1px solid var(--borde); padding-top: 40px; }
+    ol { margin: 0; padding-left: 1.2em; color: var(--texto-2); }
+    ol li { margin-bottom: 10px; padding-left: 4px; }
+    ol strong { color: var(--texto); font-weight: 600; }
+    .nota { color: var(--texto-2); font-size: .95rem; margin: 0 0 14px; }
+    .pila { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; padding: 0; list-style: none; }
+    .pila li { background: var(--butaca); border: 1px solid var(--borde); border-radius: 999px; padding: 3px 12px; font-size: .85rem; }
+    .boton {
+      display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 8px; text-decoration: none;
+      background: var(--telon); color: #fff; font-weight: 600; font-size: .95rem;
+    }
+    .boton:hover { background: #A00C24; }
+    .boton:focus-visible { outline: 3px solid var(--marquesina); outline-offset: 3px; }
+
+    footer { border-top: 1px solid var(--borde); padding: 24px 0 40px; color: var(--texto-2); font-size: .88rem; }
+    footer .contenedor { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    button.enlace { background: none; border: 0; padding: 0; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
+
+    @media (max-width: 820px) {
+      header { padding-top: 48px; }
+      .entradas, .columnas { grid-template-columns: 1fr; }
+      .columnas { gap: 32px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .entrada { transition: none; } .entrada:hover { transform: none; } }
+  </style>
+</head>
+<body>
+  <header class="contenedor">
+    <div class="marca">CineSystem</div>
+    <h1>Sistema de gestión de cine</h1>
+    <p class="bajada">
+      Venta de entradas con elección de asiento, dulcería, pago en línea, control de acceso en sala y un
+      panel para operar el cine. Elige por dónde entrar: la demo funciona en tu navegador con datos de ejemplo.
+    </p>
+  </header>
+
+  <main class="contenedor">
+    <div class="entradas">
+      <a class="entrada" href="cliente/">
+        <div class="entrada-cuerpo">
+          <span class="entrada-tipo">Para el público</span>
+          <h2>Web de clientes</h2>
+          <p>Cartelera, mapa de asientos, dulcería, pago con tarjetas de prueba y tus boletos con QR.</p>
+          <div class="credenciales">
+            <div><span>Usuario</span><strong>cliente1</strong></div>
+            <div><span>Clave</span><strong>cinema123</strong></div>
+          </div>
+        </div>
+        <div class="talon" aria-hidden="true">Entrar</div>
+      </a>
+      <a class="entrada" href="panel/">
+        <div class="entrada-cuerpo">
+          <span class="entrada-tipo">Para el personal</span>
+          <h2>Panel administrativo</h2>
+          <p>Funciones y programación automática, ventas en boletería, pagos, reportes en PDF y auditoría.</p>
+          <div class="credenciales">
+            <div><span>Usuarios</span><strong>admin, cajero1, portero1</strong></div>
+            <div><span>Clave</span><strong>cinema123</strong></div>
+          </div>
+        </div>
+        <div class="talon" aria-hidden="true">Entrar</div>
+      </a>
+    </div>
+
+    <div class="columnas">
+      <section aria-labelledby="recorrido">
+        <h3 id="recorrido">Un recorrido de cinco minutos</h3>
+        <ol>
+          <li><strong>Compra una entrada</strong> en la web de clientes: elige función, asientos y algo de dulcería.</li>
+          <li><strong>Paga con la tarjeta de prueba</strong> «Fondos insuficientes» para ver el rechazo, y luego con «Aprobada».</li>
+          <li><strong>Mira la venta en el panel</strong> como <em>admin</em>: aparece en Ventas y en Pagos en línea.</li>
+          <li><strong>Cancela esa función</strong> desde Funciones: la venta se anula sola y el pago se devuelve.</li>
+          <li><strong>Vuelve a Mis boletos</strong> en la web: el cliente ve el aviso de la cancelación.</li>
+        </ol>
+      </section>
+      <section aria-labelledby="como">
+        <h3 id="como">Cómo está hecho</h3>
+        <p class="nota">
+          El sistema real tiene 10 microservicios Spring Boot que se comunican por OpenFeign y Kafka, cada uno
+          con su base MySQL, detrás de un API Gateway. Se levanta completo con un comando de Docker y GitHub
+          Actions lo prueba de punta a punta en cada cambio.
+        </p>
+        <ul class="pila">
+          <li>Java 21</li><li>Spring Boot</li><li>Spring Cloud</li><li>Kafka</li><li>MySQL</li>
+          <li>Angular</li><li>Docker</li><li>GitHub Actions</li><li>Mercado Pago</li>
+        </ul>
+        <p class="nota">
+          En esta demo los frontends son los mismos, pero el backend se reemplaza por una versión que corre en
+          el navegador con las mismas reglas de negocio.
+        </p>
+        <a class="boton" href="https://github.com/KennyhRoussellAlbanAlderete/sistema-gestion-cine">Ver el código en GitHub</a>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="contenedor">
+      <span>Proyecto de <a href="https://github.com/KennyhRoussellAlbanAlderete">Kennyh Alban Alderete</a></span>
+      <button type="button" class="enlace" id="reiniciar">Reiniciar los datos de la demo</button>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById('reiniciar').addEventListener('click', function () {
+      if (confirm('¿Volver a los datos iniciales de la demo? Se pierden las compras y cambios que hiciste.')) {
+        Object.keys(localStorage).filter(function (k) { return k.indexOf('cinesystem-demo') === 0 || k.indexOf('web.') === 0 || k.indexOf('panel.') === 0; })
+          .forEach(function (k) { localStorage.removeItem(k); });
+        this.textContent = 'Listo: la demo volvió a sus datos iniciales';
+      }
+    });
+  </script>
+</body>
+</html>

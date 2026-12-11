@@ -1,3 +1,4 @@
+import { clave } from '../../core/demo/modo';
 import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
@@ -60,7 +61,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
   }
 
   updateTokenTime(): void {
-    const token = localStorage.getItem('token');
+    const token = localStorage.getItem(clave('token'));
     if (!token) { this.tokenTimeLeft = 0; return; }
     try {
       const payload    = JSON.parse(atob(token.split('.')[1]));

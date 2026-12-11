@@ -1,0 +1,7 @@
+/* Build de demo para GitHub Pages: incluye la API simulada compartida (../demo-api). */
+{
+  "extends": "./tsconfig.app.json",
+  "compilerOptions": {
+    "rootDir": ".."
+  }
+}

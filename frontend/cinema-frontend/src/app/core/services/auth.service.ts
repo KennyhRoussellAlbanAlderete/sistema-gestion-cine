@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { clave } from '../demo/modo';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { tap } from 'rxjs/operators';
@@ -19,9 +20,9 @@ export class AuthService {
     return this.http.post<LoginResponse>(`${this.apiUrl}/auth/login`, request)
       .pipe(
         tap(response => {
-          localStorage.setItem('token', response.token);
-          localStorage.setItem('username', response.username);
-          localStorage.setItem('role', response.role);
+          localStorage.setItem(clave('token'), response.token);
+          localStorage.setItem(clave('username'), response.username);
+          localStorage.setItem(clave('role'), response.role);
         })
       );
   }
@@ -48,21 +49,21 @@ export class AuthService {
   }
 
   clearLocalSession(): void {
-    localStorage.removeItem('token');
-    localStorage.removeItem('username');
-    localStorage.removeItem('role');
+    localStorage.removeItem(clave('token'));
+    localStorage.removeItem(clave('username'));
+    localStorage.removeItem(clave('role'));
   }
 
   getToken(): string | null {
-    return localStorage.getItem('token');
+    return localStorage.getItem(clave('token'));
   }
 
   getUsername(): string {
-    return localStorage.getItem('username') || '';
+    return localStorage.getItem(clave('username')) || '';
   }
 
   getRole(): string {
-    return localStorage.getItem('role') || '';
+    return localStorage.getItem(clave('role')) || '';
   }
 
   isLoggedIn(): boolean {

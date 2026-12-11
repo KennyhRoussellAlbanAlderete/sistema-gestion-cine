@@ -5,6 +5,17 @@ selección de asiento, dulcería, pagos en línea, control de acceso en sala y a
 Spring Boot** comunicados por **OpenFeign** y **Apache Kafka**, y dos frontends **Angular**: portal de
 clientes y panel administrativo.
 
+## Demo en vivo
+
+**[kennyhroussellalbanalderete.github.io/sistema-gestion-cine](https://kennyhroussellalbanalderete.github.io/sistema-gestion-cine/)**:
+la web de clientes y el panel administrativo, listos para probar (clave de todos los usuarios: `cinema123`).
+
+La demo usa los mismos frontends con una versión del backend que corre en el navegador
+(`frontend/demo-api`) y aplica las mismas reglas: reservas, pago con la pasarela de prueba, anulación
+con devolución, programación automática, control de acceso y reportes. Los datos se guardan en el
+navegador y la web y el panel los comparten, así que una compra hecha en la web aparece en el panel.
+El sistema completo, con los microservicios, Kafka y MySQL, se levanta con Docker (ver más abajo).
+
 ## Arquitectura
 
 ```
@@ -208,6 +219,8 @@ frontend/
   cinema-client/     portal de clientes
 database/            procedimientos almacenados, migraciones y datos de prueba
   docker/            creación de bases y datos de demostración para Docker
+frontend/demo-api/   backend simulado en el navegador para la demo de GitHub Pages
+frontend/demo/       portada de la demo y script que arma el sitio
 scripts/             prueba de punta a punta
 docker-compose.yml   el sistema completo
 ```

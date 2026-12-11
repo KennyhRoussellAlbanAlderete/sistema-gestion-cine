@@ -1,0 +1,51 @@
+# Publica la demo en GitHub Pages: portada + web de clientes + panel, con la API simulada
+# en el navegador (frontend/demo-api). El sistema real se prueba en ci.yml.
+name: Demo en GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths: ['frontend/**', '.github/workflows/pages.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Armar la demo
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: |
+            frontend/cinema-client/package-lock.json
+            frontend/cinema-frontend/package-lock.json
+      - run: npm ci
+        working-directory: frontend/cinema-client
+      - run: npm ci
+        working-directory: frontend/cinema-frontend
+      - run: ./frontend/demo/armar.sh
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: frontend/demo/_site
+
+  deploy:
+    name: Publicar
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

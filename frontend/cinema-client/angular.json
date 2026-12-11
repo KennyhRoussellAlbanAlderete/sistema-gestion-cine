@@ -50,6 +50,29 @@
               "optimization": false,
               "extractLicenses": false,
               "sourceMap": true
+            },
+            "demo": {
+              "fileReplacements": [
+                {
+                  "replace": "src/app/core/demo/modo.ts",
+                  "with": "src/app/core/demo/modo.demo.ts"
+                }
+              ],
+              "tsConfig": "tsconfig.demo.json",
+              "baseHref": "/sistema-gestion-cine/cliente/",
+              "outputHashing": "all",
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "500kB",
+                  "maximumError": "1MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "8kB",
+                  "maximumError": "16kB"
+                }
+              ]
             }
           },
           "defaultConfiguration": "production"
