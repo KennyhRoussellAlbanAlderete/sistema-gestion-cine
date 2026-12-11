@@ -96,30 +96,52 @@ public class SaleService {
         return saleRepository.findByCashierId(cashierId);
     }
 
-    /**
-     * Registra la venta. Valida que cada boleto esté reservado (sin pagar) y sea del mismo
-     * cliente, y que la orden de dulcería esté pendiente; recién entonces activa los boletos
-     * y confirma la orden. Si algo falla a mitad de camino, deshace lo ya hecho.
-     */
-    public Sale createSale(Integer userIdSolicitado, String usernameSolicitado,
-                           List<Integer> ticketIds, Integer snackOrderId) {
-        UsuarioToken actual = SecurityUtils.usuarioActual();
-        Integer userId;
-        String username;
-        if (SecurityUtils.esPersonal()) {
-            if (userIdSolicitado == null || usernameSolicitado == null || usernameSolicitado.isBlank()) {
-                throw new Errores.ReglaNegocio("Indique el cliente de la venta");
-            }
-            userId = userIdSolicitado;
-            username = usernameSolicitado;
-        } else {
-            if (actual.id() == null) {
-                throw new Errores.ReglaNegocio("Sesión desactualizada: vuelva a iniciar sesión");
-            }
-            userId = actual.id();
-            username = actual.username();
-        }
+    /** Medio de pago de las ventas cobradas en boletería. */
+    public static final String MEDIO_CAJA = "Caja";
 
+    /**
+     * Venta en boletería: el cajero (o admin) cobra en caja a nombre de un cliente.
+     * Los clientes no registran ventas directamente: pagan en línea y payment-service,
+     * con el pago aprobado, emite la venta con {@link #registrarVentaWeb}.
+     */
+    public Sale createSale(Integer userId, String username, List<Integer> ticketIds, Integer snackOrderId) {
+        if (!SecurityUtils.esPersonal()) {
+            throw new Errores.ReglaNegocio("Las compras de clientes se pagan en línea");
+        }
+        if (userId == null || username == null || username.isBlank()) {
+            throw new Errores.ReglaNegocio("Indique el cliente de la venta");
+        }
+        UsuarioToken actual = SecurityUtils.usuarioActual();
+        return registrar(userId, username, ticketIds, snackOrderId,
+                actual.id(), actual.username(), MEDIO_CAJA, null, null);
+    }
+
+    /**
+     * Venta web, la emite payment-service cuando la pasarela aprueba el pago.
+     * Es idempotente por pago: si llega dos veces (webhook y retorno del cliente), devuelve la misma venta.
+     * Si el total ya no coincide con lo cobrado, no emite nada y payment-service devuelve el dinero.
+     */
+    public Sale registrarVentaWeb(Integer userId, String username, List<Integer> ticketIds, Integer snackOrderId,
+                                  Integer pagoId, BigDecimal montoPagado, String medioPago) {
+        if (pagoId == null || montoPagado == null) {
+            throw new Errores.ReglaNegocio("Falta el pago de la venta web");
+        }
+        var existente = saleRepository.findByPagoId(pagoId);
+        if (existente.isPresent()) {
+            return existente.get();
+        }
+        return registrar(userId, username, ticketIds, snackOrderId,
+                userId, VENTA_WEB, medioPago, pagoId, montoPagado);
+    }
+
+    /**
+     * Valida que cada boleto esté reservado (sin pagar) y sea del cliente, y que la orden de
+     * dulcería esté pendiente; recién entonces activa los boletos y confirma la orden.
+     * Si algo falla a mitad de camino, deshace lo ya hecho.
+     */
+    private Sale registrar(Integer userId, String username, List<Integer> ticketIds, Integer snackOrderId,
+                           Integer cashierId, String cashierName, String medioPago,
+                           Integer pagoId, BigDecimal montoEsperado) {
         List<Integer> boletos = ticketIds == null ? List.of() : ticketIds;
         if (boletos.isEmpty() && snackOrderId == null) {
             throw new Errores.ReglaNegocio("La venta debe incluir al menos un boleto o una orden de dulcería");
@@ -151,6 +173,10 @@ public class SaleService {
             }
             snacksTotal = new BigDecimal(String.valueOf(snackOrder.get("total")));
         }
+        if (montoEsperado != null && ticketsTotal.add(snacksTotal).compareTo(montoEsperado) != 0) {
+            throw new Errores.Conflicto("El monto pagado (S/ " + montoEsperado + ") no coincide con el total de la compra (S/ "
+                    + ticketsTotal.add(snacksTotal) + ")");
+        }
 
         List<Integer> activados = new ArrayList<>();
         boolean snackConfirmado = false;
@@ -168,12 +194,11 @@ public class SaleService {
             Sale sale = new Sale();
             sale.setUserId(userId);
             sale.setUsername(username);
-            // Una compra hecha por el propio cliente no pasa por boletería: se registra como canal web,
-            // así los reportes por cajero no mezclan clientes con personal de caja.
-            // (cashier_id es obligatorio en la base: guarda quién registró la venta, aquí el propio cliente)
-            boolean ventaWeb = !SecurityUtils.esPersonal();
-            sale.setCashierId(actual.id());
-            sale.setCashierName(ventaWeb ? VENTA_WEB : actual.username());
+            // En boletería, quien cobra; en la web, el canal "Venta web" (cashier_id guarda al propio cliente)
+            sale.setCashierId(cashierId);
+            sale.setCashierName(cashierName);
+            sale.setMedioPago(medioPago);
+            sale.setPagoId(pagoId);
             sale.setTicketIds(new ArrayList<>(boletos));
             sale.setSnackOrderId(snackOrderId);
             sale.setTicketsTotal(ticketsTotal);
@@ -189,9 +214,11 @@ public class SaleService {
         }
 
         saleEventProducer.publicarVentaCompletada(savedSale.getId(), boletos);
-        auditEventPublisher.publicar("Sale", String.valueOf(savedSale.getId()), "CREATE", actual.username(),
-                "Venta registrada por " + actual.username() + " para " + username
-                        + " - total S/" + savedSale.getTotal());
+        String detalle = pagoId == null
+                ? "Venta registrada por " + cashierName + " para " + username
+                : "Venta web de " + username + " pagada con " + medioPago + " (pago #" + pagoId + ")";
+        auditEventPublisher.publicar("Sale", String.valueOf(savedSale.getId()), "CREATE",
+                pagoId == null ? cashierName : username, detalle + " - total S/" + savedSale.getTotal());
         return savedSale;
     }
 
@@ -225,6 +252,10 @@ public class SaleService {
             snackClient.cancelSnackOrder(sale.getSnackOrderId());
         }
 
+        if (sale.getPagoId() != null) {
+            saleEventProducer.publicarVentaAnulada(sale.getId(), sale.getPagoId(),
+                    "Venta anulada por " + SecurityUtils.nombreActual());
+        }
         sale.setStatus(CANCELLED);
         Sale saved = saleRepository.save(sale);
         auditEventPublisher.publicar("Sale", String.valueOf(saved.getId()), "UPDATE",
@@ -296,6 +327,9 @@ public class SaleService {
                 && !"CANCELLED".equals(snackClient.getSnackOrder(venta.getSnackOrderId()).get("status"))) {
             snackClient.cancelSnackOrder(venta.getSnackOrderId());
         }
+        if (venta.getPagoId() != null) {
+            saleEventProducer.publicarVentaAnulada(venta.getId(), venta.getPagoId(), motivo);
+        }
         venta.setStatus(CANCELLED);
         venta.setMotivoAnulacion(motivo);
         saleRepository.save(venta);
@@ -346,6 +380,8 @@ public class SaleService {
         dto.setTotal(sale.getTotal());
         dto.setStatus(sale.getStatus());
         dto.setMotivoAnulacion(sale.getMotivoAnulacion());
+        dto.setMedioPago(sale.getMedioPago());
+        dto.setPagoId(sale.getPagoId());
         dto.setCreatedAt(sale.getCreatedAt());
 
         // Detalle de boletos (vía Feign a ticket-service)

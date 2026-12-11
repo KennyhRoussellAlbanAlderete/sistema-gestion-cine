@@ -194,6 +194,12 @@
         <div class="detail-label">Cajero</div>
         <div class="receipt-val">{{ selectedSale.cashierName }}</div>
       </div>
+      <div *ngIf="selectedSale.medioPago">
+        <div class="detail-label">Pago</div>
+        <div class="receipt-val">
+          {{ selectedSale.medioPago }}<span *ngIf="selectedSale.pagoId"> (pago {{ selectedSale.pagoId }})</span>
+        </div>
+      </div>
       <div>
         <div class="detail-label">Tipo</div>
         <span class="badge" [ngClass]="getSaleTypeBadge(selectedSale.saleType)">

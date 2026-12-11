@@ -1,0 +1,119 @@
+<div class="app-layout">
+  <app-sidebar></app-sidebar>
+
+  <main class="main-content">
+    <div class="page-header">
+      <div>
+        <h1><i class="ti ti-credit-card"></i> Pagos en línea</h1>
+        <p>Cobros de la web de clientes<span *ngIf="proveedor"> con {{ proveedor }}</span></p>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-outline" (click)="cargar()"><i class="ti ti-refresh"></i> Actualizar</button>
+      </div>
+    </div>
+
+    <div *ngIf="alerta" class="alert" [ngClass]="'alert-' + tipoAlerta">{{ alerta }}</div>
+
+    <div *ngIf="cargando" class="loading-state">
+      <i class="ti ti-loader loading-icon"></i>
+      <p>Cargando pagos...</p>
+    </div>
+
+    <ng-container *ngIf="!cargando">
+      <div class="stats-grid stats-4 stats-mb">
+        <div class="stat-card">
+          <div class="stat-icon"><i class="ti ti-cash"></i></div>
+          <div class="stat-info">
+            <h3>S/&nbsp;{{ cobrado | number:'1.2-2' }}</h3>
+            <p>Cobrado</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon"><i class="ti ti-receipt-refund"></i></div>
+          <div class="stat-info">
+            <h3>S/&nbsp;{{ devuelto | number:'1.2-2' }}</h3>
+            <p>Devuelto</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon"><i class="ti ti-credit-card-off"></i></div>
+          <div class="stat-info">
+            <h3>{{ tasaRechazo }}</h3>
+            <p>Intentos rechazados</p>
+          </div>
+        </div>
+        <div class="stat-card" [class.atencion]="porResolver > 0">
+          <div class="stat-icon"><i class="ti ti-alert-triangle"></i></div>
+          <div class="stat-info">
+            <h3>{{ porResolver }}</h3>
+            <p>Por resolver</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="table-toolbar">
+          <div class="table-search">
+            <i class="ti ti-search"></i>
+            <input type="search" placeholder="Buscar por cliente, pago, venta o referencia"
+                   [(ngModel)]="tabla.busqueda" (ngModelChange)="tabla.reiniciar()">
+          </div>
+          <div class="filter-chips">
+            <button type="button" class="filter-chip" *ngFor="let f of filtros"
+                    [class.active]="tabla.estado === f.valor"
+                    (click)="tabla.estado = f.valor; tabla.reiniciar()">
+              {{ f.etiqueta }}<span class="count" *ngIf="f.valor">{{ tabla.contar(f.valor) }}</span>
+            </button>
+          </div>
+        </div>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Pago</th>
+                <th>Cliente</th>
+                <th>Compra</th>
+                <th class="num">Monto</th>
+                <th>Medio</th>
+                <th>Estado</th>
+                <th>Venta</th>
+                <th>Nota</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let p of tabla.visibles">
+                <td>
+                  <strong>{{ p.id }}</strong>
+                  <div class="sub">{{ p.creadoEn | fecha }}, {{ hora(p.creadoEn) }}</div>
+                </td>
+                <td>{{ p.username }}</td>
+                <td>{{ p.descripcion }}</td>
+                <td class="num">S/&nbsp;{{ p.monto | number:'1.2-2' }}</td>
+                <td>
+                  {{ p.metodo || '—' }}
+                  <div class="sub" *ngIf="p.pagoExternoId" [title]="'Referencia en la pasarela'">{{ p.pagoExternoId }}</div>
+                </td>
+                <td><span class="badge" [ngClass]="badge(p.estado)">{{ p.estado | estado }}</span></td>
+                <td>{{ p.saleId ? p.saleId : '—' }}</td>
+                <td class="nota">{{ nota(p) }}</td>
+                <td>
+                  <button class="btn btn-outline btn-sm" *ngIf="puedeReintentar(p)" (click)="reintentar(p)"
+                          [disabled]="reintentando === p.id" title="Consultar de nuevo a la pasarela o reintentar el paso pendiente">
+                    <i class="ti ti-refresh"></i> {{ reintentando === p.id ? 'Revisando…' : 'Revisar' }}
+                  </button>
+                </td>
+              </tr>
+              <tr *ngIf="tabla.filtrados.length === 0">
+                <td colspan="9" class="td-empty">
+                  {{ pagos.length === 0 ? 'Todavía no hay pagos en línea. Aparecen cuando un cliente compra desde la web.' : 'Ningún pago coincide con el filtro' }}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <app-paginador [tabla]="tabla"></app-paginador>
+      </div>
+    </ng-container>
+  </main>
+</div>

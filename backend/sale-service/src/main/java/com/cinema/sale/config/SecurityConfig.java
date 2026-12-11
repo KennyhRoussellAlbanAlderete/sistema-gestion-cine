@@ -31,7 +31,9 @@ public class SecurityConfig {
                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                 .requestMatchers("/api/sales/reports/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.GET, "/api/sales", "/api/sales/cashier/*").hasAnyRole("ADMIN", "CASHIER")
-                .requestMatchers(HttpMethod.POST, "/api/sales").hasAnyRole("CLIENT", "CASHIER", "ADMIN")
+                // Los clientes pagan en línea: la venta web la emite payment-service con la clave interna
+                .requestMatchers(HttpMethod.POST, "/api/sales/web").hasRole("INTERNAL")
+                .requestMatchers(HttpMethod.POST, "/api/sales").hasAnyRole("CASHIER", "ADMIN")
                 .requestMatchers(HttpMethod.PUT, "/api/sales/*/cancel").hasAnyRole("ADMIN", "CASHIER")
                 .requestMatchers(HttpMethod.DELETE, "/api/sales/**").hasRole("ADMIN")
                 .anyRequest().authenticated()

@@ -63,6 +63,13 @@ export const routes: Routes = [
   canActivate: [authGuard]
   },
   {
+    path: 'payments',
+    loadComponent: () =>
+      import('./pages/payments/payments')
+        .then(m => m.PaymentsComponent),
+    canActivate: [authGuard]
+  },
+  {
   path: 'reports',
   loadComponent: () =>
     import('./pages/reports/reports')

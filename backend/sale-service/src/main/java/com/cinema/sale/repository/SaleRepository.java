@@ -10,6 +10,7 @@ import java.util.List;
 
 public interface SaleRepository extends JpaRepository<Sale, Integer> {
     List<Sale> findByUserId(Integer userId);
+    java.util.Optional<Sale> findByPagoId(Integer pagoId);
     List<Sale> findByCashierId(Integer cashierId);
     List<Sale> findByStatus(String status);
     List<Sale> findAllByOrderByCreatedAtDesc();

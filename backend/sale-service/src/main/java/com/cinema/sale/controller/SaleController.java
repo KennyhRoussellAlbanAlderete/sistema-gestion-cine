@@ -97,6 +97,13 @@ public class SaleController {
                 req.getUserId(), req.getUsername(), req.getTicketIds(), req.getSnackOrderId()));
     }
 
+    // POST - Venta web: solo la llama payment-service cuando la pasarela aprueba el pago
+    @PostMapping("/web")
+    public ResponseEntity<Sale> registrarVentaWeb(@RequestBody VentaWebRequest req) {
+        return ResponseEntity.ok(saleService.registrarVentaWeb(req.getUserId(), req.getUsername(),
+                req.getTicketIds(), req.getSnackOrderId(), req.getPagoId(), req.getMonto(), req.getMedioPago()));
+    }
+
     // PUT - Cancelar venta
     @PutMapping("/{id}/cancel")
     public ResponseEntity<Sale> cancelSale(@PathVariable Integer id) {
@@ -111,8 +118,19 @@ public class SaleController {
     }
 
     // ─── DTO interno ─────────────────────────────────────────
+    @Data
+    static class VentaWebRequest {
+        private Integer userId;
+        private String username;
+        private List<Integer> ticketIds;
+        private Integer snackOrderId;
+        private Integer pagoId;
+        private java.math.BigDecimal monto;
+        private String medioPago;
+    }
+
     /**
-     * userId/username: cliente de la venta (solo los usa el personal; un cliente compra para sí mismo).
+     * userId/username: cliente al que se le cobra en boletería.
      * El cajero siempre es el usuario autenticado; cashierId/cashierName del body se ignoran.
      */
     @Data

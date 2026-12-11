@@ -1,0 +1,178 @@
+<app-navbar></app-navbar>
+
+<div class="page-wrapper">
+  <div class="section">
+
+    <div class="section-header">
+      <div class="section-title">Pago</div>
+    </div>
+
+    <div *ngIf="cargando" class="cargando">Cargando tu pago…</div>
+
+    <div *ngIf="!cargando && !pago" class="alert alert-danger">{{ error }}</div>
+
+    <div *ngIf="pago" class="pago-layout">
+
+      <!-- Comprobante: lo que se cobra, con el sello del resultado -->
+      <section class="comprobante" aria-label="Resumen de la compra">
+        <header class="comp-cabecera">
+          <span class="comp-marca">CineSystem</span>
+          <span class="comp-numero">Pago {{ pago.id }}</span>
+        </header>
+
+        <ul class="comp-lineas">
+          <li *ngFor="let c of pago.conceptos">
+            <span class="comp-titulo">
+              {{ c.titulo }}<span *ngIf="c.cantidad > 1" class="comp-cant">&nbsp;× {{ c.cantidad }}</span>
+            </span>
+            <span class="comp-precio">S/&nbsp;{{ c.precioUnitario * c.cantidad | number:'1.2-2' }}</span>
+          </li>
+        </ul>
+
+        <div class="comp-perforado" aria-hidden="true"></div>
+
+        <div class="comp-total">
+          <span>Total</span>
+          <strong>S/&nbsp;{{ pago.monto | number:'1.2-2' }}</strong>
+        </div>
+
+        <p class="comp-pie" *ngIf="pendiente">
+          Tus asientos están separados por
+          <strong class="comp-reloj" [class.urgente]="restante < 120">{{ minutos }}:{{ segundos }}</strong>
+        </p>
+        <p class="comp-pie" *ngIf="pago.metodo && pagado">Pagado con {{ pago.metodo }}</p>
+
+        <div class="sello" *ngIf="pagado" role="img" aria-label="Pagado">Pagado</div>
+        <div class="sello sello-devuelto" *ngIf="devuelto" role="img" aria-label="Devuelto">Devuelto</div>
+      </section>
+
+      <!-- Panel de pago o resultado -->
+      <section class="panel" aria-live="polite">
+
+        <!-- PENDIENTE: pasarela de prueba -->
+        <ng-container *ngIf="pendiente && esPrueba">
+          <h2 class="panel-titulo">Paga con tarjeta</h2>
+          <p class="panel-nota">
+            Pasarela de prueba: no se cobra dinero real. Funciona como el sandbox de Mercado Pago,
+            donde el nombre del titular decide el resultado.
+          </p>
+
+          <div class="alert alert-danger" *ngIf="rechazado">
+            <strong>Pago rechazado: {{ pago.detalle }}.</strong> Prueba con otra tarjeta; tus asientos siguen separados.
+          </div>
+          <div class="alert alert-danger" *ngIf="error">{{ error }}</div>
+
+          <div class="ejemplos">
+            <span class="ejemplos-label">Tarjetas de prueba</span>
+            <button type="button" class="chip" *ngFor="let e of ejemplos" (click)="usarEjemplo(e)">
+              {{ e.etiqueta }}
+            </button>
+          </div>
+
+          <form class="tarjeta-form" (ngSubmit)="pagarConPrueba()" autocomplete="off">
+            <label class="campo campo-ancho">
+              <span>Número de tarjeta</span>
+              <div class="con-marca">
+                <input name="numero" inputmode="numeric" placeholder="0000 0000 0000 0000"
+                       [ngModel]="numero" (ngModelChange)="formatearNumero($event)" maxlength="19" required>
+                <span class="marca" *ngIf="marca">{{ marca }}</span>
+              </div>
+            </label>
+            <label class="campo campo-ancho">
+              <span>Titular</span>
+              <input name="titular" placeholder="Como figura en la tarjeta" [(ngModel)]="titular" maxlength="40" required>
+            </label>
+            <label class="campo">
+              <span>Vencimiento</span>
+              <input name="vence" inputmode="numeric" placeholder="MM/AA"
+                     [ngModel]="vence" (ngModelChange)="formatearVence($event)" maxlength="5" required>
+            </label>
+            <label class="campo">
+              <span>CVV</span>
+              <input name="cvv" inputmode="numeric" placeholder="123" [(ngModel)]="cvv" maxlength="4" required>
+            </label>
+
+            <button type="submit" class="btn btn-primary btn-block" [disabled]="!formularioCompleto || enviando">
+              <i class="ti ti-lock"></i>
+              {{ enviando ? 'Procesando…' : 'Pagar S/ ' + (pago.monto | number:'1.2-2') }}
+            </button>
+          </form>
+
+          <button type="button" class="enlace-cancelar" (click)="cancelar()" [disabled]="enviando">
+            Cancelar y liberar mis asientos
+          </button>
+        </ng-container>
+
+        <!-- PENDIENTE: Mercado Pago -->
+        <ng-container *ngIf="pendiente && !esPrueba">
+          <h2 class="panel-titulo">Paga con Mercado Pago</h2>
+          <div class="alert alert-danger" *ngIf="rechazado">
+            <strong>Pago rechazado: {{ pago.detalle }}.</strong> Puedes intentarlo otra vez con otra tarjeta.
+          </div>
+          <div class="alert alert-danger" *ngIf="error">{{ error }}</div>
+
+          <a class="btn btn-primary btn-block" [href]="pago.urlPago" target="_blank" rel="noopener"
+             (click)="abrirMercadoPago()">
+            <i class="ti ti-external-link"></i> {{ abrioPasarela ? 'Volver a abrir Mercado Pago' : 'Ir a Mercado Pago' }}
+          </a>
+
+          <div class="esperando" *ngIf="abrioPasarela">
+            <span class="punto" aria-hidden="true"></span>
+            Completa el pago en la pestaña de Mercado Pago. Esta página se actualiza sola.
+          </div>
+
+          <p class="panel-nota">
+            Es una cuenta de prueba: usa una tarjeta de prueba con titular <strong>APRO</strong> para aprobar
+            o <strong>FUND</strong> para ver un rechazo.
+          </p>
+
+          <button type="button" class="enlace-cancelar" (click)="cancelar()" [disabled]="enviando">
+            Cancelar y liberar mis asientos
+          </button>
+        </ng-container>
+
+        <!-- PROCESANDO -->
+        <div *ngIf="pago.estado === 'PROCESANDO'" class="resultado">
+          <span class="punto grande" aria-hidden="true"></span>
+          <h2 class="panel-titulo">Pago aprobado</h2>
+          <p>Estamos emitiendo tus boletos. Tarda unos segundos.</p>
+        </div>
+
+        <!-- APROBADO -->
+        <div *ngIf="pagado" class="resultado">
+          <i class="ti ti-circle-check resultado-icono ok"></i>
+          <h2 class="panel-titulo">¡Listo, ya pagaste!</h2>
+          <p *ngIf="pago.ticketIds.length > 0">Tus boletos ya están en <em>Mis boletos</em>. Muestra su QR en la entrada de la sala.</p>
+          <p *ngIf="pago.ticketIds.length === 0">Recoge tu pedido en dulcería mostrando su QR en <em>Mis boletos</em>.</p>
+          <a routerLink="/my-tickets" class="btn btn-primary btn-block"><i class="ti ti-ticket"></i> Ver mis boletos</a>
+        </div>
+
+        <!-- DEVUELTO -->
+        <div *ngIf="devuelto" class="resultado">
+          <i class="ti ti-receipt-refund resultado-icono"></i>
+          <h2 class="panel-titulo">
+            {{ pago.estado === 'REEMBOLSADO' ? 'Te devolvimos el pago' : 'Estamos devolviendo tu pago' }}
+          </h2>
+          <p>{{ pago.motivoReembolso }}</p>
+          <a routerLink="/home" class="btn btn-outline btn-block">Volver a la cartelera</a>
+        </div>
+
+        <!-- Venta anulada después de pagar -->
+        <div *ngIf="!devuelto && pago.saleId && (pago.estado === 'REEMBOLSADO' || pago.estado === 'REEMBOLSO_PENDIENTE')" class="resultado">
+          <i class="ti ti-receipt-refund resultado-icono"></i>
+          <h2 class="panel-titulo">Compra anulada</h2>
+          <p>{{ pago.motivoReembolso }}. {{ pago.estado === 'REEMBOLSADO' ? 'Ya te devolvimos el importe.' : 'La devolución está en curso.' }}</p>
+          <a routerLink="/my-tickets" class="btn btn-outline btn-block">Ver mis boletos</a>
+        </div>
+
+        <!-- EXPIRADO / CANCELADO -->
+        <div *ngIf="pago.estado === 'EXPIRADO' || pago.estado === 'CANCELADO'" class="resultado">
+          <i class="ti ti-clock-x resultado-icono"></i>
+          <h2 class="panel-titulo">{{ pago.estado === 'EXPIRADO' ? 'Se acabó el tiempo para pagar' : 'Pago cancelado' }}</h2>
+          <p>No se cobró nada y tus asientos quedaron libres.</p>
+          <a routerLink="/home" class="btn btn-primary btn-block">Volver a la cartelera</a>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>

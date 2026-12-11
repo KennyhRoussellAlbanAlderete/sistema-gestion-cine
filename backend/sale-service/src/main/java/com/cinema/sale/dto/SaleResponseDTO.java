@@ -17,6 +17,8 @@ public class SaleResponseDTO {
     private BigDecimal total;
     private String status;
     private String motivoAnulacion;
+    private String medioPago;
+    private Integer pagoId;
     private LocalDateTime createdAt;
 
     private List<SaleTicketDetail> tickets;

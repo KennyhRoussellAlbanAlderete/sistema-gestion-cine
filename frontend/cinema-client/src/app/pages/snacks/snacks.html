@@ -78,7 +78,7 @@
         <button class="btn btn-primary btn-block" type="button"
                 (click)="placeOrder()"
                 [disabled]="cart.length === 0 || ordering">
-          {{ ordering ? 'Procesando pago…' : (cart.length > 0 ? 'Pagar S/ ' + (cartTotal | number:'1.2-2') : 'Pagar') }}
+          {{ ordering ? 'Preparando el pago…' : (cart.length > 0 ? 'Pagar S/ ' + (cartTotal | number:'1.2-2') : 'Pagar') }}
         </button>
         <p class="pedido-nota">Recoges tu pedido en el mostrador mostrando su QR.</p>
       </aside>

@@ -156,6 +156,21 @@ services:
       SERVICE: audit-service
     healthcheck: { test: ["CMD", "bash", "-c", "</dev/tcp/127.0.0.1/8088"], <<: *healthcheck }
 
+  payment-service:
+    <<: *backend
+    image: cinesystem/backend
+    pull_policy: never
+    environment:
+      <<: *backend-env
+      SERVICE: payment-service
+      # simulado (por defecto) o mercadopago; ver "Pagos" en el README
+      PAGOS_PROVEEDOR: ${PAGOS_PROVEEDOR:-simulado}
+      PAGOS_URL_WEB: ${PAGOS_URL_WEB:-http://localhost:4201}
+      MP_ACCESS_TOKEN: ${MP_ACCESS_TOKEN:-}
+      MP_WEBHOOK_SECRET: ${MP_WEBHOOK_SECRET:-}
+      MP_URL_NOTIFICACIONES: ${MP_URL_NOTIFICACIONES:-}
+    healthcheck: { test: ["CMD", "bash", "-c", "</dev/tcp/127.0.0.1/8089"], <<: *healthcheck }
+
   api-gateway:
     <<: *backend
     image: cinesystem/backend

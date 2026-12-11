@@ -27,6 +27,9 @@ export interface Sale {
   username: string;
   cashierName: string;
   saleType: string;
+  medioPago?: string | null;
+  pagoId?: number | null;
+  motivoAnulacion?: string | null;
   total: number;
   status: string;
   createdAt: string;

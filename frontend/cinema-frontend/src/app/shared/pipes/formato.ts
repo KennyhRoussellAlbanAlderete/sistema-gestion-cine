@@ -61,6 +61,13 @@ const ESTADOS: Record<string, string> = {
   TICKET: 'Boletos',
   SNACK: 'Dulcería',
   MIXED: 'Boletos y dulcería',
+  PENDIENTE: 'Pendiente',
+  PROCESANDO: 'Emitiendo venta',
+  APROBADO: 'Aprobado',
+  CANCELADO: 'Cancelado',
+  EXPIRADO: 'Vencido',
+  REEMBOLSADO: 'Devuelto',
+  REEMBOLSO_PENDIENTE: 'Devolución pendiente',
 };
 
 /** Traduce los estados que envía el backend (ACTIVE, CANCELLED...) para mostrarlos. */

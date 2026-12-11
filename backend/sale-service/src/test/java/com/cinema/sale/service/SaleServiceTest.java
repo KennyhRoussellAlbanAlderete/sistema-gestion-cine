@@ -40,7 +40,7 @@ class SaleServiceTest {
     @BeforeEach
     void setUp() {
         service = new SaleService(ventas, tickets, snacks, eventos, audit);
-        SesionDePrueba.como(7, "cliente1", "CLIENT");
+        SesionDePrueba.como(2, "cajero1", "CASHIER");
     }
 
     @AfterEach
@@ -53,27 +53,73 @@ class SaleServiceTest {
     }
 
     @Test
-    void ventaActivaLosBoletosConfirmaDulceriaYCalculaElTotal() {
+    void ventaEnBoleteriaActivaLosBoletosConfirmaDulceriaYCalculaElTotal() {
         when(tickets.getTicket(1)).thenReturn(boleto("RESERVED", 7, "18.50"));
         when(tickets.getTicket(2)).thenReturn(boleto("RESERVED", 7, "18.50"));
         when(snacks.getSnackOrder(9)).thenReturn(Map.of("status", "PENDING", "userId", 7, "total", "20.00"));
         when(ventas.save(any())).thenAnswer(i -> i.getArgument(0));
 
-        Sale venta = service.createSale(99, "otro", List.of(1, 2), 9);
+        Sale venta = service.createSale(7, "cliente1", List.of(1, 2), 9);
 
         assertEquals(new BigDecimal("57.00"), venta.getTotal());
         assertEquals(7, venta.getUserId());
-        assertEquals(SaleService.VENTA_WEB, venta.getCashierName());
+        assertEquals("cajero1", venta.getCashierName());
+        assertEquals(SaleService.MEDIO_CAJA, venta.getMedioPago());
+        assertNull(venta.getPagoId());
         verify(tickets).activate(1);
         verify(tickets).activate(2);
         verify(snacks).confirmSnackOrder(9);
     }
 
     @Test
+    void unClienteNoRegistraVentasSinPagarEnLinea() {
+        SesionDePrueba.como(7, "cliente1", "CLIENT");
+        assertThrows(Errores.ReglaNegocio.class, () -> service.createSale(7, "cliente1", List.of(1), null));
+        verifyNoInteractions(tickets, ventas);
+    }
+
+    @Test
+    void elPagoAprobadoEmiteLaVentaWeb() {
+        SesionDePrueba.limpiar();   // la llama payment-service, a veces desde una tarea sin usuario
+        when(ventas.findByPagoId(30)).thenReturn(Optional.empty());
+        when(tickets.getTicket(1)).thenReturn(boleto("RESERVED", 7, "18.50"));
+        when(ventas.save(any())).thenAnswer(i -> i.getArgument(0));
+
+        Sale venta = service.registrarVentaWeb(7, "cliente1", List.of(1), null, 30, new BigDecimal("18.50"), "Mercado Pago");
+
+        assertEquals(SaleService.VENTA_WEB, venta.getCashierName());
+        assertEquals(7, venta.getCashierId());
+        assertEquals(30, venta.getPagoId());
+        assertEquals("Mercado Pago", venta.getMedioPago());
+        verify(tickets).activate(1);
+    }
+
+    @Test
+    void unMismoPagoNoEmiteDosVentas() {
+        Sale yaEmitida = new Sale();
+        yaEmitida.setId(12);
+        when(ventas.findByPagoId(30)).thenReturn(Optional.of(yaEmitida));
+
+        assertSame(yaEmitida, service.registrarVentaWeb(7, "cliente1", List.of(1), null, 30, BigDecimal.TEN, "Mercado Pago"));
+        verifyNoInteractions(tickets);
+    }
+
+    @Test
+    void siElMontoPagadoNoCoincideNoSeEmiteLaVenta() {
+        when(ventas.findByPagoId(30)).thenReturn(Optional.empty());
+        when(tickets.getTicket(1)).thenReturn(boleto("RESERVED", 7, "18.50"));
+
+        assertThrows(Errores.Conflicto.class, () ->
+                service.registrarVentaWeb(7, "cliente1", List.of(1), null, 30, new BigDecimal("10.00"), "Mercado Pago"));
+        verify(tickets, never()).activate(anyInt());
+        verify(ventas, never()).save(any());
+    }
+
+    @Test
     void unBoletoYaPagadoNoSePuedeCobrarDeNuevo() {
         when(tickets.getTicket(1)).thenReturn(boleto("ACTIVE", 7, "18.50"));
 
-        assertThrows(Errores.Conflicto.class, () -> service.createSale(null, null, List.of(1), null));
+        assertThrows(Errores.Conflicto.class, () -> service.createSale(7, "cliente1", List.of(1), null));
         verify(tickets, never()).activate(anyInt());
         verify(ventas, never()).save(any());
     }
@@ -81,12 +127,12 @@ class SaleServiceTest {
     @Test
     void noSePuedeCobrarElBoletoDeOtroCliente() {
         when(tickets.getTicket(1)).thenReturn(boleto("RESERVED", 8, "18.50"));
-        assertThrows(Errores.ReglaNegocio.class, () -> service.createSale(null, null, List.of(1), null));
+        assertThrows(Errores.ReglaNegocio.class, () -> service.createSale(7, "cliente1", List.of(1), null));
     }
 
     @Test
     void rechazaBoletosRepetidos() {
-        assertThrows(Errores.ReglaNegocio.class, () -> service.createSale(null, null, List.of(1, 1), null));
+        assertThrows(Errores.ReglaNegocio.class, () -> service.createSale(7, "cliente1", List.of(1, 1), null));
     }
 
     @Test
@@ -96,7 +142,7 @@ class SaleServiceTest {
         when(tickets.activate(1)).thenReturn(boleto("ACTIVE", 7, "10"));
         when(tickets.activate(2)).thenThrow(new IllegalStateException("ticket-service caído"));
 
-        assertThrows(IllegalStateException.class, () -> service.createSale(null, null, List.of(1, 2), null));
+        assertThrows(IllegalStateException.class, () -> service.createSale(7, "cliente1", List.of(1, 2), null));
         verify(tickets).cancel(1);
         verify(ventas, never()).save(any());
     }
@@ -118,6 +164,39 @@ class SaleServiceTest {
         assertEquals("CANCELLED", service.cancelSale(4).getStatus());
         verify(tickets).cancel(1);
         verify(snacks).cancelSnackOrder(9);
+        verify(eventos, never()).publicarVentaAnulada(any(), any(), any());
+    }
+
+    @Test
+    void anularUnaVentaPagadaEnLineaPideLaDevolucion() {
+        Sale venta = new Sale();
+        venta.setId(5);
+        venta.setStatus("COMPLETED");
+        venta.setTicketIds(List.of(1));
+        venta.setPagoId(30);
+        venta.setTotal(BigDecimal.TEN);
+        when(ventas.findById(5)).thenReturn(Optional.of(venta));
+        when(tickets.getTicket(1)).thenReturn(boleto("ACTIVE", 7, "10"));
+        when(ventas.save(any())).thenAnswer(i -> i.getArgument(0));
+
+        service.cancelSale(5);
+
+        verify(eventos).publicarVentaAnulada(eq(5), eq(30), any());
+    }
+
+    @Test
+    void siNoSePuedePedirLaDevolucionLaVentaSigueVigente() {
+        Sale venta = new Sale();
+        venta.setId(5);
+        venta.setStatus("COMPLETED");
+        venta.setTicketIds(List.of());
+        venta.setPagoId(30);
+        when(ventas.findById(5)).thenReturn(Optional.of(venta));
+        doThrow(new IllegalStateException("Kafka caído")).when(eventos).publicarVentaAnulada(any(), any(), any());
+
+        assertThrows(IllegalStateException.class, () -> service.cancelSale(5));
+        assertEquals("COMPLETED", venta.getStatus());
+        verify(ventas, never()).save(any());
     }
 
     @Test

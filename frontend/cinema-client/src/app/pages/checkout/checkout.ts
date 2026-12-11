@@ -8,7 +8,7 @@ import { TicketService } from '../../core/services/ticket.service';
 import { SnackService } from '../../core/services/snack.service';
 import { AuthService } from '../../core/services/auth.service';
 import { UserService } from '../../core/services/user.service';
-import { SaleService } from '../../core/services/sale.service';
+import { PaymentService } from '../../core/services/payment.service';
 import { CheckoutService } from '../../core/services/checkout.service';
 import { Showing } from '../../models/showing.model';
 import { SnackProduct, SnackOrderItemRequest } from '../../models/snack.model';
@@ -57,7 +57,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     private snackService: SnackService,
     private authService: AuthService,
     private userService: UserService,
-    private saleService: SaleService,
+    private paymentService: PaymentService,
     private checkoutService: CheckoutService,
     private cdr: ChangeDetectorRef
   ) {}
@@ -278,7 +278,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
 
     const ticketIds: number[] = [];
     let snackOrderId: number | null = null;
-    let ventaEnviada = false;
+    let pagoAbierto = false;
     try {
       // 1. Reservar los asientos (el backend rechaza si alguien los tomó antes)
       for (const seat of this.selectedSeats) {
@@ -306,30 +306,17 @@ export class CheckoutComponent implements OnInit, OnDestroy {
         if (order) snackOrderId = order.id;
       }
 
-      // 3. Crear UNA SOLA venta con todo (si falla, sale-service revierte lo que alcanzó a activar)
-      ventaEnviada = true;
-      await this.saleService.create({
-        userId: this.currentUserId,
-        username: username,
-        cashierId: this.currentUserId,
-        cashierName: username,
-        ticketIds: ticketIds,
-        snackOrderId: snackOrderId
-      }).toPromise();
-
+      // 3. Abrir el pago: el monto lo calcula el servidor y la venta se emite cuando la pasarela lo aprueba
+      const pago = await this.paymentService.iniciar(ticketIds, snackOrderId).toPromise();
+      pagoAbierto = true;
       this.processing = false;
       this.clearTimer();
-      this.showAlert('¡Compra realizada exitosamente!', 'success');
-      this.cdr.detectChanges();
-
-      setTimeout(() => {
-        this.router.navigate(['/my-tickets']);
-      }, 2000);
+      this.router.navigate(['/pago', pago!.id]);
 
     } catch (error: any) {
       this.processing = false;
       // Libera lo que se alcanzó a reservar para no bloquear asientos 15 minutos.
-      if (!ventaEnviada) {
+      if (!pagoAbierto) {
         for (const id of ticketIds) {
           this.ticketService.cancel(id).subscribe({ error: () => {} });
         }

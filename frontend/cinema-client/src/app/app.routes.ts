@@ -35,6 +35,13 @@ export const routes: Routes = [
 },
 
   {
+    path: 'pago/:id',
+    loadComponent: () =>
+      import('./pages/pago/pago')
+        .then(m => m.PagoComponent),
+    canActivate: [authGuard]
+  },
+  {
     path: 'snacks',
     loadComponent: () =>
       import('./pages/snacks/snacks')

@@ -61,4 +61,12 @@ public class Sale {
     /** Motivo de la anulación cuando la hace el sistema (por ejemplo, "Función cancelada"). */
     @Column(length = 120)
     private String motivoAnulacion;
+
+    /** Cómo se cobró: "Caja" en boletería; el nombre de la pasarela en las compras web. */
+    @Column(length = 30)
+    private String medioPago;
+
+    /** Pago de payment-service que originó la venta (solo compras web). Evita emitir dos ventas por un pago. */
+    @Column(unique = true)
+    private Integer pagoId;
 }

@@ -25,6 +25,7 @@
         <module>ticket-service</module>
         <module>snack-service</module>
         <module>sale-service</module>
+        <module>payment-service</module>
         <module>access-service</module>
         <module>audit-service</module>
     </modules>

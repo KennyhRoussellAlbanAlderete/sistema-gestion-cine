@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Prueba de punta a punta contra el sistema levantado con Docker Compose.
 # Recorre el flujo real a través de nginx -> api-gateway -> microservicios -> MySQL/Kafka:
-# login, reserva, pago, doble reserva, validación en la puerta, dulcería, anulación,
+# login, reserva, pago en línea (pasarela de prueba), devoluciones, doble reserva, validación en la puerta, dulcería, anulación,
 # reglas de seguridad, auditoría por Kafka, reportes y cierre de sesión.
 #   ./scripts/prueba-e2e.sh            (requiere curl y jq)
 set -uo pipefail
@@ -29,15 +29,31 @@ esperar_estado() { # descripcion esperado
   if [ "$ESTADO" = "$2" ]; then ok "$1"; else mal "$1 (HTTP $ESTADO, esperado $2): ${CUERPO:0:300}"; fi
 }
 login() { llamar POST /auth/login "" "{\"username\":\"$1\",\"password\":\"cinema123\"}"; }
+# pagar TOKEN '[ids]' PEDIDO|null -> abre el pago y lo aprueba con la pasarela de prueba; deja $PAGO y $VENTA
+pagar() {
+  llamar POST /payments "$1" "{\"ticketIds\":$2,\"snackOrderId\":$3}"
+  PAGO=$(jq -r .id <<<"$CUERPO" 2>/dev/null)
+  llamar POST "/payments/$PAGO/simulador" "$1" '{"titular":"APRO","ultimos4":"6176","marca":"visa"}'
+  VENTA=$(jq -r .saleId <<<"$CUERPO" 2>/dev/null)
+}
+# esperar_pago ID ESTADO -> espera hasta 30 s a que el pago llegue a ESTADO (lo mueve Kafka)
+esperar_pago() {
+  for i in $(seq 1 30); do
+    llamar GET "/payments/$1" "$ADMIN"
+    [ "$(jq -r .estado <<<"$CUERPO")" = "$2" ] && return 0
+    sleep 1
+  done
+  return 1
+}
 
 paso "1. Esperando a que el sistema esté listo"
 EUREKA=${EUREKA:-http://localhost:8761}
 for i in $(seq 1 90); do
   apps=$(curl -s -H 'Accept: application/json' "$EUREKA/eureka/apps" | jq '.applications.application | length' 2>/dev/null || echo 0)
-  [ "${apps:-0}" -ge 9 ] && break
+  [ "${apps:-0}" -ge 10 ] && break
   sleep 5
 done
-[ "${apps:-0}" -ge 9 ] && ok "Los 9 servicios están registrados en Eureka" || mal "Solo $apps servicios registrados en Eureka"
+[ "${apps:-0}" -ge 10 ] && ok "Los 10 servicios están registrados en Eureka" || mal "Solo $apps servicios registrados en Eureka"
 sleep 15   # margen para que cada servicio refresque su copia del registro
 for i in $(seq 1 90); do
   login admin
@@ -90,10 +106,30 @@ llamar GET "/tickets/showing/$FID/seats"
 jq -e 'index("E5") != null' <<<"$CUERPO" >/dev/null && ok "El mapa público muestra E5 ocupado" || mal "E5 no aparece ocupado: $CUERPO"
 
 llamar POST /sales "$CLIENTE" "{\"ticketIds\":[$T1]}"
-esperar_estado "Paga la reserva" 200
+esperar_estado "Un cliente no registra ventas sin pagar en línea" 403
+llamar GET /payments/proveedor
+[ "$(jq -r .proveedor <<<"$CUERPO")" = SIMULADO ] && ok "Pasarela activa: la de prueba" || mal "Proveedor: HTTP $ESTADO $CUERPO"
+llamar POST /payments "$CLIENTE" "{\"ticketIds\":[$T1]}"
+esperar_estado "Abre el pago de su reserva" 200
+PAGO1=$(jq -r .id <<<"$CUERPO")
+awk -v a="$(jq -r .monto <<<"$CUERPO")" -v b="$PRECIO" 'BEGIN{exit !(a+0==b+0)}' && ok "El monto (S/ $PRECIO) lo calcula el servidor" || mal "Monto incorrecto: $CUERPO"
+llamar POST /payments "$CLIENTE" "{\"ticketIds\":[$T1]}"
+[ "$(jq -r .id <<<"$CUERPO")" = "$PAGO1" ] && ok "Si recarga la página retoma el mismo pago" || mal "Abrió otro pago: $CUERPO"
+llamar GET "/payments/$PAGO1" "$CLIENTE2"
+esperar_estado "Otro cliente no ve ese pago" 403
+llamar POST "/payments/$PAGO1/simulador" "$CLIENTE" '{"titular":"FUND","ultimos4":"6176","marca":"visa"}'
+[ "$(jq -r .estado <<<"$CUERPO")" = PENDIENTE ] && [ "$(jq -r .detalle <<<"$CUERPO")" = "Fondos insuficientes" ] \
+  && ok "Una tarjeta sin fondos se rechaza y el pago sigue abierto" || mal "Rechazo: HTTP $ESTADO $CUERPO"
+llamar POST "/payments/$PAGO1/simulador" "$CLIENTE" '{"titular":"APRO","ultimos4":"6176","marca":"visa"}'
+VENTA1=$(jq -r .saleId <<<"$CUERPO")
+[ "$(jq -r .estado <<<"$CUERPO")" = APROBADO ] && [ "$VENTA1" != null ] \
+  && ok "Con otra tarjeta se aprueba y se emite la venta $VENTA1" || mal "Pago: HTTP $ESTADO $CUERPO"
+llamar POST "/payments/$PAGO1/simulador" "$CLIENTE" '{"titular":"APRO","ultimos4":"6176","marca":"visa"}'
+esperar_estado "Un pago aprobado no se cobra dos veces" 409
+llamar GET "/sales/$VENTA1" "$CLIENTE"
 [ "$(jq -r .status <<<"$CUERPO")" = COMPLETED ] && ok "Venta COMPLETED" || mal "Venta: $CUERPO"
-awk -v a="$(jq -r .total <<<"$CUERPO")" -v b="$PRECIO" 'BEGIN{exit !(a+0==b+0)}' && ok "El total (S/ $PRECIO) lo calcula el servidor" || mal "Total incorrecto: $CUERPO"
-[ "$(jq -r .cashierName <<<"$CUERPO")" = "Venta web" ] && ok "La compra del cliente se registra como venta web" || mal "Canal: $CUERPO"
+[ "$(jq -r .cashierName <<<"$CUERPO")" = "Venta web" ] && [ "$(jq -r .medioPago <<<"$CUERPO")" = "Pasarela de prueba" ] \
+  && [ "$(jq -r .pagoId <<<"$CUERPO")" = "$PAGO1" ] && ok "La venta queda como venta web, ligada a su pago" || mal "Canal y pago: $CUERPO"
 
 llamar GET "/tickets/$T1" "$ADMIN"
 [ "$(jq -r .status <<<"$CUERPO")" = ACTIVE ] && ok "El boleto pasa a ACTIVE" || mal "Boleto: $CUERPO"
@@ -116,8 +152,8 @@ paso "4. Dulcería"
 llamar POST /snack-orders "$CLIENTE" '{"items":[{"productId":1,"quantity":2}]}'
 esperar_estado "Crea un pedido" 200
 PEDIDO=$(jq -r .id <<<"$CUERPO")
-llamar POST /sales "$CLIENTE" "{\"snackOrderId\":$PEDIDO}"
-esperar_estado "Paga el pedido" 200
+pagar "$CLIENTE" '[]' "$PEDIDO"; PAGO_DULCERIA=$PAGO; VENTA_DULCERIA=$VENTA
+[ "$VENTA" != null ] && [ -n "$VENTA" ] && ok "Paga el pedido en línea (venta $VENTA)" || mal "Pago del pedido: HTTP $ESTADO $CUERPO"
 llamar GET "/snack-orders/$PEDIDO" "$ADMIN"
 [ "$(jq -r .status <<<"$CUERPO")" = CONFIRMED ] && ok "El pedido queda CONFIRMED" || mal "Pedido: $CUERPO"
 llamar PUT "/snack-orders/$PEDIDO/confirm" "$CAJERO"
@@ -139,6 +175,22 @@ llamar GET "/tickets/$T2" "$ADMIN"
 [ "$(jq -r .status <<<"$CUERPO")" = CANCELLED ] && ok "Anular la venta cancela su boleto" || mal "Boleto anulado: $CUERPO"
 llamar GET "/tickets/showing/$FID/seats"
 jq -e 'index("E6") == null' <<<"$CUERPO" >/dev/null && ok "E6 vuelve a estar libre" || mal "E6 sigue ocupado: $CUERPO"
+
+llamar PUT "/sales/$VENTA_DULCERIA/cancel" "$CAJERO"
+esperar_estado "El cajero anula una venta pagada en línea" 200
+esperar_pago "$PAGO_DULCERIA" REEMBOLSADO && ok "payment-service devuelve ese pago (Kafka venta-anulada)" || mal "Devolución: $CUERPO"
+
+llamar POST /tickets "$CLIENTE2" "{\"showingId\":$FID,\"seat\":\"E7\"}"; T6=$(jq -r .id <<<"$CUERPO")
+llamar POST /payments "$CLIENTE2" "{\"ticketIds\":[$T6]}"; PAGO6=$(jq -r .id <<<"$CUERPO")
+llamar PUT "/payments/$PAGO6/cancel" "$CLIENTE2"
+[ "$(jq -r .estado <<<"$CUERPO")" = CANCELADO ] && ok "El cliente desiste del pago" || mal "Cancelar pago: HTTP $ESTADO $CUERPO"
+llamar GET "/tickets/$T6" "$ADMIN"
+[ "$(jq -r .status <<<"$CUERPO")" = CANCELLED ] && ok "Desistir libera su asiento" || mal "Boleto del pago cancelado: $CUERPO"
+
+llamar GET /payments "$ADMIN"
+[ "$(jq 'length' <<<"$CUERPO" 2>/dev/null)" -ge 3 ] 2>/dev/null && ok "El admin ve los pagos en línea" || mal "Listado de pagos: HTTP $ESTADO"
+llamar GET /payments "$CLIENTE"
+esperar_estado "Un cliente no ve los pagos de todos" 403
 
 paso "6. Seguridad"
 llamar GET /tickets "$CLIENTE"
@@ -173,8 +225,8 @@ llamar GET /showings
 FID2=$(jq -r --arg d "$MANANA" '[.[] | select(.room=="Sala E2E 2" and .showDate==$d)] | first | .id' <<<"$CUERPO")
 llamar POST /tickets "$CLIENTE" "{\"showingId\":$FID2,\"seat\":\"F9\"}"; T4=$(jq -r .id <<<"$CUERPO")
 llamar POST /snack-orders "$CLIENTE" '{"items":[{"productId":4,"quantity":2}]}'; PEDIDO2=$(jq -r .id <<<"$CUERPO")
-llamar POST /sales "$CLIENTE" "{\"ticketIds\":[$T4],\"snackOrderId\":$PEDIDO2}"; VENTA3=$(jq -r .id <<<"$CUERPO")
-esperar_estado "Un cliente compra boleto y dulcería para mañana" 200
+pagar "$CLIENTE" "[$T4]" "$PEDIDO2"; VENTA3=$VENTA; PAGO3=$PAGO
+[ -n "$VENTA3" ] && [ "$VENTA3" != null ] && ok "Un cliente compra y paga boleto y dulcería para mañana" || mal "Compra para mañana: HTTP $ESTADO $CUERPO"
 llamar POST /tickets "$CLIENTE2" "{\"showingId\":$FID2,\"seat\":\"F10\"}"; T5=$(jq -r .id <<<"$CUERPO")
 esperar_estado "Otro cliente deja una reserva sin pagar" 200
 llamar PUT "/showings/$FID2/cancel" "$ADMIN"
@@ -193,6 +245,8 @@ llamar GET "/tickets/$T5" "$ADMIN"
 [ "$(jq -r .status <<<"$CUERPO")" = CANCELLED ] && ok "La reserva sin pagar también se cancela" || mal "Reserva: $CUERPO"
 llamar GET "/snack-orders/$PEDIDO2" "$ADMIN"
 [ "$(jq -r .status <<<"$CUERPO")" = CANCELLED ] && ok "El pedido de dulcería de esa compra se anula" || mal "Pedido: $CUERPO"
+esperar_pago "$PAGO3" REEMBOLSADO && [ "$(jq -r .motivoReembolso <<<"$CUERPO")" = "Función cancelada" ] \
+  && ok "Y se devuelve el pago del cliente" || mal "Devolución por función cancelada: $CUERPO"
 llamar POST /tickets "$CLIENTE" "{\"showingId\":$FID2,\"seat\":\"A1\"}"
 esperar_estado "Ya no se venden boletos para la función cancelada" 409
 llamar POST /showings/programaciones/generar "$ADMIN"

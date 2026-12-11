@@ -5,7 +5,8 @@ import { NavbarComponent } from '../../shared/navbar/navbar';
 import { SnackService } from '../../core/services/snack.service';
 import { AuthService } from '../../core/services/auth.service';
 import { UserService } from '../../core/services/user.service';
-import { SaleService } from '../../core/services/sale.service';
+import { PaymentService } from '../../core/services/payment.service';
+import { Router } from '@angular/router';
 import { SnackProduct, SnackOrderItemRequest } from '../../models/snack.model';
 
 @Component({
@@ -30,7 +31,8 @@ export class SnacksComponent implements OnInit {
     private snackService: SnackService,
     private authService: AuthService,
     private userService: UserService,
-    private saleService: SaleService,
+    private paymentService: PaymentService,
+    private router: Router,
     private cdr: ChangeDetectorRef
   ) {}
 
@@ -141,28 +143,18 @@ export class SnacksComponent implements OnInit {
           items
         }).subscribe({
           next: (order) => {
-            // Consolidar la compra: el cliente es su propio
-            // cajero en una compra de autoservicio sin boletos
-            this.saleService.create({
-              userId: user.id,
-              username: username,
-              cashierId: user.id,
-              cashierName: username,
-              ticketIds: [],
-              snackOrderId: order.id
-            }).subscribe({
-              next: () => {
+            // El pedido se paga en la pasarela; la venta se emite cuando el pago se aprueba
+            this.paymentService.iniciar([], order.id).subscribe({
+              next: (pago) => {
                 this.ordering = false;
                 this.cart = [];
-                this.showAlert(
-                  'Pedido pagado. Recógelo en dulcería mostrando su QR en Mis boletos.', 'success');
-                this.loadProducts();
+                this.router.navigate(['/pago', pago.id]);
               },
               error: (err) => {
                 this.ordering = false;
-                // El pago no se registró: se cancela el pedido para devolver el stock.
+                // No se pudo abrir el pago: se cancela el pedido para devolver el stock.
                 this.snackService.cancelOrder(order.id).subscribe({ error: () => {} });
-                this.showAlert(err?.error?.error || 'No se pudo completar el pago. Tu pedido no se cobró.', 'danger');
+                this.showAlert(err?.error?.error || 'No se pudo abrir el pago. Tu pedido no se cobró.', 'danger');
               }
             });
           },
